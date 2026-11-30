@@ -13,7 +13,7 @@ function startGame(mode){S.gameNo=(S.gameNo||0)+1;rotUse();if(!onlineGame())appl
   const line=[0,0,0];for(let k=0;k<S.target;k++)line[Math.floor(Math.random()*3)]++;
   S.oppLine=line;S.oppHits=S.target+1+Math.floor(Math.random()*4);S.youLine=[0,0,0];
  }
- $('log').innerHTML='';$('mk').hidden=true;$('tRead').textContent='Timing shows here after a swing';
+ $('log').innerHTML='';$('mk').hidden=true;$('tRead').textContent=pdVet()?'':'Timing shows here after a swing';
  document.documentElement.style.setProperty('--team',TEAMS[S.you].jersey);
  $('title').hidden=true;$('over').hidden=true;
  DECOR=FIELD?buildDecor():null;

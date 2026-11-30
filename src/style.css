@@ -1918,8 +1918,9 @@ body:has(.vsIntro:not([hidden])) .banner{visibility:hidden}
 .pkoDeal:only-child,.pkoDeal:only-child .tc{width:min(240px,62vw)}
 /* the batter's / pitcher's club logo, faded into the info box: strong on the left, gone by the right */
 .mu{isolation:isolate}
-.mu::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:var(--muLogo,none) no-repeat left -6% center/auto 135%;image-rendering:pixelated;opacity:.34;
- -webkit-mask-image:linear-gradient(90deg,#000 0%,rgba(0,0,0,.55) 30%,transparent 62%);mask-image:linear-gradient(90deg,#000 0%,rgba(0,0,0,.55) 30%,transparent 62%)}
+.mu::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:var(--muLogo,none) no-repeat left -18% center/auto 92%;image-rendering:pixelated;opacity:.36;
+ -webkit-mask-image:linear-gradient(90deg,#000 0%,rgba(0,0,0,.5) 22%,transparent 44%);mask-image:linear-gradient(90deg,#000 0%,rgba(0,0,0,.5) 22%,transparent 44%)}
+.muPos.dmn{color:#ff8a4a;border-color:#ff8a4a;margin-left:4px}.muPos.knk{color:#c9a6ff;border-color:#c9a6ff;margin-left:4px}
 /* after the first inning: no "or tap anywhere · Space" under SWING, no EARLY / LATE ends on the meter */
 body.pdVet #swingBtn small{display:none}
 body.pdVet .meterTop>span{visibility:hidden}
