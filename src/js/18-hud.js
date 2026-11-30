@@ -1,5 +1,5 @@
 // the player line in the at-bat / pitching boxes: the club's logo, then the name
-function muSet(id,k,txt,tags,pre){const el=$(id);el.textContent='';const box=el.closest('.mu');if(box){box.style.setProperty('--tc',TEAMS[k].jersey);box.style.setProperty('--tc2',TEAMS[k].cap)}
+function muSet(id,k,txt,tags,pre){const el=$(id);el.textContent='';const box=el.closest('.mu');if(box){box.style.setProperty('--tc',TEAMS[k].jersey);box.style.setProperty('--tc2',TEAMS[k].cap);/* the club's logo, faded into the box from the left */if(box.dataset.lk!==k&&LOGO_URL[k]){box.dataset.lk=k;box.style.setProperty('--muLogo',`url(${LOGO_URL[k]})`)}}
  if(LOGO_URL[k]){const lb=document.createElement('span');lb.className='muLogo';const im=document.createElement('img');im.src=LOGO_URL[k];im.alt=TEAMS[k].name;lb.appendChild(im);el.appendChild(lb)}
  if(pre){const o=document.createElement('span');o.className='muOrd';o.textContent=pre;el.appendChild(o)}
  const nm=document.createElement('span');nm.className='muNm';nm.textContent=txt;el.appendChild(nm);
@@ -9,10 +9,17 @@ const muStats=L=>`<span class="muStats">${L.map(([k,v])=>`<span class="muSt"><i>
 // ---------- HUD ----------
 function banner(t,s,tone){if(OPT.info===false&&['windup','pitch','play','call','result'].includes(S.phase))return;$('bt').textContent=t;$('bs').textContent=s||'';$('banner').dataset.tone=tone||'';$('banner').hidden=false}
 function hideBanner(){$('banner').hidden=true}
+/* a player who has finished their first inning: the beginner hints (SWING "or tap anywhere", EARLY / LATE on the meter) go away */
+let PD_VET=false;try{PD_VET=localStorage.getItem('pd-vet')==='1'}catch(e){}
+const pdVet=()=>PD_VET;
+function pdVetSync(){document.body.classList.toggle('pdVet',PD_VET)}
+function pdVetCheck(){if(PD_VET||S.mode==='bp'||S.phase==='title')return;if(S.inning>=2){PD_VET=true;try{localStorage.setItem('pd-vet','1')}catch(e){}pdVetSync()}}
+pdVetSync();
 function showTiming(err){
  const a=Math.abs(err);
  const label=a<=WIN*PERFK?'PERFECT':a<=WIN*GOODK?'GOOD':a<=WIN?(err<0?'EARLY':'LATE'):(err<0?'WAY EARLY':'WAY LATE');
- $('tRead').textContent=`${label} ${err>0?'+':''}${Math.round(err)}ms`;
+ /* once you've played your first inning the meter just shows the number */
+ $('tRead').textContent=`${pdVet()?'':label+' '}${err>0?'+':''}${Math.round(err)}ms`;
  const mk=$('mk');mk.hidden=false;mk.style.left=`${50+clamp(err,-180,180)/180*50}%`;
 }
 function logPA(b,desc,good){
@@ -50,7 +57,7 @@ function updateHUD(){document.body.classList.toggle('bpMode',S.mode==='bp'&&S.ph
  $('abHand').innerHTML=muStats([['POS',`<b>${b.pos}</b>`],['CON',rb(b.con)],['POW',rb(b.pow)],['SPD',rb(b.spd)]]);
  muSet('pName',fldKey(),p.name,[`#${p.no}`]);if(!(S.mode==='bp'&&S.phase!=='title'))$('pTeam').innerHTML=`PITCHING${pitching()?' (YOU)':''}<span class="muPos">${p.hand}</span>${p.slot==='side'?'<span class="muPos side">SIDEARM</span>':''}`;
  if(S.mode==='bp'&&S.phase!=='title'){$('pName').innerHTML=`<span class="bpThrow">Throwing:</span><button type="button" class="bpPick" id="bpPickBtn">${S.bpPitch==='RND'?'RANDOM':PITCHES[S.bpPitch||'FB'].name}<i>▾</i></button>`;$('pHand').innerHTML=`<span class="bpStat">${S.bp.sw} swings <i class=muSep></i> ${S.bp.hr} HR <i class=muSep></i> longest <b>${S.bp.long}</b> ft</span>`}else $('pHand').innerHTML=muStats([['POS',`<b>${p.pos||'P'}</b>`],['VEL',rb(p.vel)],['MOV',rb(p.mov)],['CTL',rb(p.ctl)],['STA',rb(staOf(p))]])+(isDemon(p)?'<span class="muTag dmn">SPEED DEMON</span>':p.type==='knuckle'?'<span class="muTag knk">KNUCKLER</span>':'');
- stamHUD();
+ stamHUD();pdVetCheck();
  const w=winOf(b),pc=v=>`${50-Math.min(v,180)/180*50}%`,z=document.querySelectorAll('.bar .z');
  [w,w*GOODK,w*PERFK].forEach((v,k)=>{z[k].style.left=z[k].style.right=pc(v)});
 }
