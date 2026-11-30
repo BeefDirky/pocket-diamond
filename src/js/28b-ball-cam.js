@@ -49,7 +49,7 @@ function kzPlace(box){const now=performance.now();if(now-kzAt<250)return;kzAt=no
  box.classList.add('kzUp');box.style.setProperty('--kzW',w+'px');box.style.right=Math.round(innerWidth-r.right+(r.width-w-10)/2)+'px';box.style.bottom=Math.round(innerHeight-r.top+12)+'px'}
 function drawZone(now){const box=$('kz');
  const show=S.phase&&['choose','windup','pitch','result','play'].includes(S.phase)&&S.mode!=='bp'&&OPT.zone!==false;
- if(!show){if(!box.hidden)box.hidden=true;return}if(box.hidden)box.hidden=false;kzPlace(box);
+ /* fades in and out (kzOn) rather than popping */if(box.hidden)box.hidden=false;if(!show){box.classList.remove('kzOn');return}box.classList.add('kzOn');kzPlace(box);
  const c=$('kzC'),g=c.getContext('2d'),W=c.width,H=c.height,cx=W/2,gy=H-6,X=x=>Math.round(cx+x*KZ_PX),Y=h=>Math.round(gy-h*KZ_PX);
  g.clearRect(0,0,W,H);
  // plate and zone (3x3)

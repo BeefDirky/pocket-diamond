@@ -1934,3 +1934,10 @@ body.pdVet .meterTop>span{visibility:hidden}
 .boRow{scroll-snap-type:none;scroll-behavior:auto}
 .mode small i{font-style:italic}
 .mode:not(:has(small)){justify-content:center}
+/* the pitch map fades in and out */
+.kz{opacity:0;visibility:hidden;transition:opacity .28s ease,visibility 0s linear .28s}
+.kz.kzOn{opacity:1;visibility:visible;transition:opacity .28s ease,visibility 0s}
+/* the stat cells in the batter / pitcher boxes are solid (the faded logo stays behind them) */
+.muStats{background:var(--panel)}
+/* single player: every mode's line in italics */
+#scrSingle .mode small{font-style:italic}

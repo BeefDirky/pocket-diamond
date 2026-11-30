@@ -1957,6 +1957,13 @@ body.pdVet .meterTop>span{visibility:hidden}
 .boRow{scroll-snap-type:none;scroll-behavior:auto}
 .mode small i{font-style:italic}
 .mode:not(:has(small)){justify-content:center}
+/* the pitch map fades in and out */
+.kz{opacity:0;visibility:hidden;transition:opacity .28s ease,visibility 0s linear .28s}
+.kz.kzOn{opacity:1;visibility:visible;transition:opacity .28s ease,visibility 0s}
+/* the stat cells in the batter / pitcher boxes are solid (the faded logo stays behind them) */
+.muStats{background:var(--panel)}
+/* single player: every mode's line in italics */
+#scrSingle .mode small{font-style:italic}
 </style>
 
 <div class="app">
@@ -8681,7 +8688,7 @@ function mlWire(m){return{v:m.v,mode:m.mode,me:m.me,sched:m.sched,home:m.home,aw
 // the record adds up as a baseball game. Single-player and casual online games are reported as your own
 // (unverified) stat line instead, for your profile.
 // the release name (bump it by hand when shipping) and the build id (stamped by tools/build.py from the code itself)
-const APP_VERSION='2.1',PD_BUILD='8009a61682',PD_VER=APP_VERSION+'+'+PD_BUILD;
+const APP_VERSION='2.1',PD_BUILD='496b037882',PD_VER=APP_VERSION+'+'+PD_BUILD;
 $('abVer').innerHTML=`${APP_VERSION} <small class="abBuild">build ${PD_BUILD}</small>`;
 const RK={pingT:0,pollT:0,claimT:0};
 async function rpc(fn,args){const c=await supaClient();const {data,error}=await c.rpc(fn,args||{});if(error)throw error;return data}
@@ -11353,7 +11360,7 @@ function kzPlace(box){const now=performance.now();if(now-kzAt<250)return;kzAt=no
  box.classList.add('kzUp');box.style.setProperty('--kzW',w+'px');box.style.right=Math.round(innerWidth-r.right+(r.width-w-10)/2)+'px';box.style.bottom=Math.round(innerHeight-r.top+12)+'px'}
 function drawZone(now){const box=$('kz');
  const show=S.phase&&['choose','windup','pitch','result','play'].includes(S.phase)&&S.mode!=='bp'&&OPT.zone!==false;
- if(!show){if(!box.hidden)box.hidden=true;return}if(box.hidden)box.hidden=false;kzPlace(box);
+ /* fades in and out (kzOn) rather than popping */if(box.hidden)box.hidden=false;if(!show){box.classList.remove('kzOn');return}box.classList.add('kzOn');kzPlace(box);
  const c=$('kzC'),g=c.getContext('2d'),W=c.width,H=c.height,cx=W/2,gy=H-6,X=x=>Math.round(cx+x*KZ_PX),Y=h=>Math.round(gy-h*KZ_PX);
  g.clearRect(0,0,W,H);
  // plate and zone (3x3)
