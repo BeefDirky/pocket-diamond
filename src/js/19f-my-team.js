@@ -25,11 +25,11 @@ function myTeamRestore(){if(MYTEAM&&S.you!==MYTEAM.club){S.you=MYTEAM.club;if(S.
 // ---- choosing (first time, free) or switching (costs coins) your club, on the club-select screen ----
 let brandFirst=false,brandArm=0;
 function brandOpen(first){brandFirst=!!first;brandArm=0;pendingMode='brand';$('playGo').hidden=false;$('scrTeams').querySelector('.mbtn.back').dataset.go=first?'scrMain':'scrLineup';
- document.querySelector('#scrTeams h1').innerHTML=first?'YOUR CLUB<small>CHOOSE THE CLUB YOU PLAY AS</small>':'CHANGE CLUB<small>YOUR PLAYERS COME WITH YOU</small>';
+ document.querySelector('#scrTeams h1').innerHTML=first?'YOUR CLUB<small>CHOOSE THE CLUB YOU PLAY AS</small>':'CHANGE CLUB';
  showScreen('scrTeams');brandSync()}
 function brandSync(){if(pendingMode!=='brand')return;const T=TEAMS[S.you],same=MYTEAM&&S.you===MYTEAM.club;
  $('oppLine').innerHTML=brandFirst?`You get <b>${T.city} ${T.name}</b>: their name, colors, ballpark and current players. You can switch clubs later${CLUB_SWITCH_COST?` for ${coinFmt(CLUB_SWITCH_COST)} coins`:''}; your players stay with you.`
-  :same?'This is your club now.':`Play as <b>${T.city} ${T.name}</b> from now on: their name, colors and ballpark. Your players and cards stay with you.`;
+  :same?'':`Play as <b>${T.city} ${T.name}</b> from now on: their name, colors and ballpark. Your players and cards stay with you.`;
  $('playGo').disabled=!brandFirst&&same;
  $('playGo').textContent=brandFirst?`THIS IS MY CLUB`:same?'YOUR CLUB':brandArm?'TAP AGAIN TO CONFIRM':CLUB_SWITCH_COST?`SWITCH · ${coinFmt(CLUB_SWITCH_COST)} COINS`:`SWITCH TO ${T.name.toUpperCase()}`;
  // the back arrow and Back only exist when you already have a club to go back to

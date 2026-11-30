@@ -1928,3 +1928,5 @@ body.pdVet .meterTop>span{visibility:hidden}
 .app:not(.deskApp) .kz{bottom:calc(max(6px,env(safe-area-inset-bottom,0px)) + 58px);width:62px;padding:2px 2px 1px}
 .app:not(.deskApp) .kz canvas{width:62px;height:80px}
 .app:not(.deskApp) .kz b{font-size:8px;height:10px}
+/* the lineup page needs no instructions under its tabs */
+#lnHint{display:none}

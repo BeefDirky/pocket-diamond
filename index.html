@@ -1951,6 +1951,8 @@ body.pdVet .meterTop>span{visibility:hidden}
 .app:not(.deskApp) .kz{bottom:calc(max(6px,env(safe-area-inset-bottom,0px)) + 58px);width:62px;padding:2px 2px 1px}
 .app:not(.deskApp) .kz canvas{width:62px;height:80px}
 .app:not(.deskApp) .kz b{font-size:8px;height:10px}
+/* the lineup page needs no instructions under its tabs */
+#lnHint{display:none}
 </style>
 
 <div class="app">
@@ -8014,11 +8016,11 @@ function myTeamRestore(){if(MYTEAM&&S.you!==MYTEAM.club){S.you=MYTEAM.club;if(S.
 // ---- choosing (first time, free) or switching (costs coins) your club, on the club-select screen ----
 let brandFirst=false,brandArm=0;
 function brandOpen(first){brandFirst=!!first;brandArm=0;pendingMode='brand';$('playGo').hidden=false;$('scrTeams').querySelector('.mbtn.back').dataset.go=first?'scrMain':'scrLineup';
- document.querySelector('#scrTeams h1').innerHTML=first?'YOUR CLUB<small>CHOOSE THE CLUB YOU PLAY AS</small>':'CHANGE CLUB<small>YOUR PLAYERS COME WITH YOU</small>';
+ document.querySelector('#scrTeams h1').innerHTML=first?'YOUR CLUB<small>CHOOSE THE CLUB YOU PLAY AS</small>':'CHANGE CLUB';
  showScreen('scrTeams');brandSync()}
 function brandSync(){if(pendingMode!=='brand')return;const T=TEAMS[S.you],same=MYTEAM&&S.you===MYTEAM.club;
  $('oppLine').innerHTML=brandFirst?`You get <b>${T.city} ${T.name}</b>: their name, colors, ballpark and current players. You can switch clubs later${CLUB_SWITCH_COST?` for ${coinFmt(CLUB_SWITCH_COST)} coins`:''}; your players stay with you.`
-  :same?'This is your club now.':`Play as <b>${T.city} ${T.name}</b> from now on: their name, colors and ballpark. Your players and cards stay with you.`;
+  :same?'':`Play as <b>${T.city} ${T.name}</b> from now on: their name, colors and ballpark. Your players and cards stay with you.`;
  $('playGo').disabled=!brandFirst&&same;
  $('playGo').textContent=brandFirst?`THIS IS MY CLUB`:same?'YOUR CLUB':brandArm?'TAP AGAIN TO CONFIRM':CLUB_SWITCH_COST?`SWITCH · ${coinFmt(CLUB_SWITCH_COST)} COINS`:`SWITCH TO ${T.name.toUpperCase()}`;
  // the back arrow and Back only exist when you already have a club to go back to
@@ -8675,7 +8677,7 @@ function mlWire(m){return{v:m.v,mode:m.mode,me:m.me,sched:m.sched,home:m.home,aw
 // the record adds up as a baseball game. Single-player and casual online games are reported as your own
 // (unverified) stat line instead, for your profile.
 // the release name (bump it by hand when shipping) and the build id (stamped by tools/build.py from the code itself)
-const APP_VERSION='2.1',PD_BUILD='e452e98d60',PD_VER=APP_VERSION+'+'+PD_BUILD;
+const APP_VERSION='2.1',PD_BUILD='750a762770',PD_VER=APP_VERSION+'+'+PD_BUILD;
 $('abVer').innerHTML=`${APP_VERSION} <small class="abBuild">build ${PD_BUILD}</small>`;
 const RK={pingT:0,pollT:0,claimT:0};
 async function rpc(fn,args){const c=await supaClient();const {data,error}=await c.rpc(fn,args||{});if(error)throw error;return data}
