@@ -1930,3 +1930,7 @@ body.pdVet .meterTop>span{visibility:hidden}
 .app:not(.deskApp) .kz b{font-size:8px;height:10px}
 /* the lineup page needs no instructions under its tabs */
 #lnHint{display:none}
+/* the batting order scrolls freely (no snapping to cards), and keeps gliding after a swipe */
+.boRow{scroll-snap-type:none;scroll-behavior:auto}
+.mode small i{font-style:italic}
+.mode:not(:has(small)){justify-content:center}

@@ -150,8 +150,8 @@ function lpArm(st,e,go){st.touch=e.pointerType!=='mouse';st.lx=e.clientX;st.ly=e
 function lpDrop(st){if(!st)return;st.done=true;clearTimeout(st.lpT);if(st.b)st.b.classList.remove('lpHold')}
 /* a move before the hold is up pans: sideways scrolls the row (when there is one), up and down scrolls the page */
 function lpPan(st,e,row){const dx=e.clientX-st.x,dy=e.clientY-st.y;
- if(!st.pan){lpDrop(st);st.pan=row&&Math.abs(dx)>Math.abs(dy)*1.2?'x':'y';st.sl=row?row.scrollLeft:0;st.sc=lfScroller();st.st0=st.sc.scrollTop;lfDrag.eat=performance.now()+350}
- e.preventDefault();if(st.pan==='x')row.scrollLeft=st.sl-dx;else st.sc.scrollTop=st.st0-dy}
+ if(!st.pan){lpDrop(st);st.pan=row&&Math.abs(dx)>Math.abs(dy)*1.2?'x':'y';st.row=row;st.sl=row?row.scrollLeft:0;st.sc=lfScroller();st.st0=st.sc.scrollTop;lfDrag.eat=performance.now()+350}
+ e.preventDefault();if(st.pan==='x'){row.scrollLeft=st.sl-dx;/* (how fast the finger is going, for the glide after it lets go) */const now=performance.now(),dt=now-(st.lt||now)||16;st.v=.7*(st.v||0)+.3*((e.clientX-(st.lpx??e.clientX))/dt);st.lt=now;st.lpx=e.clientX}else st.sc.scrollTop=st.st0-dy}
 $('cards').addEventListener('contextmenu',e=>{if(e.target.closest('.lfc'))e.preventDefault()});
 const lfDrag={st:null,on:false,ghost:null,over:null,eat:0};
 function lfScroller(){let e=$('cards');while(e&&e!==document.body){const o=getComputedStyle(e).overflowY;if((o==='auto'||o==='scroll')&&e.scrollHeight>e.clientHeight)return e;e=e.parentElement}return document.scrollingElement}
@@ -203,7 +203,7 @@ addEventListener('pointermove',e=>{const d=boDrag;if(!d.st||e.pointerId!==d.st.p
  e.preventDefault();d.g.style.transform=`translate(${e.clientX-d.w/2}px,${e.clientY-d.h*.45}px) rotate(-3deg)`;
  const k=boIndexAt(e.clientX),sl=boSlots();sl.forEach((x,j)=>{x.classList.toggle('boGapL',j===k&&k!==d.st.i&&k!==d.st.i+1);x.classList.toggle('boGapR',k===sl.length&&j===sl.length-1&&d.st.i!==sl.length-1)});
  const row=document.querySelector('.boRow'),rr=row.getBoundingClientRect();if(e.clientX<rr.left+40)row.scrollLeft-=12;else if(e.clientX>rr.right-40)row.scrollLeft+=12},{passive:false});
-function boDragEnd(e,cancel){const d=boDrag;if(!d.st)return;lpDrop(d.st);if(d.st.pan)lfDrag.eat=performance.now()+300;if(d.on){if(d.g)d.g.remove();document.body.classList.remove('lfDragging');lfDrag.eat=performance.now()+300;
+function boDragEnd(e,cancel){const d=boDrag;if(!d.st)return;lpDrop(d.st);if(d.st.pan){lfDrag.eat=performance.now()+300;if(d.st.pan==='x')lfGlide(d.st.row,d.st.v||0)}if(d.on){if(d.g)d.g.remove();document.body.classList.remove('lfDragging');lfDrag.eat=performance.now()+300;
   if(!cancel){const from=d.st.i;let to=boIndexAt(e.clientX);if(to>from)to--;if(to!==from){const L=TEAMS[S.you].lineup,[p]=L.splice(from,1);L.splice(to,0,p);
     const ci=L.findIndex(q=>q.custom);if(ci>=0){CUSTOM.slot=ci;saveCustom()}ordSave(S.you);for(const k of[...lfFlips])if(/^[fo]\d/.test(k))lfFlips.delete(k);applyDefense();updateHUD();try{sfx('glove')}catch(_){}lfSay(`${p.name} now bats ${to+1}${['','st','nd','rd'][to+1]||'th'}.`)}}
   boSel=null;boRender(TEAMS[S.you],S.you)}
