@@ -1966,6 +1966,9 @@ body.pdVet .meterTop>span{visibility:hidden}
 #scrSingle .mode small{font-style:italic}
 body:has(#skipBtn:not([hidden])) .kz{display:none}
 #loadPark{font-style:italic}
+/* phones: AUTO and INFO are the same size, and a little smaller */
+.app:not(.deskApp) .autoBtn,.app:not(.deskApp) .infoBtn{width:62px;height:24px!important;min-height:0!important;padding:0 4px!important;justify-content:center;font-size:9px!important;bottom:max(8px,env(safe-area-inset-bottom,0px))}
+.app:not(.deskApp) .infoBtn{right:8px}.app:not(.deskApp) .autoBtn{right:76px}
 </style>
 
 <div class="app">
