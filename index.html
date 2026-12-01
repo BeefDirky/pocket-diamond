@@ -1969,6 +1969,10 @@ body:has(#skipBtn:not([hidden])) .kz{display:none}
 /* phones: AUTO and INFO are the same size, and a little smaller */
 .app:not(.deskApp) .autoBtn,.app:not(.deskApp) .infoBtn{width:62px;height:24px!important;min-height:0!important;padding:0 4px!important;justify-content:center;font-size:9px!important;bottom:max(8px,env(safe-area-inset-bottom,0px))}
 .app:not(.deskApp) .infoBtn{right:8px}.app:not(.deskApp) .autoBtn{right:76px}
+/* PC too: AUTO and INFO are the same size */
+.app.deskApp .autoBtn,.app.deskApp .infoBtn{width:64px;justify-content:center;padding:0 4px!important}
+/* PC: all nine hitters fit across the batting order on a laptop screen (no sideways scroll needed) */
+.app.deskApp .boRow .lfc{width:min(124px,calc((100vw - 420px) / 9))}
 </style>
 
 <div class="app">
@@ -7899,6 +7903,8 @@ function boDragEnd(e,cancel){const d=boDrag;if(!d.st)return;lpDrop(d.st);if(d.st
  d.st=null;d.on=false;d.g=null}
 addEventListener('pointerup',e=>boDragEnd(e,false));addEventListener('pointercancel',e=>boDragEnd(e,true));
 
+/* PC: the mouse wheel scrolls the batting order sideways, smoothly */
+$('cards').addEventListener('wheel',e=>{const row=e.target.closest('.boRow');if(!row||Math.abs(e.deltaY)<=Math.abs(e.deltaX))return;if(row.scrollWidth<=row.clientWidth)return;e.preventDefault();row.scrollBy({left:e.deltaY,behavior:'smooth'})},{passive:false});
 /* a swipe on the card tray keeps gliding after you let go, slowing down like a normal scroll */
 function lfGlide(tr,v){if(!tr||Math.abs(v)<.05)return;let last=performance.now();const step=t=>{const dt=Math.min(32,t-last);last=t;tr.scrollLeft-=v*dt;v*=Math.pow(.994,dt);
  if(Math.abs(v)>.02&&tr.isConnected&&!lfDrag.st)requestAnimationFrame(step)};requestAnimationFrame(step)}
@@ -8693,7 +8699,7 @@ function mlWire(m){return{v:m.v,mode:m.mode,me:m.me,sched:m.sched,home:m.home,aw
 // the record adds up as a baseball game. Single-player and casual online games are reported as your own
 // (unverified) stat line instead, for your profile.
 // the release name (bump it by hand when shipping) and the build id (stamped by tools/build.py from the code itself)
-const APP_VERSION='2.1',PD_BUILD='53287f4ac2',PD_VER=APP_VERSION+'+'+PD_BUILD;
+const APP_VERSION='2.1',PD_BUILD='0e38cbae71',PD_VER=APP_VERSION+'+'+PD_BUILD;
 $('abVer').innerHTML=`${APP_VERSION} <small class="abBuild">build ${PD_BUILD}</small>`;
 const RK={pingT:0,pollT:0,claimT:0};
 async function rpc(fn,args){const c=await supaClient();const {data,error}=await c.rpc(fn,args||{});if(error)throw error;return data}

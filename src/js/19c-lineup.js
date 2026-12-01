@@ -210,6 +210,8 @@ function boDragEnd(e,cancel){const d=boDrag;if(!d.st)return;lpDrop(d.st);if(d.st
  d.st=null;d.on=false;d.g=null}
 addEventListener('pointerup',e=>boDragEnd(e,false));addEventListener('pointercancel',e=>boDragEnd(e,true));
 
+/* PC: the mouse wheel scrolls the batting order sideways, smoothly */
+$('cards').addEventListener('wheel',e=>{const row=e.target.closest('.boRow');if(!row||Math.abs(e.deltaY)<=Math.abs(e.deltaX))return;if(row.scrollWidth<=row.clientWidth)return;e.preventDefault();row.scrollBy({left:e.deltaY,behavior:'smooth'})},{passive:false});
 /* a swipe on the card tray keeps gliding after you let go, slowing down like a normal scroll */
 function lfGlide(tr,v){if(!tr||Math.abs(v)<.05)return;let last=performance.now();const step=t=>{const dt=Math.min(32,t-last);last=t;tr.scrollLeft-=v*dt;v*=Math.pow(.994,dt);
  if(Math.abs(v)>.02&&tr.isConnected&&!lfDrag.st)requestAnimationFrame(step)};requestAnimationFrame(step)}

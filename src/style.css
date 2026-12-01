@@ -1946,3 +1946,7 @@ body:has(#skipBtn:not([hidden])) .kz{display:none}
 /* phones: AUTO and INFO are the same size, and a little smaller */
 .app:not(.deskApp) .autoBtn,.app:not(.deskApp) .infoBtn{width:62px;height:24px!important;min-height:0!important;padding:0 4px!important;justify-content:center;font-size:9px!important;bottom:max(8px,env(safe-area-inset-bottom,0px))}
 .app:not(.deskApp) .infoBtn{right:8px}.app:not(.deskApp) .autoBtn{right:76px}
+/* PC too: AUTO and INFO are the same size */
+.app.deskApp .autoBtn,.app.deskApp .infoBtn{width:64px;justify-content:center;padding:0 4px!important}
+/* PC: all nine hitters fit across the batting order on a laptop screen (no sideways scroll needed) */
+.app.deskApp .boRow .lfc{width:min(124px,calc((100vw - 420px) / 9))}
