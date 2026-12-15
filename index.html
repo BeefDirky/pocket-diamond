@@ -5929,11 +5929,8 @@ function buildField(){H_NIGHT=false;
  const hp=P(0,0);const hx=Math.round(hp.x),hy=Math.round(hp.y);
  g.fillRect(hx-4,hy-4,9,4);g.fillRect(hx-3,hy,7,1);g.fillRect(hx-2,hy+1,5,1);g.fillRect(hx-1,hy+2,3,1);g.fillRect(hx,hy+3,1,1);
  const rb=P(0,61.6);g.fillRect(Math.round(rb.x)-3,Math.round(rb.y),6,2);/* the rubber: its front edge 60ft 6in from home, toward the back of the mound */
- // the catcher's box behind the plate, and the coaches' boxes outside first and third
+ // the catcher's box behind the plate
  {const a=P(-2.4,-3),b=P(2.4,-8);g.strokeStyle='rgba(243,238,224,.85)';g.lineWidth=1;g.beginPath();g.moveTo(Math.round(a.x)+.5,Math.round(a.y)+.5);g.lineTo(Math.round(a.x)+.5,Math.round(b.y)+.5);g.lineTo(Math.round(b.x)+.5,Math.round(b.y)+.5);g.lineTo(Math.round(b.x)+.5,Math.round(a.y)+.5);g.stroke()}
- for(const sd of[1,-1]){/* coaches' boxes: open brackets just outside the line by first and third */
-  const A=P(sd*78,58),B=P(sd*84,58),C2=P(sd*84,70),D=P(sd*78,70);g.strokeStyle='rgba(243,238,224,.8)';g.lineWidth=1;g.beginPath();
-  g.moveTo(Math.round(A.x)+.5,Math.round(A.y)+.5);g.lineTo(Math.round(B.x)+.5,Math.round(B.y)+.5);g.lineTo(Math.round(C2.x)+.5,Math.round(C2.y)+.5);g.lineTo(Math.round(D.x)+.5,Math.round(D.y)+.5);g.stroke()}
  const boxOutline=(x0,x1)=>{const a=P(x0,3),b=P(x1,-3);g.strokeStyle='rgba(243,238,224,.85)';g.lineWidth=1;g.strokeRect(Math.round(Math.min(a.x,b.x))+.5,Math.round(a.y)+.5,Math.round(Math.abs(b.x-a.x)),Math.round(b.y-a.y))};
  boxOutline(-5.2,-1.2);boxOutline(1.2,5.2);
  // on-deck circles
@@ -8699,7 +8696,7 @@ function mlWire(m){return{v:m.v,mode:m.mode,me:m.me,sched:m.sched,home:m.home,aw
 // the record adds up as a baseball game. Single-player and casual online games are reported as your own
 // (unverified) stat line instead, for your profile.
 // the release name (bump it by hand when shipping) and the build id (stamped by tools/build.py from the code itself)
-const APP_VERSION='2.1',PD_BUILD='c19fd9bc89',PD_VER=APP_VERSION+'+'+PD_BUILD;
+const APP_VERSION='2.1',PD_BUILD='7e2f88a3a2',PD_VER=APP_VERSION+'+'+PD_BUILD;
 $('abVer').innerHTML=`${APP_VERSION} <small class="abBuild">build ${PD_BUILD}</small>`;
 const RK={pingT:0,pollT:0,claimT:0};
 async function rpc(fn,args){const c=await supaClient();const {data,error}=await c.rpc(fn,args||{});if(error)throw error;return data}
