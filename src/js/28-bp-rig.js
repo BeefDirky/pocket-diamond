@@ -134,7 +134,8 @@ function nightPass(g,now){
  g.restore();
 }
 function dayPass(g){g.save();g.globalCompositeOperation='multiply';g.fillStyle='#fff7ea';g.fillRect(0,0,W,H);g.restore()}
-function render(now){
+let BALL_DRAWN=null;/* where this frame drew the play's ball (q null = hidden), so the ball cam shows the same ball */
+function render(now){BALL_DRAWN=null;FGL.length=0;
  if(!FIELD){ctx.fillStyle='#232f37';ctx.fillRect(0,0,cv.width,cv.height);return}
  // The whole park is recomposed every frame (field, crowd, signs, decor, players, lighting): four or more full layers of
  // a 1280x1360 buffer. The camera only ever shows part of it, so compose just that part. (The batting-practice ball cam
@@ -395,7 +396,10 @@ function render(now){
   else if(sg&&sg.air&&!play.foul&&!(play.res&&play.res.hr)&&t>=sg.t0&&t<=sg.t1){/* the last stretch of a throw or a catchable fly bends into the receiver's glove */
    const rc=rcvOf(play,sg,t);const u=(t-sg.t0)/Math.max(.01,sg.t1-sg.t0);
    if(rc!=null&&FGL[rc]){const e=ease(clamp((u-.72)/.28,0,1));if(e>0){const d=drawnBall(q,hh);q={x:lerp(d.x,FGL[rc].x,e),y:lerp(d.y,FGL[rc].y+1,e)};hh=0}}}
-  if(!play.foul||true)dustAt(play,p.x,p.y,p.h);drawBall(wg,q.x,q.y,hh)}}
+  /* between or after the ball's paths (a catch, a throw received, a ball fielded): it stays in the glove of whoever has it, and is never left hanging where the last path ended */
+  if(sg&&!bpv&&!inGlove&&!(t>=sg.t0&&t<=sg.t1)&&!(play.res&&play.res.hr)){const own=sg.hold!=null?sg.hold:ownerOf(play,sg);
+   if(own!=null){const G=FGL[own];if(G){q={x:G.x,y:G.y+1};hh=0}else q=null}else if(hh>1.5)q=null}
+  BALL_DRAWN={pl:play,q,h:hh};if(q){dustAt(play,p.x,p.y,p.h);drawBall(wg,q.x,q.y,hh)}}}
  drawGulls(wg,now);
  drawDust(wg,now);
  if(S.bpFly&&S.bpFly.length){S.bpFly=S.bpFly.filter(f=>{const tt=(now-f.at)/1000*SPEED,pl=f.play;
@@ -458,5 +462,8 @@ const FGL=[];
 // who's receiving this ball: the fielder standing where it's going, at the moment it gets there
 function rcvOf(play,sg,t){if(sg.rcv!==undefined)return sg.rcv;let best=null,bd=9;
  for(let i=0;i<9;i++){const p=fpos(play,i,sg.t1),d=dist(p,sg.to);if(d<bd){bd=d;best=i}}return sg.rcv=best}
+// who has the ball once its path is over: the fielder it was thrown or hit to, if he's there when it arrives
+function ownerOf(play,sg){if(sg.own!==undefined)return sg.own;if(sg.to)return sg.own=rcvOf(play,sg,sg.t1);
+ const e=sg.fn(sg.t1);let best=null,bd=5;for(let i=0;i<9;i++){const p=fpos(play,i,sg.t1),d=dist(p,e);if(d<bd){bd=d;best=i}}return sg.own=best}
 // the screen point drawBall would put a ball at (its height lifts it up and a touch left)
 function drawnBall(q,h){const lift=h/FT;return{x:q.x-lift*.2,y:q.y-lift*.5}}

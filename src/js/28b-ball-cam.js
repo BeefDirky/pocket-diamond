@@ -9,7 +9,7 @@ function drawBallCam(now){const box=$('ballCam'),bp=S.mode==='bp',cam=bp?S.bpCam
  const pl=cam.pl;let tt,done,end=bp?pl.fullEnd:pl.end;
  if(bp){tt=(now-cam.at)/1000*SPEED;done=tt>=end;if(now-cam.at>end/SPEED*1000+(OPT.bpWait?BP_CAM_HOLD:2600)){box.hidden=true;return}}// it holds on the landing spot, then tucks away
  else{/* in a game it stops the moment a fielder has the ball (or it lands out of play), then tucks away soon after */
-  if(cam.fieldT==null){cam.fieldT=end;for(const sg of pl.segs)if(sg.hold!=null||sg.thr){cam.fieldT=Math.min(cam.fieldT,sg.t0);break}}
+  if(cam.fieldT==null){cam.fieldT=end;for(const sg of pl.segs){if(sg.hold!=null||sg.thr){cam.fieldT=Math.min(cam.fieldT,sg.t0);break}if(sg.air&&!pl.foul&&!(pl.res&&pl.res.hr)&&ownerOf(pl,sg)!=null){cam.fieldT=Math.min(cam.fieldT,sg.t1);break}}}
   end=cam.fieldT;const cur=S.play===pl&&S.phase==='play'?pl.t||0:Infinity;done=cur>=end;tt=Math.min(cur,end);
   if(done&&!cam.doneAt)cam.doneAt=now;if(cam.doneAt&&now-cam.doneAt>1100){box.hidden=true;S.gCam=null;return}}
  const p=bcPos(pl,Math.min(tt,end));if(!p)return;
@@ -26,7 +26,9 @@ function drawBallCam(now){const box=$('ballCam'),bp=S.mode==='bp',cam=bp?S.bpCam
  if(ix1>ix0&&iy1>iy0)g.drawImage(wb,ix0,iy0,ix1-ix0,iy1-iy0,(ix0-x0)*s,(iy0-y0)*s,(ix1-ix0)*s,(iy1-iy0)*s);
  g.restore();
  // the ball on top (a homer leaves the park buffer, so the cam draws it itself)
- g.save();g.scale(s,s);g.translate(-x0,-y0);drawBall(g,q.x,q.y,p.h||0);g.restore();
+ /* in a game it's the same ball the park shows (in the glove once caught, gone when the play is over); a homer leaves the park buffer, so the cam keeps drawing that one itself */
+ const bd=!bp&&!(pl.res&&pl.res.hr)?(BALL_DRAWN&&BALL_DRAWN.pl===pl?BALL_DRAWN:{q:null}):null;
+ g.save();g.scale(s,s);g.translate(-x0,-y0);if(!bd)drawBall(g,q.x,q.y,p.h||0);else if(bd.q)drawBall(g,bd.q.x,bd.q.y,bd.h);g.restore();
  const r=pl.res||{},live=Math.round(Math.hypot(p.x,p.y-2));
  $('ballCamTxt').textContent=done?`${r.hr?'HOME RUN · ':r.code==='FOUL'?'FOUL · ':''}${r.dist||live} FT`:`${live} FT`;
  box.classList.toggle('hr',!!(done&&r.hr))}

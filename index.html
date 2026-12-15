@@ -8699,7 +8699,7 @@ function mlWire(m){return{v:m.v,mode:m.mode,me:m.me,sched:m.sched,home:m.home,aw
 // the record adds up as a baseball game. Single-player and casual online games are reported as your own
 // (unverified) stat line instead, for your profile.
 // the release name (bump it by hand when shipping) and the build id (stamped by tools/build.py from the code itself)
-const APP_VERSION='2.1',PD_BUILD='0e38cbae71',PD_VER=APP_VERSION+'+'+PD_BUILD;
+const APP_VERSION='2.1',PD_BUILD='c19fd9bc89',PD_VER=APP_VERSION+'+'+PD_BUILD;
 $('abVer').innerHTML=`${APP_VERSION} <small class="abBuild">build ${PD_BUILD}</small>`;
 const RK={pingT:0,pollT:0,claimT:0};
 async function rpc(fn,args){const c=await supaClient();const {data,error}=await c.rpc(fn,args||{});if(error)throw error;return data}
@@ -10946,7 +10946,8 @@ function nightPass(g,now){
  g.restore();
 }
 function dayPass(g){g.save();g.globalCompositeOperation='multiply';g.fillStyle='#fff7ea';g.fillRect(0,0,W,H);g.restore()}
-function render(now){
+let BALL_DRAWN=null;/* where this frame drew the play's ball (q null = hidden), so the ball cam shows the same ball */
+function render(now){BALL_DRAWN=null;FGL.length=0;
  if(!FIELD){ctx.fillStyle='#232f37';ctx.fillRect(0,0,cv.width,cv.height);return}
  // The whole park is recomposed every frame (field, crowd, signs, decor, players, lighting): four or more full layers of
  // a 1280x1360 buffer. The camera only ever shows part of it, so compose just that part. (The batting-practice ball cam
@@ -11207,7 +11208,10 @@ function render(now){
   else if(sg&&sg.air&&!play.foul&&!(play.res&&play.res.hr)&&t>=sg.t0&&t<=sg.t1){/* the last stretch of a throw or a catchable fly bends into the receiver's glove */
    const rc=rcvOf(play,sg,t);const u=(t-sg.t0)/Math.max(.01,sg.t1-sg.t0);
    if(rc!=null&&FGL[rc]){const e=ease(clamp((u-.72)/.28,0,1));if(e>0){const d=drawnBall(q,hh);q={x:lerp(d.x,FGL[rc].x,e),y:lerp(d.y,FGL[rc].y+1,e)};hh=0}}}
-  if(!play.foul||true)dustAt(play,p.x,p.y,p.h);drawBall(wg,q.x,q.y,hh)}}
+  /* between or after the ball's paths (a catch, a throw received, a ball fielded): it stays in the glove of whoever has it, and is never left hanging where the last path ended */
+  if(sg&&!bpv&&!inGlove&&!(t>=sg.t0&&t<=sg.t1)&&!(play.res&&play.res.hr)){const own=sg.hold!=null?sg.hold:ownerOf(play,sg);
+   if(own!=null){const G=FGL[own];if(G){q={x:G.x,y:G.y+1};hh=0}else q=null}else if(hh>1.5)q=null}
+  BALL_DRAWN={pl:play,q,h:hh};if(q){dustAt(play,p.x,p.y,p.h);drawBall(wg,q.x,q.y,hh)}}}
  drawGulls(wg,now);
  drawDust(wg,now);
  if(S.bpFly&&S.bpFly.length){S.bpFly=S.bpFly.filter(f=>{const tt=(now-f.at)/1000*SPEED,pl=f.play;
@@ -11270,6 +11274,9 @@ const FGL=[];
 // who's receiving this ball: the fielder standing where it's going, at the moment it gets there
 function rcvOf(play,sg,t){if(sg.rcv!==undefined)return sg.rcv;let best=null,bd=9;
  for(let i=0;i<9;i++){const p=fpos(play,i,sg.t1),d=dist(p,sg.to);if(d<bd){bd=d;best=i}}return sg.rcv=best}
+// who has the ball once its path is over: the fielder it was thrown or hit to, if he's there when it arrives
+function ownerOf(play,sg){if(sg.own!==undefined)return sg.own;if(sg.to)return sg.own=rcvOf(play,sg,sg.t1);
+ const e=sg.fn(sg.t1);let best=null,bd=5;for(let i=0;i<9;i++){const p=fpos(play,i,sg.t1),d=dist(p,e);if(d<bd){bd=d;best=i}}return sg.own=best}
 // the screen point drawBall would put a ball at (its height lifts it up and a touch left)
 function drawnBall(q,h){const lift=h/FT;return{x:q.x-lift*.2,y:q.y-lift*.5}}
 // ---------- roof lights: banks of floodlights along the stadium's outer rim, aimed down into the stands ----------
@@ -11331,7 +11338,7 @@ function drawBallCam(now){const box=$('ballCam'),bp=S.mode==='bp',cam=bp?S.bpCam
  const pl=cam.pl;let tt,done,end=bp?pl.fullEnd:pl.end;
  if(bp){tt=(now-cam.at)/1000*SPEED;done=tt>=end;if(now-cam.at>end/SPEED*1000+(OPT.bpWait?BP_CAM_HOLD:2600)){box.hidden=true;return}}// it holds on the landing spot, then tucks away
  else{/* in a game it stops the moment a fielder has the ball (or it lands out of play), then tucks away soon after */
-  if(cam.fieldT==null){cam.fieldT=end;for(const sg of pl.segs)if(sg.hold!=null||sg.thr){cam.fieldT=Math.min(cam.fieldT,sg.t0);break}}
+  if(cam.fieldT==null){cam.fieldT=end;for(const sg of pl.segs){if(sg.hold!=null||sg.thr){cam.fieldT=Math.min(cam.fieldT,sg.t0);break}if(sg.air&&!pl.foul&&!(pl.res&&pl.res.hr)&&ownerOf(pl,sg)!=null){cam.fieldT=Math.min(cam.fieldT,sg.t1);break}}}
   end=cam.fieldT;const cur=S.play===pl&&S.phase==='play'?pl.t||0:Infinity;done=cur>=end;tt=Math.min(cur,end);
   if(done&&!cam.doneAt)cam.doneAt=now;if(cam.doneAt&&now-cam.doneAt>1100){box.hidden=true;S.gCam=null;return}}
  const p=bcPos(pl,Math.min(tt,end));if(!p)return;
@@ -11348,7 +11355,9 @@ function drawBallCam(now){const box=$('ballCam'),bp=S.mode==='bp',cam=bp?S.bpCam
  if(ix1>ix0&&iy1>iy0)g.drawImage(wb,ix0,iy0,ix1-ix0,iy1-iy0,(ix0-x0)*s,(iy0-y0)*s,(ix1-ix0)*s,(iy1-iy0)*s);
  g.restore();
  // the ball on top (a homer leaves the park buffer, so the cam draws it itself)
- g.save();g.scale(s,s);g.translate(-x0,-y0);drawBall(g,q.x,q.y,p.h||0);g.restore();
+ /* in a game it's the same ball the park shows (in the glove once caught, gone when the play is over); a homer leaves the park buffer, so the cam keeps drawing that one itself */
+ const bd=!bp&&!(pl.res&&pl.res.hr)?(BALL_DRAWN&&BALL_DRAWN.pl===pl?BALL_DRAWN:{q:null}):null;
+ g.save();g.scale(s,s);g.translate(-x0,-y0);if(!bd)drawBall(g,q.x,q.y,p.h||0);else if(bd.q)drawBall(g,bd.q.x,bd.q.y,bd.h);g.restore();
  const r=pl.res||{},live=Math.round(Math.hypot(p.x,p.y-2));
  $('ballCamTxt').textContent=done?`${r.hr?'HOME RUN · ':r.code==='FOUL'?'FOUL · ':''}${r.dist||live} FT`:`${live} FT`;
  box.classList.toggle('hr',!!(done&&r.hr))}
