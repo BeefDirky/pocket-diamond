@@ -362,7 +362,7 @@ body.inMenu .pauseBtn,body.inMenu .zoomCtl,body.inMenu .parkBtn,body.inMenu .bug
 .st b{text-align:right;font-variant-numeric:tabular-nums}
 .opt{display:grid;grid-template-columns:96px 1fr 34px;gap:10px;align-items:center;font-size:13px;color:var(--chalk)}
 .opt .seg button{font-size:12px;width:74px;padding-left:4px;padding-right:4px;text-align:center}/* every toggle box the same size */
-.about dd.abIL{display:flex;align-items:center;gap:10px}.about dd.abIL img{width:50px;height:24px;image-rendering:pixelated}
+.about dd.abIL{display:flex;align-items:center;gap:10px}.about dd.abIL img{width:45px;height:29px;image-rendering:pixelated}
 .opt input{width:100%;accent-color:var(--amber)}
 .opt b{font-weight:400;color:var(--chalk);text-align:right;font-variant-numeric:tabular-nums}
 .optChk{display:flex;gap:10px;align-items:flex-start;font-size:12px;cursor:pointer}
@@ -1085,7 +1085,7 @@ body.bpPopOpen:has(.app.phoneLand) .bpScrim{display:block}
 /* main menu footer: the Imugi Labs mark as chunky pixel art over the credit line */
 a.mmFoot{display:flex;flex-direction:column;align-items:center;gap:6px;text-decoration:none;margin-top:4px}
 a.mmFoot{opacity:1}a.mmFoot span{opacity:.75}a.mmFoot:hover span{opacity:1}
-#ilMark{width:100px;height:48px;image-rendering:pixelated;image-rendering:crisp-edges;display:block}
+#ilMark{width:90px;height:58px;image-rendering:pixelated;image-rendering:crisp-edges;display:block}
 
 /* offline: a notice that slides down from the top, a chip on the main menu, multiplayer marked as needing a connection */
 .netToast{position:fixed;left:50%;top:max(12px,env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:60;max-width:min(92vw,520px);box-sizing:border-box;padding:10px 14px;background:#141a22;color:var(--chalk);border:2px solid var(--amber);box-shadow:0 4px 0 rgba(0,0,0,.55);font-family:var(--f-hud);font-size:12px;line-height:1.45;text-align:center;animation:ntIn .25s ease-out;pointer-events:none}
@@ -1101,7 +1101,7 @@ body.isOffline #goMulti::after{content:'NEEDS INTERNET';display:block;font-size:
  .menuMain .mmLogo{grid-area:logo}.menuMain .mmBtns{grid-area:btns;gap:8px}.menuMain .mmAcct{grid-area:acct}.menuMain .mmFoot{grid-area:foot}
  .menuMain .mmLogo h1{font-size:clamp(26px,11vh,44px)}
  .menuMain .mmBtn{padding:12px 14px;font-size:clamp(14px,5vh,19px)}.menuMain .mmSm{padding:9px 8px;font-size:11px}.menuMain .mmPair{gap:8px}
- .menuMain #ilMark{width:75px;height:36px}
+ .menuMain #ilMark{width:68px;height:44px}
  .card.tsCard{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-areas:"hero head" "hero play" "hero opp" "dots map";align-items:center;column-gap:20px;row-gap:8px;max-width:800px;padding:6px 14px 6px 56px}
  .tsCard>h1{grid-area:head;padding:0!important}.tsCard>.tsHero{grid-area:hero;margin-top:0}.tsCard>.tsDots{grid-area:dots}.tsCard>#playGo{grid-area:play;width:100%}.tsCard>.oppLine{grid-area:opp;margin:0}.tsCard>.tsMapBtn{grid-area:map;justify-self:center}
  .tsCard>#oppPick,.tsCard>.tsMapSec,.tsCard>.mbtn.back{grid-column:1/-1}
