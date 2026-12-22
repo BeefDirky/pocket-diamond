@@ -1035,7 +1035,7 @@ body.isOffline .offChip{display:inline-block}
 body.isOffline #goMulti{opacity:.55}
 body.isOffline #goMulti::after{content:'NEEDS INTERNET';display:block;font-size:9px;letter-spacing:.16em;margin-top:4px;opacity:.8}
 /* a phone on its side: the menus are short and wide, so lay them out in two columns instead of making you scroll for the main button */
-@media (orientation:landscape) and (max-height:520px){
+@media (orientation:landscape) and (max-height:619px){
  .card.menuMain{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);grid-template-areas:"logo btns" "coin btns" "acct btns" "foot btns";align-items:center;column-gap:28px;row-gap:8px;max-width:760px;padding:8px 16px}
  .menuMain .mmLogo{grid-area:logo}.menuMain .mmBtns{grid-area:btns;gap:8px}.menuMain .mmAcct{grid-area:acct}.menuMain .mmFoot{grid-area:foot}
  .menuMain .mmLogo h1{font-size:clamp(26px,11vh,44px)}
@@ -1847,7 +1847,6 @@ body:has(.vsIntro:not([hidden])) .banner{visibility:hidden}
 @keyframes pkoDeal{from{opacity:0;transform:translateY(40px) scale(.8) rotate(-4deg)}to{opacity:1;transform:none}}
 .pkoNew{margin:0;font-size:12px;letter-spacing:.08em;opacity:.8}
 .pkoBtns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
-@media (max-width:560px){.pkoDeal,.pkoDeal .tc{width:calc((100vw - 56px) / 3)}.pkoSpread{gap:8px}}
 @media (prefers-reduced-motion:reduce){.pkoRays{animation:none}.pko.legend::after{animation:none}.pkoPack{animation:none}}
 .pkoDeal:only-child,.pkoDeal:only-child .tc{width:min(240px,62vw)}
 /* the batter's / pitcher's club logo, faded into the info box: strong on the left, gone by the right */
@@ -1887,3 +1886,136 @@ body:has(#skipBtn:not([hidden])) .kz{display:none}
 .lfTray .lfEmpty{flex-direction:column;gap:12px}.lfEmpty p{margin:0}.lfEmpty .lfGet{pointer-events:auto}
 .lfc.deck.lfLit{outline:3px solid #ffd23f;outline-offset:2px;animation:lfLit .6s steps(2) 4}@keyframes lfLit{50%{outline-color:#fff6c9}}
 .shopBuy b{font-weight:inherit}.shopBuy b[hidden]{display:none}
+
+/* ================= every screen size =================
+   --hz: in-game panels on landscape screens, --uiZ / --uiZm: menus on landscape screens, --pz: tablets held upright
+   (all set in uiZoom, 19-menu.js). --sl --sr --st --sb: the notch, rounded corners and home bar. */
+:root{--st:env(safe-area-inset-top,0px);--sr:env(safe-area-inset-right,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px)}
+#title,#over,.zoomCard,.pko,.devGate,.tsInfo{padding-top:max(12px,var(--st));padding-bottom:max(12px,var(--sb));padding-left:max(12px,var(--sl));padding-right:max(12px,var(--sr));box-sizing:border-box}
+
+/* landscape, bigger than a phone: iPads, the open foldable, MacBooks, iMacs */
+.app.deskApp:not(.phoneLand)>.matchup{transform:none;width:auto;left:calc(14px + var(--sl));bottom:calc(157px*var(--hz) + var(--sb))}
+.app.deskApp:not(.phoneLand)>.matchup>.muBat{width:360px;transform:scale(var(--hz));transform-origin:bottom left}
+.app.deskApp:not(.phoneLand)>.matchup>.muPit{width:400px;right:calc(14px + var(--sr));bottom:calc(157px*var(--hz) + var(--sb));transform:scale(var(--hz));transform-origin:bottom right}
+.app.deskApp:not(.phoneLand)>:is(.acts,.pacts){width:330px;right:calc(14px + var(--sr));bottom:calc(14px*var(--hz) + var(--sb));transform:scale(calc(.86*var(--hz)))}
+.app.deskApp:not(.phoneLand)>.meter{width:min(460px,38vw / var(--hz));bottom:calc(14px*var(--hz) + var(--sb));transform:translateX(-50%) scale(calc(.86*var(--hz)))}
+.app.deskApp:not(.phoneLand) .zoomCtl{left:calc(14px + var(--sl));bottom:calc(14px*var(--hz) + var(--sb));transform:scale(var(--hz));transform-origin:bottom left}
+.app.deskApp:not(.phoneLand) :is(.autoBtn,.infoBtn){transform:scale(max(.9,var(--hz)));transform-origin:bottom right;bottom:calc(106px*var(--hz) + var(--sb))}
+.app.deskApp:not(.phoneLand) .infoBtn{right:calc(14px + var(--sr))}.app.deskApp:not(.phoneLand) .autoBtn{right:calc(14px + 72px*max(.9,var(--hz)) + var(--sr))}
+.app.deskApp:not(.phoneLand) .skipBtn{right:calc(14px + var(--sr));bottom:calc(290px*var(--hz) + var(--sb));transform:scale(var(--hz));transform-origin:bottom right}
+.app.deskApp:not(.phoneLand) .relMeter{transform:translateX(-50%) scale(var(--hz));transform-origin:bottom center;bottom:calc(16px*var(--hz) + var(--sb))}
+.app.deskApp:not(.phoneLand) :is(.bug,.pcBox){transform:scale(calc(.9*max(.85,var(--hz))*var(--bz,1)));right:calc(12px + var(--sr))}
+.app.deskApp:not(.phoneLand) .bug{top:calc(12px + var(--st))}
+.app.deskApp:not(.phoneLand) :is(.pauseBtn,.parkBtn,.pkBar){transform:scale(max(1,var(--hz)));transform-origin:top left;left:calc(8px + var(--sl))}
+.app.deskApp:not(.phoneLand) .pauseBtn{top:calc(8px + var(--st))}.app.deskApp:not(.phoneLand) :is(.parkBtn,.pkBar){top:calc(14px + 36px*max(1,var(--hz)) + var(--st))}
+.app.deskApp:not(.phoneLand) .ballCam{left:calc(14px + var(--sl));top:calc(14px + 38px*max(1,var(--hz)) + var(--st));width:calc(280px*var(--hz))}
+.app.deskApp:not(.phoneLand) .banner b{font-size:calc(26px*max(1,var(--hz)))}.app.deskApp:not(.phoneLand) .banner small{font-size:calc(13px*max(1,var(--hz)))}
+.app.deskApp:not(.phoneLand) .penPanel{zoom:max(1,var(--hz))}
+.app.deskApp:not(.phoneLand) #over>.card,.app.deskApp~.vsIntro .vsSide{zoom:var(--uiZ,1)}
+
+/* a phone on its side: its own sizes instead of a shrunken PC layout, clear of the notch */
+.app.deskApp.phoneLand>.matchup{transform:none;width:auto;left:calc(10px + var(--sl));bottom:calc(118px + var(--sb)*.5)}
+.app.deskApp.phoneLand>.matchup>:is(.muBat,.muPit){width:min(226px,29vw);transform:none}
+.app.deskApp.phoneLand>.matchup>.muPit{right:calc(10px + var(--sr));bottom:calc(118px + var(--sb)*.5)}
+.app.deskApp.phoneLand .mu .k{font-size:9px;letter-spacing:.08em;padding:2px 7px;gap:5px}
+.app.deskApp.phoneLand .mu .v{font-size:13px;padding:3px 7px 2px;gap:5px}.app.deskApp.phoneLand .mu .v .muTag{display:none}
+.app.deskApp.phoneLand .mu .h{padding:0 7px 5px;font-size:10px}
+.app.deskApp.phoneLand .muSt{min-width:0;flex:1 1 0;padding:1px 0}.app.deskApp.phoneLand .muStats{width:100%}
+.app.deskApp.phoneLand .muSt i{font-size:8px;letter-spacing:.06em}.app.deskApp.phoneLand .muSt b{font-size:13px}
+.app.deskApp.phoneLand .mu::after{font-size:8px!important;top:3px!important;right:6px!important}
+.app.deskApp.phoneLand>:is(.acts,.pacts){right:calc(10px + var(--sr));bottom:calc(10px + var(--sb)*.5);width:calc(min(226px,29vw)/.72);transform:scale(.72)}
+.app.deskApp.phoneLand>.pacts .pbtn{font-size:12px;padding:10px 2px;min-width:0}.app.deskApp.phoneLand>.pacts{gap:5px}
+.app.deskApp.phoneLand>.meter{bottom:calc(10px + var(--sb)*.5);width:calc((100vw - var(--sl) - var(--sr) - 2*min(226px,29vw) - 60px)/.72);max-width:420px;transform:translateX(-50%) scale(.72)}
+.app.deskApp.phoneLand .relMeter{bottom:calc(8px + var(--sb)*.5);width:calc(100vw - var(--sl) - var(--sr) - 2*min(226px,29vw) - 60px);max-width:320px;padding:6px 8px;gap:4px;box-sizing:border-box}
+.app.deskApp.phoneLand .zoomCtl{left:calc(10px + var(--sl));bottom:calc(10px + var(--sb)*.5)}
+.app.deskApp.phoneLand .infoBtn{right:calc(10px + var(--sr))}.app.deskApp.phoneLand .autoBtn{right:calc(80px + var(--sr))}
+.app.deskApp.phoneLand :is(.infoBtn,.autoBtn),body.bpMode .app.deskApp.phoneLand :is(.infoBtn,.autoBtn){bottom:calc(76px + var(--sb)*.5)!important;height:30px;min-height:0}
+body.bpMode .app.deskApp.phoneLand>.matchup,body.bpMode .app.deskApp.phoneLand>.matchup>.muPit{bottom:calc(118px + var(--sb)*.5)!important}
+.app.deskApp.phoneLand .bug{right:calc(8px + var(--sr))}.app.deskApp.phoneLand .pcBox{right:calc(8px + var(--sr))}
+.app.deskApp.phoneLand .pauseBtn{left:calc(8px + var(--sl))}.app.deskApp.phoneLand :is(.parkBtn,.pkBar){left:calc(8px + var(--sl))}
+.app.deskApp.phoneLand .skipBtn{right:calc(10px + var(--sr));bottom:calc(214px + var(--sb)*.5);margin:0;font-size:12px;padding:8px 10px}
+.app.deskApp.phoneLand .ballCam{left:calc(50px + var(--sl));right:auto}
+.app.deskApp.phoneLand .kz.kzUp b{font-size:9px;height:12px}
+.app.deskApp.phoneLand .penPanel{left:calc(8px + var(--sl));right:calc(8px + var(--sr))}
+#title>.card>.xClose.xBack{left:max(8px,var(--sl))}
+
+/* the results card covers the whole window on phones and upright tablets, so its buttons are never squeezed off */
+.app:not(.deskApp) #over,.app.phoneLand #over{position:fixed;z-index:70}
+/* tablets held upright: menus and panels grow with the screen */
+.app:not(.deskApp) #title>.card:not(#scrLineup):not(#scrTeams),.app:not(.deskApp) #over>.card,.app:not(.deskApp)>:is(.matchup,.meter,.acts,.pacts){zoom:var(--pz,1)}
+.app:not(.deskApp) :is(.bug,.pcBox){transform:scale(var(--pz,1));transform-origin:top right}
+.app:not(.deskApp) :is(.pauseBtn,.pkBar,.parkBtn){transform:scale(var(--pz,1));transform-origin:top left}
+
+/* upright phones: four pitch buttons and five pitcher ratings always fit */
+.pacts{grid-template-columns:repeat(4,minmax(0,1fr))}
+.app:not(.deskApp)>.pacts .pbtn{min-width:0;font-size:clamp(8.5px,2.45vw,11px);letter-spacing:-.02em}
+@media (max-width:560px){.muSt{min-width:0;flex:1 1 0;padding:1px 2px}.muStats{width:100%}.muSt i{letter-spacing:.04em}}
+.app:not(.deskApp) .muPit.canPen::after{content:"▾"}
+
+/* a card's close-up and the opened pack always fit the window, buttons included */
+.zoomCard{align-items:safe center}
+.zoomWrap>.tc{width:min(260px,80vw,calc((100dvh - 40px)*.46))}
+@media (max-width:720px) and (orientation:portrait){.zoomWrap{gap:10px}.zoomWrap>.tc{width:min(260px,72vw,calc((100dvh - 320px)*.62))}}
+.pkoSum{box-sizing:border-box;max-height:100dvh;overflow-y:auto}
+.pkoSum{max-width:none}.pkoSum>:not(.pkoSpread){zoom:max(var(--pz,1),var(--uiZ,1))}.pkoSpread{zoom:var(--pk,1);gap:12px}.pkoDeal,.pkoDeal .tc{width:150px}.pkoDeal:only-child,.pkoDeal:only-child .tc{width:240px}
+@media (max-height:520px){.pkoSum{gap:8px;padding:6px}.pkoSum h3{font-size:15px}.pkoNew{font-size:10px}.pkoFoot{display:none}}
+
+/* a phone on its side: every menu button on the first screen */
+@media (orientation:landscape) and (max-height:520px){
+ .menuMain .mmBtns{gap:6px}.menuMain .mmBtn{padding:9px 14px}.menuMain .mmSm{padding:7px 8px}.menuMain .mmPair{gap:6px}
+ .app.deskApp .boRow .lfc{width:min(84px,calc((100vw - var(--sl) - var(--sr) - 130px)/9))}.boRow{gap:5px!important}
+ .vsIntro{padding:8px max(10px,var(--sr)) 20px max(10px,var(--sl))}.vsSide{gap:4px}.vsHead{padding:3px 6px}.vsHead img{width:26px;height:26px}.vsLine li{font-size:10px;padding:0 6px}.vsSp{padding:2px 8px}.vsSp b{font-size:11px}
+}
+.vsOvr{flex:none}.vsHead b{font-size:clamp(9px,2.3vw,17px)}
+.app.phoneLand .bug{top:8px}
+
+/* menus that sit over the player boxes: the boxes step aside */
+@media (max-height:760px){body:has(#penPanel:not([hidden])) .app.deskApp>:is(.matchup,.acts,.pacts,.meter){visibility:hidden}}
+.app.deskApp.phoneLand .penPanel{top:8px;bottom:8px;max-height:none;z-index:30}
+body.gPause .app.deskApp>.matchup{filter:none}body.gPause .app.deskApp>.matchup>*{filter:blur(3px) brightness(.8)}
+@media (max-height:760px){body.gPause .app.deskApp>:is(.matchup,.acts,.pacts,.meter){visibility:hidden}}
+.penHead button{min-width:36px;min-height:32px}.penRow .ars i{font-size:8px}
+.app.deskApp.phoneLand .banner{left:27%;right:27%;top:10%}.app.deskApp.phoneLand .banner b{font-size:18px}.app.deskApp.phoneLand .banner small{font-size:11px;margin-top:6px}
+
+/* upright phones: the release meter clears AUTO / INFO, the zoom buttons and the pitch map */
+.app:not(.deskApp) .relMeter{bottom:calc(40px*var(--pz,1));width:min(calc(100% - 156px*var(--pz,1)),340px);box-sizing:border-box}
+.app:not(.deskApp) :is(.autoBtn,.infoBtn){transform:scale(var(--pz,1));transform-origin:bottom right}.app:not(.deskApp) .autoBtn{right:calc(8px + 68px*var(--pz,1))}
+.app:not(.deskApp) .zoomCtl{transform:scale(var(--pz,1));transform-origin:bottom left}
+.app:not(.deskApp) .kz{transform:scale(var(--pz,1));transform-origin:bottom right;bottom:calc(58px*var(--pz,1))}
+.app:not(.deskApp) .penPanel{zoom:var(--pz,1)}
+.app:not(.deskApp) :is(.autoBtn,.infoBtn)::after{content:"";position:absolute;inset:-7px -3px}
+
+/* a phone on its side: shorter shop packs and two-column mode lists, so the buttons are in view */
+@media (orientation:landscape) and (max-height:520px){
+ #scrShop .shopItem{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;padding:8px 12px;text-align:left}#scrShop .shopArt{grid-row:1/3}#scrShop .shopArt,#scrShop .shopArt canvas{width:66px;height:92px}
+ #scrShop .shopTxt{text-align:left}#scrShop .shopTxt p{font-size:11px;margin:3px 0 0}#scrShop .shopBuy{grid-column:2;padding:8px 6px;font-size:12px}
+ #title>#scrSingle{max-width:640px}#scrSingle .modes>.mode{grid-column:auto!important}#scrSingle .modes .mode{padding:11px 12px 9px}#scrSingle .modes>.mode.bp{grid-column:1/-1!important}
+ #title>#scrMulti{max-width:640px}.mpPick{grid-template-columns:repeat(3,minmax(0,1fr))}.mpPick .mode{min-height:64px}.mpPick .mode b{font-size:14px;letter-spacing:.04em}
+ #title>.card{gap:8px}#over>.card{gap:7px;padding:10px 12px}#over .big{padding-block:10px}
+}
+
+/* tablets held upright: the lineup's own buttons and the batting order fill the wider card */
+@media (min-width:721px){
+ .app:not(.deskApp) #scrLineup :is(.lnTabs button,.lnTeamBar .mbtn,.lfModes button){font-size:calc(11px*var(--pz,1));min-height:calc(34px*var(--pz,1))}
+ .app:not(.deskApp) .boRow{gap:6px}.app:not(.deskApp) .boRow .lfc{width:min(124px,calc((min(100vw,880px) - 142px)/9))}}
+
+/* card backs on small cards: ratings first, every row in view */
+@media (max-width:720px){.lfStaff .lfB :is(.lfBNm,.lfBSub,.lfBOvr small),.boRow .lfB :is(.lfBNm,.lfBSub,.lfBOvr small){display:none}.lfStaff .lfB,.boRow .lfB{padding:2px 3px;gap:0;justify-content:space-evenly}.lfStaff .lfBOvr{font-size:10px;margin:0;line-height:1}.boRow .lfBOvr{font-size:13px;margin:0;line-height:1}.lfStaff .lfSt,.lfStaff .lfSt b{font-size:7.5px;line-height:1.05}.boRow .lfSt,.boRow .lfSt b{font-size:8.5px;line-height:1.1}.lfStaff .lfSt u,.boRow .lfSt u{height:2px}}
+.lfField:not(.lfStaff) .lfB{justify-content:space-evenly}
+@media (max-width:720px){.lfField:not(.lfStaff) .lfBNm{display:none}}
+.tc .tcHead .city{white-space:normal;line-height:1.15;letter-spacing:.04em}
+#acClub{font-size:clamp(11px,3.4vw,16px)!important}#acRename{padding:6px 4px}
+@media (max-width:420px){.vsHead b{font-size:8px}.vsOvr{font-size:11px;padding:2px 4px}}
+@media (pointer:coarse){.app.deskApp:not(.phoneLand){--bz:1.3}.app.deskApp:not(.phoneLand) .zoomCtl{transform:scale(max(1.1,var(--hz)))}}
+.app.deskApp:not(.phoneLand) .relMeter{left:min(50%,calc(100vw - 14px - 650px*var(--hz)))}
+.app:not(.deskApp) :is(.autoBtn,.infoBtn,.zoomCtl){bottom:8px}
+.mpPick>.mode{grid-column:auto!important}
+@media (min-width:721px){.app:not(.deskApp) #scrLineup :is(.lnTabs button,.lnTeamBar .mbtn,.lfModes button){font-size:calc(12px*var(--pz,1))!important;min-height:calc(36px*var(--pz,1))}.app:not(.deskApp) #scrLineup #lnNext{font-size:calc(12px*var(--pz,1))}}
+.app.deskApp>.acts.withBP .bpBar .pbtn{font-family:var(--f-hud);font-size:13px;letter-spacing:0;min-width:0;padding:5px 1px;gap:0}.app.deskApp>.acts.withBP .bpBar .pbtn small{font-size:11px}
+.lfField .lfc .lfSide{font-size:7.5px;letter-spacing:0;padding:1px 2px}
+.lfBNm{flex:none}
+@media (max-width:1400px){.boRow .lfB .lfBSub{display:none}}
+.app.deskApp #title>.card>.xBack,.app.deskApp #scrLineup #lnNext{top:max(10px,calc(var(--st) + 4px))!important}
+.pkoSkip{right:max(14px,var(--sr))}
+@media (max-width:720px){.lfField .lfc .lfSide{font-size:6.5px}.line td:not(.tname){font-size:11px}}
+@media (orientation:landscape) and (min-height:620px) and (max-height:760px){.app.deskApp #scrLineup .lfField:not(.lfStaff){width:min(100%,600px)!important;max-width:none!important;max-height:none!important}}

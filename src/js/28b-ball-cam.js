@@ -47,8 +47,10 @@ let kzAt=0;
 function kzPlace(box){const now=performance.now();if(now-kzAt<250)return;kzAt=now;
  const mp=document.querySelector('.app.deskApp>.matchup>.muPit'),r=mp&&mp.getBoundingClientRect();
  if(!r||!r.width||!r.height){if(box.classList.contains('kzUp')){box.classList.remove('kzUp');box.style.removeProperty('--kzW');box.style.right=box.style.bottom=''}return}
- const pc=document.querySelector('.pcBox'),top=pc?pc.getBoundingClientRect().bottom+10:90,room=r.top-12-top,w=Math.round(Math.max(90,Math.min(250,(room-30)*76/98)));
- box.classList.add('kzUp');box.style.setProperty('--kzW',w+'px');box.style.right=Math.round(innerWidth-r.right+(r.width-w-10)/2)+'px';box.style.bottom=Math.round(innerHeight-r.top+12)+'px'}
+ const pc=document.querySelector('.pcBox'),top=pc?pc.getBoundingClientRect().bottom+10:90,room=r.top-12-top,bg=document.querySelector('.bug'),low=room<140&&bg,w=low?innerHeight<350?58:70:Math.round(Math.max(90,Math.min(250,innerHeight*.3,(room-30)*76/98)));
+ box.classList.add('kzUp');box.style.setProperty('--kzW',w+'px');
+ if(low){const b=bg.getBoundingClientRect();box.style.right=Math.round(innerWidth-b.left+8)+'px';box.style.bottom=Math.round(innerHeight-b.top-w*98/76-26)+'px';return}/* a short screen has no room above the box: it goes beside the scoreboard */
+ box.style.right=Math.round(innerWidth-r.right+(r.width-w-10)/2)+'px';box.style.bottom=Math.round(innerHeight-r.top+12)+'px'}
 function drawZone(now){const box=$('kz');
  const sk=$('skipBtn'),hr=S.play&&(S.play.hrFired||(S.play.res&&S.play.res.hr))&&(S.phase==='play'||S.phase==='result');
  /* gone for a home run (the trot) and whenever SKIP TROT is up: the two are never on screen together */

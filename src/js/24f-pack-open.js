@@ -65,7 +65,10 @@ function pkoSummary(){if(PKO.stage==='summary')return;PKO.stage='summary';pkoCle
   <div class="pkoSpread">${got.map((c,i)=>`<div class="pkoDeal" style="--k:${i}">${cardHTML(c,{isNew:PKO.fresh[i],noCount:true})}</div>`).join('')}</div>
   <p class="pkoNew">${PKO.fresh.filter(Boolean).length?`${PKO.fresh.filter(Boolean).length} new card${PKO.fresh.filter(Boolean).length>1?'s':''} for your collection`:'All duplicates: spend them to level players up'}</p>
   <div class="pkoBtns">${!PKO.paid&&left>0?`<button type="button" class="mbtn" id="pkoAgain">OPEN ANOTHER · ${left} LEFT</button>`:canBuy?`<button type="button" class="mbtn" id="pkoBuy">BUY ANOTHER · ${coinFmt(cost)}</button>`:''}<button type="button" class="big" id="pkoDone">DONE</button></div></div>`;
- $('pkoCount').textContent='';pkoSay('');$('pkoSkip').hidden=true}
+ $('pkoCount').textContent='';pkoSay('');$('pkoSkip').hidden=true;pkoFit()}
+/* the opened cards shrink or grow together so they, and the buttons under them, always fit */
+function pkoFit(){const s=document.querySelector('.pkoSpread');if(!s)return;const n=PKO.got.length,cols=n===1?1:innerWidth>innerHeight?n:Math.min(3,n),rows=Math.ceil(n/cols),w=n===1?240:150,c=s.querySelector('.tc'),h=c?c.offsetHeight||w*1.8:w*1.8;
+ s.style.setProperty('--pk',Math.max(.4,Math.min(2,(innerWidth-40)/(cols*(w+12)),(innerHeight-(innerHeight<520?125:210*Math.max(1,Math.min(1.65,innerHeight/720))))/(rows*(h+12)))).toFixed(3));s.style.maxWidth=cols*(w+12)+'px'}
 function pkoClose(){pkoClear();PKO.on=false;const el=pkoEl();if(!el)return;el.classList.add('out');pkoLater(()=>{el.hidden=true;el.className='pko';el.innerHTML=''},260);renderBinder();shopRender()}
 /* ---- input ---- */
 function pkoPointerDown(e){if(!PKO.on)return;const t=e.target;
@@ -95,4 +98,4 @@ addEventListener('keydown',e=>{if(!PKO.on)return;const k=e.key;
  if(k==='Escape'){e.preventDefault();if(PKO.stage==='summary')pkoClose();else pkoSummary();return}
  if(k===' '||k==='Enter'||k==='ArrowRight'||k==='ArrowLeft'){e.preventDefault();e.stopPropagation();
   if(PKO.stage==='pack')pkoOpen();else if(PKO.stage==='stack'){const c=pkoCur();if(c&&c.classList.contains('down'))pkoReveal(c);else pkoNext(k==='ArrowRight'?1:-1)}else if(PKO.stage==='summary'&&k==='Enter')pkoClose()}},true);
-addEventListener('resize',()=>{const s=$('pkoStack');if(PKO.on&&s)s.style.setProperty('--s',pkoCardScale())});
+addEventListener('resize',()=>{pkoFit();const s=$('pkoStack');if(PKO.on&&s)s.style.setProperty('--s',pkoCardScale())});

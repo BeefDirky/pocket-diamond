@@ -15,7 +15,7 @@ function startGame(mode){S.gameNo=(S.gameNo||0)+1;rotUse();if(!onlineGame())appl
  }
  $('log').innerHTML='';$('mk').hidden=true;$('tRead').textContent=pdVet()?'':'Timing shows here after a swing';
  document.documentElement.style.setProperty('--team',TEAMS[S.you].jersey);
- $('title').hidden=true;$('over').hidden=true;
+ $('title').hidden=true;$('over').hidden=true;$('relMeter').hidden=true;
  DECOR=FIELD?buildDecor():null;
  setCam('pitch');
  $('bpBar').hidden=S.mode!=='bp';$('parkBtn').hidden=S.mode!=='bp';$('actsBat').classList.toggle('withBP',S.mode==='bp');S.bpBalls=[];S.bpFly=[];if(S.mode==='bp')setBP(S.bpPitch);applyVolumes();

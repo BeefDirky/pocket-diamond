@@ -16,8 +16,14 @@ function showScreen(id){if(id!=='scrLineup'&&$('scrLineup')&&!$('scrLineup').hid
 const isDesk=()=>isLandscape();
 // PC menu scale: 1 at about 720 px tall (1.5 on 1080p), up to 1.65 on big screens (never wider than the screen allows);
 // the main menu grows a fifth as much (1.1 on 1080p)
-function uiZoom(){const z=Math.max(1,Math.min(1.65,innerHeight/720,innerWidth/1080));const r=document.documentElement.style;r.setProperty('--uiZ',z.toFixed(3));r.setProperty('--uiZm',(1+(z-1)*.2).toFixed(3))}
-uiZoom();addEventListener('resize',uiZoom);// any landscape screen: the park fills it, controls float on top
+function uiZoom(){const z=Math.max(1,Math.min(1.65,innerHeight/720,innerWidth/1080));const r=document.documentElement.style;r.setProperty('--uiZ',z.toFixed(3));r.setProperty('--uiZm',(innerHeight<620?Math.max(.8,Math.min(1.35,innerHeight/345)):Math.min(1,innerHeight/760)+(z-1)*.2+Math.max(0,innerHeight/1000-1)*.8).toFixed(3));
+ const h=Math.max(.85,Math.min(1.7,innerHeight/800,innerWidth/1280));r.setProperty('--hz',(Math.abs(h-1)<.07?1:h).toFixed(3));/* the in-game panels, landscape */
+ const p=innerWidth>=640?Math.max(1,Math.min(1.6,innerWidth/600,innerHeight/860)):1;r.setProperty('--pz',p.toFixed(3))}/* tablets held upright: menus and panels */
+uiZoom();addEventListener('resize',uiZoom);
+/* the inning strip hangs right under the score bug, whatever size that is on this screen */
+function bugStrip(){const b=document.querySelector('.bug'),p=document.querySelector('.pcBox'),h=b.getBoundingClientRect().height;if(!h)return;p.style.top=Math.round(b.offsetTop+h-1)+'px';p.style.width=b.offsetWidth+'px';p.style.boxSizing='border-box'}
+if(window.ResizeObserver)new ResizeObserver(bugStrip).observe(document.querySelector('.bug'));addEventListener('resize',()=>requestAnimationFrame(bugStrip));
+// any landscape screen: the park fills it, controls float on top
 {let lastK=null;const chk=()=>{const k=isWide()+'|'+isDesk()+'|'+isPhoneLand();if(k!==lastK){lastK=k;applyWide()}};addEventListener('resize',chk);addEventListener('resize',()=>requestAnimationFrame(bpLayout));addEventListener('orientationchange',chk);if(window.visualViewport)visualViewport.addEventListener('resize',chk)}
 /* full-screen batting practice: measure where the pitch buttons end and stack AUTO/INFO, then the info boxes, above them */
 function bpLayout(){const bar=document.querySelector('.acts .bpBar');if(!document.body.classList.contains('bpMode')||!isDesk()||isPhoneLand()||!bar)return;
@@ -67,5 +73,5 @@ document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=
  const clr=()=>{for(const e of[ib,ab])e.style.bottom=e.style.right=''};
  const place=()=>{const app=document.querySelector('.app'),on=app&&app.classList.contains('deskApp')&&!document.body.classList.contains('bpMode')&&pa&&getComputedStyle(pa).display!=='none';
   if(!on)return clr();const r=pa.getBoundingClientRect(),st=(ib.offsetParent||document.body).getBoundingClientRect();
-  const b=Math.round(st.bottom-r.bottom+4)+'px',ri=Math.round(st.right-r.left+10);ib.style.bottom=ab.style.bottom=b;ib.style.right=ri+'px';ab.style.right=(ri+ib.offsetWidth+8)+'px'};
+  const b=Math.round(st.bottom-r.bottom+4)+'px',ri=Math.round(st.right-r.left+10);ib.style.bottom=ab.style.bottom=b;ib.style.right=ri+'px';ab.style.right=Math.round(ri+ib.getBoundingClientRect().width+8)+'px'};
  if(pa&&window.ResizeObserver)new ResizeObserver(place).observe(pa);addEventListener('resize',place)}

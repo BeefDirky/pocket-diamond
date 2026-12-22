@@ -179,11 +179,11 @@ const boDrag={st:null,on:false};
 $('cards').addEventListener('pointerdown',e=>{if(lfTab!=='order'||e.button>0)return;const b=e.target.closest('.lfc.bo');if(!b)return;
  const st=boDrag.st={x:e.clientX,y:e.clientY,b,i:+b.dataset.o,pid:e.pointerId};lpArm(st,e,()=>{if(boDrag.st===st)boBegin(st.lx,st.ly)})});
 /* the card lifts and follows your finger (or the mouse) */
-function boBegin(x,y){const d=boDrag;d.on=true;const r=d.st.b.getBoundingClientRect();d.w=r.width;d.h=r.height;
+function boBegin(x,y){const d=boDrag;d.on=true;{const row=document.querySelector('.boRow');d.mid=boSlots().map(e=>{const q=e.getBoundingClientRect();return q.left+q.width/2+row.scrollLeft})}/* (where the cards sit before the gap opens and pushes them along) */const r=d.st.b.getBoundingClientRect();d.w=r.width;d.h=r.height;
  const g=d.st.b.cloneNode(true);g.classList.add('lfGhost');g.classList.remove('flip','lpHold');g.style.width=r.width+'px';document.body.appendChild(g);d.g=g;d.st.b.classList.add('dragSrc');document.body.classList.add('lfDragging');
  g.style.transform=`translate(${x-d.w/2}px,${y-d.h*.45}px) rotate(-3deg)`;try{d.st.b.setPointerCapture(d.st.pid)}catch(_){}}
 function boSlots(){return[...document.querySelectorAll('.boRow .boSlot')]}
-function boIndexAt(x){const sl=boSlots();let k=0;for(let j=0;j<sl.length;j++){const r=sl[j].getBoundingClientRect();if(x>r.left+r.width/2)k=j+1}return k}
+function boIndexAt(x){const at=x+document.querySelector('.boRow').scrollLeft;let k=0;(boDrag.mid||[]).forEach((m,j)=>{if(at>m)k=j+1});return k}
 addEventListener('pointermove',e=>{const d=boDrag;if(!d.st||e.pointerId!==d.st.pid)return;
  d.st.lx=e.clientX;d.st.ly=e.clientY;
  if(d.st.pan){lpPan(d.st,e,document.querySelector('.boRow'));return}

@@ -89,7 +89,7 @@ async function frProfile(id){const f=FR.list.find(x=>x.user_id===id);FP=id;FR.op
  catch(e){if(FP===id)$('fpMsg').textContent=/friend_profile|schema cache|function/i.test((e&&e.message)||'')?'Profiles aren’t set up on the server yet.':frErr(e)}}
 function fpBanner(k){const h=$('fpHero'),l=$('fpLogo');try{maLive(h,k);h.style.setProperty('--maEdge',k?(TEAMS[k].cap||'#c7871a'):'#c7871a')}catch(e){}
  l.hidden=!k;if(k)l.src=LOGO_URL[k]||'';$('fpName').style.color=k?fpNameColor(TEAMS[k]):'';$('fpClubN').textContent=k?`${TEAMS[k].city} ${TEAMS[k].name}`:'';$('fpClubN').hidden=!k;
- requestAnimationFrame(()=>{const n=$('fpName');n.style.fontSize='';let fs=parseFloat(getComputedStyle(n).fontSize),i=0;while(n.scrollWidth>n.parentElement.clientWidth+1&&fs>14&&i++<20){fs-=1;n.style.fontSize=fs+'px'}})}
+ requestAnimationFrame(()=>{const n=$('fpName');n.style.fontSize='';let fs=parseFloat(getComputedStyle(n).fontSize),i=0;while(n.scrollWidth>n.parentElement.clientWidth+1&&fs>9&&i++<24){fs-=1;n.style.fontSize=fs+'px'}})}
 /* the friend's name in his club's colour: the brightest of its colours, lifted toward white if it's too dark to read */
 function fpNameColor(T){const lum=h=>{const v=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);return .2126*v[0]+.7152*v[1]+.0722*v[2]};
  const c=[T.cap,T.jersey,T.brim].filter(x=>/^#[0-9a-f]{6}$/i.test(x||''));if(!c.length)return'';
