@@ -6,7 +6,7 @@ const HIST_MODES={arcade:'ARCADE',full:'FULL GAME',playoffs:'PLAYOFFS',ranked:'R
 const HIST_TABS=[['all','ALL'],['arcade','ARCADE'],['full','FULL'],['playoffs','PLAYOFFS'],['ranked','RANKED'],['online','FRIENDS']];
 function histGet(){try{const h=JSON.parse(localStorage.getItem(HIST_KEY)||'[]');return Array.isArray(h)?h:[]}catch(e){return[]}}
 function histPut(h){try{localStorage.setItem(HIST_KEY,JSON.stringify(h.slice(0,HIST_MAX)));if(typeof accDirty==='function')accDirty()}catch(e){}}
-function histRecord(win,onl){try{const o=S.online,home=onl&&o&&o.me==='home';
+function histRecord(win,onl){if(S.watch)return;/* (a game you only watched isn't yours) */try{const o=S.online,home=onl&&o&&o.me==='home';
   const m=S.rkBot?'ranked_bot':onl&&o&&rkOn(o)?'ranked':(onl&&o&&o.tn)||S.tnGame?'friends_po':onl?'custom':S.poGame?'playoffs':S.mode==='arcade'?'arcade':'full';
   const mine=onl?(home?S.you:S.opp):S.you,theirs=onl?(home?S.opp:S.you):S.opp;
   const my=onl?(home?S.runs:S.target):S.runs,th=onl?(home?S.target:S.runs):S.target;

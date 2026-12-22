@@ -11,7 +11,7 @@ Source layout
   audio/*.mp3                                                  sound effects and music
   tools/config.json                                            Supabase project URL + publishable key
 """
-import base64, hashlib, json, os, re, sys
+import base64, hashlib, json, os, re, shutil, subprocess
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 rd = lambda p: open(os.path.join(ROOT, p), encoding='utf-8').read()
@@ -37,12 +37,29 @@ def build_artifact(js):
     emb = 'const SND_B64={' + ','.join(f"{k}:'{b64(k)}'" for k in keys) + '};'
     return page(AUDIO_RE.sub(lambda m: emb, js, count=1))
 
+def audio_hash(k):
+    # part of each sound's address: browsers keep audio for a year, so a changed file needs a new address
+    return hashlib.sha1(open(os.path.join(ROOT, 'audio', k + '.mp3'), 'rb').read()).hexdigest()[:8]
+
+def minify(js):
+    # comments and spacing only (names stay, so error reports and the tests still read); needs `npm i --prefix tools`
+    t = os.path.join(ROOT, 'tools/node_modules/.bin/terser')
+    if not os.path.exists(t):
+        t = shutil.which('terser')
+    if not t:
+        print('note: terser not found (npm i --prefix tools), so index.html is not minified')
+        return js
+    out = subprocess.run([t, '--comments', 'false', '--format', 'max_line_len=2000'], input=js.encode(), capture_output=True, check=True).stdout.decode()
+    # the tests hook in at the last line of the game's scope, so that line stays on its own
+    k = out.rstrip().rfind('})();')
+    return out[:k].rstrip() + '\n})();' + out.rstrip()[k + 5:] + '\n'
+
 def build_web(js, cfg):
     keys = AUDIO_RE.search(js).group(1).split(',')
-    js = AUDIO_RE.sub(lambda m: 'const SND_B64={' + ','.join(f'{k}:1' for k in keys) + '};', js, count=1)
+    js = AUDIO_RE.sub(lambda m: 'const SND_B64={' + ','.join(f"{k}:'{audio_hash(k)}'" for k in keys) + '};', js, count=1)
     old = "for(const k in SND_B64){try{AC.decodeAudioData(b64buf(SND_B64[k]),"
     assert js.count(old) == 1, 'audio loader changed: update build_web'
-    js = js.replace(old, "for(const k in SND_B64){fetch('audio/'+k+'.mp3').then(r=>r.arrayBuffer()).then(ab=>AC.decodeAudioData(ab,")
+    js = js.replace(old, "for(const k in SND_B64){fetch('audio/'+k+'.mp3?v='+SND_B64[k]).then(r=>r.arrayBuffer()).then(ab=>AC.decodeAudioData(ab,")
     old2 = "if(k==='amb'&&!ambSrc)ambSrc=loopOn('amb',BUS.amb)},()=>{})}catch(e){}}}"
     assert js.count(old2) == 1, 'audio loader changed: update build_web'
     js = js.replace(old2, "if(k==='amb'&&!ambSrc)ambSrc=loopOn('amb',BUS.amb)},()=>{})).catch(()=>{})}}")
@@ -50,6 +67,7 @@ def build_web(js, cfg):
     js = js.replace('__SUPA_URL__', cfg['supabase_url']).replace('__SUPA_KEY__', cfg['supabase_key'])
     # analytics (website only): PostHog project key and host; the claude.ai build keeps the placeholders, so it sends nothing
     js = js.replace('__PH_KEY__', cfg.get('posthog_key', '')).replace('__PH_HOST__', cfg.get('posthog_host', 'https://us.i.posthog.com'))
+    js = minify(js)
     html = rd('tools/web-head.html') + page(js)
     html += '<script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>\n</body></html>\n'
     return html, keys
@@ -113,21 +131,27 @@ def main():
     open(os.path.join(ROOT, 'dist/pocket-diamond.html'), 'w', encoding='utf-8').write(art)
     html, keys = build_web(js, cfg)
     open(os.path.join(ROOT, 'index.html'), 'w', encoding='utf-8').write(html)
-    files = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png'] + [f'audio/{k}.mp3' for k in keys]
+    files = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png']
+    sounds = [f'audio/{k}.mp3?v={audio_hash(k)}' for k in keys]
     ver = hashlib.sha1(html.encode()).hexdigest()[:10]
-    sw = (f"const C='pd-{ver}',RT='pd-rt',F={json.dumps(files)};\n"
-          "// offline: the game itself and its sounds are stored at install; fonts and the online library are kept in a cache that\n"
-          "// survives updates; the page comes from the network when it answers in time and from the store when it doesn't\n"
-          "self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F)).then(()=>self.skipWaiting())));\n"
-          "self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C&&k!==RT).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));\n"
-          "const put=(n,q,r)=>{if(r&&(r.ok||r.type==='opaque')){const cp=r.clone();caches.open(n).then(c=>c.put(q,cp))}return r};\n"
-          "const home=()=>caches.match(new URL('index.html',self.registration.scope).href);\n"
+    sw = (f"const C='pd-{ver}',RT='pd-rt',AU='pd-audio',F={json.dumps(files)},A={json.dumps(sounds)};\n"
+          "// offline: the game itself is stored at install. Sounds have a cache of their own that survives updates, so a new version\n"
+          "// only downloads the sounds that changed, and one sound failing never blocks the install (it's stored the first time it\n"
+          "// plays instead). Fonts and the online library are kept too. The page comes from the network when it answers in time and\n"
+          "// from the store when it doesn't\n"
+          "const abs=p=>new URL(p,self.registration.scope).href;\n"
+          "const sounds=async()=>{const c=await caches.open(AU);await Promise.all(A.map(async p=>{if(await c.match(p))return;try{await c.add(p)}catch(e){}}))};\n"
+          "self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F)).then(sounds).then(()=>self.skipWaiting())));\n"
+          "self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k!==C&&k!==RT&&k!==AU)await caches.delete(k);\n"
+          " const c=await caches.open(AU),keep=new Set(A.map(abs));for(const q of await c.keys())if(!keep.has(q.url)&&!q.url.includes('/audio/music/'))await c.delete(q);await self.clients.claim()})()));\n"
+          "const put=(n,q,r)=>{if(r&&(r.type==='opaque'||r.status===200)){const cp=r.clone();caches.open(n).then(c=>c.put(q,cp)).catch(()=>{})}return r};\n"
+          "const home=()=>caches.match(abs('index.html'));\n"
           "self.addEventListener('fetch',e=>{const q=e.request;if(q.method!=='GET')return;const u=new URL(q.url),same=u.origin===location.origin,cdn=/(^|\\.)(fonts\\.googleapis\\.com|fonts\\.gstatic\\.com|cdn\\.jsdelivr\\.net)$/.test(u.hostname);\n"
           " if(!same&&!cdn)return;if(same&&(u.pathname.includes('/_vercel/')||u.pathname.endsWith('/version.json')))return;\n"
           " if(q.mode==='navigate'||(same&&/(\\/|\\.html)$/.test(u.pathname))){e.respondWith(new Promise(res=>{let done=false;const fb=()=>caches.match(q).then(r=>r||home()).then(r=>{if(!done&&r){done=true;res(r)}});\n"
           "  const t=setTimeout(fb,4000);fetch(q).then(r=>{clearTimeout(t);put(C,q,r);if(!done){done=true;res(r)}}).catch(()=>{clearTimeout(t);fb().then(()=>{if(!done){done=true;res(Response.error())}})})}));return}\n"
-          " if(cdn){e.respondWith(caches.match(q).then(h=>{const n=fetch(q).then(r=>put(RT,q,r)).catch(()=>h);return h||n}));return}\n"
-          " e.respondWith(caches.match(q).then(h=>h||fetch(q).then(r=>put(C,q,r))))});\n")
+          " if(cdn){e.respondWith(caches.match(q).then(h=>{const n=fetch(q).then(r=>put(RT,q,r)).catch(()=>h||Response.error());return h||n}));return}\n"
+          " e.respondWith(caches.match(q).then(h=>h||fetch(q).then(r=>put(u.pathname.includes('/audio/')?AU:C,q,r))))});\n")
     open(os.path.join(ROOT, 'sw.js'), 'w').write(sw)
     build_legal()
     print(f'built: index.html {len(html)//1024} KB, dist/pocket-diamond.html {len(art)//1024} KB, cache pd-{ver}')

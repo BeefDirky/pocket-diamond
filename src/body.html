@@ -100,15 +100,6 @@
       </div>
       <div class="card" id="scrSingle" hidden>
         <h1>SINGLE <span>PLAYER</span></h1>
-        <div hidden>
-        <div class="mMatchup">
-          <button type="button" class="mTeam" data-go="scrTeams"><img id="mLogoY" alt=""><b id="mNameY"></b><small>HOME · YOU BAT</small></button>
-          <span class="vs">VS</span>
-          <button type="button" class="mTeam" data-go="scrTeams"><img id="mLogoO" alt=""><b id="mNameO"></b><small>OPPONENT</small></button>
-        </div>
-        <p id="mMatch"></p>
-        <div class="mTimeRow"><span>GAME TIME</span><div class="seg" id="mTime"><button type="button" data-v="day">☀ Day</button><button type="button" data-v="night">☾ Night</button><button type="button" data-v="random">Random</button></div></div>
-        </div>
         <div class="modes">
           <button class="mode" id="go" type="button"><b>ARCADE</b><small>3-inning chase. You bat.</small></button>
           <button class="mode alt" id="goFull" type="button"><b>FULL GAME</b><small>9 innings. Bat and pitch.</small></button>
@@ -183,12 +174,8 @@
       <div class="card wide" id="scrLineup" hidden>
         <div class="lnTop"><h1>EDIT <span>LINEUP</span></h1><h2 id="lnTitle" hidden></h2><div class="seg" hidden><button type="button" id="lnMine" aria-pressed="true">Your club</button><button type="button" id="lnOpp" aria-pressed="false">Scout visitors</button></div></div>
         <div class="lnNav"><div class="seg lnTabs" id="lnTabs"><button type="button" data-t="field" aria-pressed="true">POSITIONS</button><button type="button" data-t="order" aria-pressed="false">BATTING ORDER</button><button type="button" data-t="stats" aria-pressed="false">STATS</button></div><div class="lnTeamBar" id="lnTeamBar"><button class="mbtn" id="lnInv" type="button">INVENTORY</button><button class="mbtn" id="lnClub" type="button">CHANGE CLUB</button></div></div>
-        <p id="lnHint"></p>
         <p class="lfMsg" id="lfMsg" aria-live="polite"></p>
         <div class="cards" id="cards"></div>
-        <div class="lnSheet" id="lnSheet" hidden><div class="shBox"><div class="shHead"><b id="shTitle"></b><button type="button" class="xClose" id="shClose" aria-label="Close">✕</button></div>
-          <p id="shSub"></p><div class="shActs"><button type="button" class="mbtn" id="shMove">↕ Move in batting order</button><button type="button" class="mbtn" id="shOrig" hidden></button></div>
-          <div class="shList" id="shList"></div></div></div>
         <div class="lnFoot"><button class="big" id="lnNext" type="button">NEXT</button></div>
         <button class="mbtn back" type="button" data-go="scrSingle">Back</button>
       </div>
@@ -214,7 +201,6 @@
       <div class="card wide" id="scrCards" hidden>
         <div class="ckTop"><h1>INVEN<span>TORY</span></h1><span class="ckProg" id="ckProg"></span></div>
         <div class="seg ckSet" id="ckSet"><button type="button" data-v="fa" aria-pressed="true">Free Agents</button><button type="button" data-v="bl" aria-pressed="false">Big League Series</button></div>
-        <p class="invHint">Tap a card to see it up close. Every card is a free agent: sign him to any club on the Lineup screen. A duplicate levels him up: +1 to a rating of your choice.</p>
         <div class="ckFilter" id="ckFilter"></div>
         <div class="binder" id="binder"></div>
         <button class="mbtn back" type="button" id="invBack" data-go="scrSingle">Back</button>
@@ -224,21 +210,16 @@
         <div class="shopRow">
           <div class="shopItem"><div class="shopArt"><canvas id="shopCvK" width="40" height="56"></canvas></div>
             <div class="shopTxt"><b>FREE AGENT PACK</b><p>Five free agents, at least one Rare or better. Duplicates level your players up.</p></div>
-            <button class="big shopBuy" type="button" data-set="fa"><i class="coinIc"></i>200<span>· BUY</span></button></div>
+            <button class="big shopBuy" type="button" data-set="fa"><i class="coinIc"></i><b>200</b><span>BUY</span></button></div>
           <div class="shopItem bl"><div class="shopArt"><canvas id="shopCvB" width="40" height="56"></canvas></div>
             <div class="shopTxt"><b>BIG LEAGUE PACK</b><p>One Big League star: Epic (85%) or Legendary (15%).</p></div>
-            <button class="big shopBuy" type="button" data-set="bl"><i class="coinIc"></i>500<span>· BUY</span></button></div>
+            <button class="big shopBuy" type="button" data-set="bl"><i class="coinIc"></i><b>500</b><span>BUY</span></button></div>
         </div>
         <div class="shopOwn" id="shopOwn" hidden><span id="shopOwnTxt"></span><button class="mbtn" type="button" id="shopOpenOwn">OPEN ONE</button></div>
         <p class="shopMsg" id="shopMsg" aria-live="polite"></p>
         <button class="mbtn shopInv" type="button" id="shopToInv">INVENTORY</button>
         <button class="mbtn back" type="button" id="shopBack" data-go="scrMain">Back</button>
       </div>
-      <div class="reveal" id="reveal" hidden>
-          <div class="rvTop"><b id="rvTitle">PACK OPENED</b><span id="rvHint">Tap each card to flip it</span></div>
-          <div class="rvCards" id="rvCards"></div>
-          <div class="rvBtns"><button class="mbtn" type="button" id="rvAll">Flip all</button><button class="big" type="button" id="rvDone">DONE</button></div>
-        </div>
         <div class="zoomCard" id="zoomCard" hidden></div>
       <div class="pko" id="pko" hidden></div>
       <div class="card wide" id="scrPick" hidden>
@@ -374,23 +355,6 @@
         <div class="opt"><span>Strike zone</span><div class="seg" id="optZone"><button type="button" data-v="on">On</button><button type="button" data-v="off">Off</button></div><b></b></div>
         <div class="opt"><span>Ball cam</span><div class="seg" id="optBallCam"><button type="button" data-v="on">On</button><button type="button" data-v="off">Off</button></div><b></b></div>
         <button class="mbtn back" type="button" id="optBack">Back</button>
-      </div>
-      <div class="card" id="scrEdit" hidden>
-        <h1>CREATE <span>A PLAYER</span></h1>
-        <div class="edGrid">
-          <label for="edName">Name</label><input id="edName" maxlength="10" autocomplete="off">
-          <label for="edNo">Number</label><input id="edNo" type="number" min="0" max="99">
-          <span>Bats</span><div class="seg" id="edHand"><button type="button" data-v="R">Right</button><button type="button" data-v="L">Left</button><button type="button" data-v="S">Switch</button></div>
-          <span>Bat</span><div class="seg" id="edBat"><button type="button" data-v="#1c1c1f">Black</button><button type="button" data-v="#5a2a1e">Red-brown</button><button type="button" data-v="#d9b07a">Tan</button></div>
-          <label for="edSlot">Replaces</label><select id="edSlot"></select>
-        </div>
-        <label class="opt" for="edCon"><span>Contact</span><input type="range" id="edCon" min="20" max="99"><b id="edConV"></b></label>
-        <label class="opt" for="edPow"><span>Power</span><input type="range" id="edPow" min="20" max="99"><b id="edPowV"></b></label>
-        <label class="opt" for="edSpd"><span>Speed</span><input type="range" id="edSpd" min="20" max="99"><b id="edSpdV"></b></label>
-        <label class="opt" for="edDef"><span>Defense</span><input type="range" id="edDef" min="20" max="99"><b id="edDefV"></b></label>
-        <button class="big" id="edSave" type="button">SAVE TO LINEUP</button>
-        <button class="mbtn" id="edRemove" type="button">Bench my player, restore the original</button>
-        <button class="mbtn back" type="button" data-go="scrLineup">Back</button>
       </div>
       <div class="card" id="scrHow" hidden>
         <h1>HOW TO <span>PLAY</span></h1>

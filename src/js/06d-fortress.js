@@ -19,7 +19,7 @@ function fTrees(wx,wy){const cs=16,i=Math.floor(wx/cs),j=Math.floor(wy/cs),h=vHa
  const dx=wx-cx,dy=wy-cy,d2=dx*dx+dy*dy;if(d2<r*r){if(dx+dy<-r*.5)return FC.tr3;if(dx+dy>r*.6)return FC.tr1;return FC.tr2}
  const sx=dx-3,sy=dy-3;if(sx*sx+sy*sy<r*r)return hMul(FC.trG,.85);return FC.trG}
 // the sector boundaries, in degrees off centre field (left is negative)
-const F_WALL=[-33,23],F_POOL={th:27.5,a:40,rs:10,ra:6.5},F_TOWER={th:35,a:36,hs:16},F_CONC=[-45,-33];
+const F_WALL=[-33,23],F_POOL={th:27.5,a:40,rs:10,ra:6.5},F_TOWER={th:35,a:36,hs:16};
 // paving slabs on a 9 ft grid, with a share of people about
 function fPave(wx,wy,pp){const sl=vHash(Math.floor(wx/9),Math.floor(wy/9));if((((wx%9)+9)%9)<.7||(((wy%9)+9)%9)<.7)return FC.paveJ;
  const p=vPerson(wx,wy,pp);if(p)return p;return sl%4===0?FC.pave2:FC.pave}

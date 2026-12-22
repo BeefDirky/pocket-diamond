@@ -36,8 +36,8 @@ function rkLobby(o){const on=rkOn(o),host=o.role==='host';
 // the Multiplayer page: Ranked or Custom 1v1
 function mpOpen(){const ok=supaOK();$('goRanked').disabled=!ok;$('mpNote').hidden=ok;
  if(!ok)$('mpNote').textContent='Ranked is played on pocketdiamond.imugilabs.com (it needs the game server).';showScreen('scrMulti')}
-$('goRanked').addEventListener('click',()=>{ensureAudio();if(!rkReady()){$('mpNote').hidden=false;
-  $('mpNote').textContent=ACC.user?'Ranked needs a username. Choose one on the Account screen.':'Ranked needs an account so your rating can be saved. Sign in on the Account screen (main menu).';return}
+$('goRanked').addEventListener('click',async()=>{ensureAudio();if(!rkReady()){const nm=!!ACC.user;
+  if(await pdConfirm(nm?'CHOOSE A USERNAME':'RANKED NEEDS AN ACCOUNT',nm?'Other players see it in ranked.':'So your rating can be saved.',nm?'CHOOSE':'SIGN IN','NOT NOW')){accWatch().catch(()=>{});showScreen('scrAcct')}return}
  rankedLineup()});
 $('goCustom').addEventListener('click',()=>{ensureAudio();openOnline('custom')});
 // host: open the match on the server, wait for the guest to join it, then start with the server's seed
@@ -166,4 +166,4 @@ function qStartGame(o){const i=o.qInfo;if(!i)return;o.qStarted=true;clearInterva
  const st={gid:o.rkGid,home:i.home_club,away:i.away_club,hb:MYTEAM?MYTEAM.base:i.home_club,ab:(o.opp&&o.opp.base)||i.away_club,hs:myRosterSpec(),as:(o.opp&&o.opp.ros)||null,inn:3,night:Math.random()<.55,bo:1,sid:i.match_id,gn:1,sw:[0,0],rk:{m:i.match_id,home:i.home_name,away:i.away_name}};
  netPresence({start:st});startOnline(st)}
 // after the game: leave the match room and go back to the Multiplayer page
-function qDone(o){resumeClear();if(o.nr)o.nr.leave().catch(()=>{});if(o.prevCustom!=null){CUSTOM.active=o.prevCustom;applyCustom()}S.online=null;mpOpen()}
+function qDone(o){resumeClear();if(o.nr)o.nr.leave().catch(()=>{});S.online=null;mpOpen()}

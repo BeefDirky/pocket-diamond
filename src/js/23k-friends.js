@@ -74,7 +74,7 @@ $('frInvGo').addEventListener('click',()=>{const p=FR.inv;frInvClose(false);if(!
  if(S.online&&S.online.nr&&!S.online.inGame){try{S.online.nr.leave()}catch(e){}S.online=null}openOnline('custom');joinRoom(p.code,'guest')});
 function frGotReply(){}
 // keep the invite channel and the list in step with sign-in; refresh the list now and then while on the menus
-setInterval(()=>{frChannel().catch(()=>{});if(frSignedIn()&&!$('title').hidden&&Date.now()-FR.at>60000)frLoad();FR.tick=(FR.tick||0)+1;if(FR.tick%2===0){frInbox();frSentPoll()}},3000);
+setInterval(()=>{if(document.hidden)return;frChannel().catch(()=>{});if(frSignedIn()&&!$('title').hidden&&Date.now()-FR.at>60000)frLoad();FR.tick=(FR.tick||0)+1;if(FR.tick%2===0)frSentPoll();if(FR.tick%4===0)frInbox()/* (a live nudge checks it at once; this is the fallback) */},3000);
 // "+ ADD FRIEND" on a leaderboard profile
 $('lbpCard').addEventListener('click',async e=>{const b=e.target.closest('[data-add]');if(!b)return;b.disabled=true;b.textContent='SENDING…';
  try{const r=await rpc('friend_request',{p_username:b.dataset.add});b.textContent=r.status==='accepted'?'FRIENDS':'REQUEST SENT';track('friend_request',{result:r.status,from:'profile'});frLoad()}catch(err){b.textContent=frErr(err);b.disabled=false}});

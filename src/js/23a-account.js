@@ -3,7 +3,7 @@
 // The device keeps working offline exactly as before; each change is pushed to the player's row in `saves` a few
 // seconds later. Signing in on a device that already has guest progress uploads it, unless the account already
 // has a different save, in which case the player chooses which one to keep.
-const SAVE_KEYS=['pd-cards','pd-signings','pd-playoffs','pd-custom','pd-opts2','pd-wallet','pd-myteam','pd-history','pd-pstats','pd-rot','pd-order'];
+const SAVE_KEYS=['pd-cards','pd-signings','pd-playoffs','pd-opts2','pd-wallet','pd-myteam','pd-history','pd-pstats','pd-rot','pd-order'];
 const ACC={user:null,state:'out',msg:'',pushT:0,busy:false,cloud:null,name:'',pick:false,mode:'up',nameAt:null};
 const accMeta=()=>{try{return JSON.parse(localStorage.getItem('pd-acct')||'{}')}catch(e){return{}}};
 const accSetMeta=m=>{try{RAW_SET('pd-acct',JSON.stringify(m))}catch(e){}};
@@ -18,7 +18,7 @@ const sameT=(a,b)=>!!a&&!!b&&new Date(a).getTime()===new Date(b).getTime();
 // (an empty value, like the {} the game writes for 'no signings yet', is the same as nothing)
 const saveVal=v=>v==null||/^\s*(\{\s*\}|\[\s*\]|null|)\s*$/.test(String(v))?null:String(v);
 const sameSave=(a,b)=>SAVE_KEYS.filter(k=>k!=='pd-opts2').every(k=>saveVal(a[k])===saveVal(b[k]));
-const hasProgress=o=>['pd-cards','pd-signings','pd-playoffs','pd-custom','pd-wallet'].some(k=>saveVal(o[k])!=null);
+const hasProgress=o=>['pd-cards','pd-signings','pd-playoffs','pd-wallet'].some(k=>saveVal(o[k])!=null);
 function accDirty(){const m=accMeta();m.localAt=Date.now();accSetMeta(m);if(ACC.user){clearTimeout(ACC.pushT);ACC.pushT=setTimeout(accPush,4000)}}
 /* DV.lock: another device has taken over this account, so this one stops saving to it (see 23p-devices.js) */
 const DV={lock:false};
@@ -80,21 +80,28 @@ async function acDo(kind){if(ACC.busy||!supaOK())return;const {email,password}=a
   else{const {error}=await c.auth.signInWithPassword({email,password});if(error)throw error;ACC.msg=''}
  }catch(e){ACC.msg=(e&&e.message)||'Something went wrong. Try again.'}
  ACC.busy=false;acRender()}
-async function accWatch(){if(!supaOK())return;const c=await supaClient();
+async function accWatch(){if(!supaOK()||accWatch.on)return;accWatch.on=true;try{await accWatch0()}catch(e){accWatch.on=false;throw e}}/* (once, or again if it couldn't load) */
+async function accWatch0(){const c=await supaClient();
  c.auth.onAuthStateChange((ev,session)=>{const u=session&&session.user||null,was=ACC.user&&ACC.user.id;ACC.user=u;if((u&&u.id)!==was){phIdent();if(ev==='SIGNED_IN'&&u)track('signed_in')}
-  if(ev==='PASSWORD_RECOVERY'){const np=prompt('Choose a new password (6+ characters):');if(np&&np.length>=6)c.auth.updateUser({password:np}).then(({error})=>{ACC.msg=error?error.message:'Password updated.';acRender()})}
+  if(ev==='PASSWORD_RECOVERY')acNewPass(c);
   if(u&&u.id!==was){accSync().catch(()=>{});accProfile().catch(()=>{})}if(!u){ACC.state='out';ACC.name='';ACC.pick=false}acRender()})}
+/* back from the "forgot password" email: a box to type the new one (it stays open until it's saved or you cancel) */
+function acNewPass(c){if($('npIn'))return;const w=document.createElement('div');w.className='devGate';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');
+ w.innerHTML='<form class="dgBox" novalidate><h3>NEW PASSWORD</h3><input class="acIn" id="npIn" type="password" minlength="6" autocomplete="new-password" placeholder="NEW PASSWORD (6+ CHARACTERS)"><button type="submit" class="big">SAVE</button><button type="button" class="mbtn">CANCEL</button><p class="dgMsg" aria-live="polite"></p></form>';
+ const m=w.querySelector('.dgMsg'),go=w.querySelector('.big');w.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape')w.remove()});w.querySelector('.mbtn').addEventListener('click',()=>w.remove());
+ w.querySelector('form').addEventListener('submit',async e=>{e.preventDefault();const p=$('npIn').value;if(p.length<6){m.textContent='Passwords are at least 6 characters.';return}
+  go.disabled=true;m.textContent='Saving…';let er=null;try{er=(await c.auth.updateUser({password:p})).error}catch(x){er=x}go.disabled=false;
+  if(er){m.textContent=er.message||'Could not save it. Try again.';return}w.remove();ACC.msg='Password updated.';acRender();showScreen('scrAcct')});
+ document.body.appendChild(w);$('npIn').focus()}
 $('acSignIn').addEventListener('click',()=>acDo('in'));$('acSignUp').addEventListener('click',()=>acDo('up'));$('acForgot').addEventListener('click',()=>acDo('forgot'));
 for(const id of['acEmail','acPass','acUser'])$(id).addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')acDo(ACC.mode==='in'?'in':'up')});
 $('acSwap').addEventListener('click',()=>{ACC.mode=ACC.mode==='in'?'up':'in';ACC.msg='';acRender();$('acEmail').focus()});
 // progress saves itself a few seconds after anything changes, and when the app goes to the background
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&ACC.user&&(accMeta().localAt||0)>(accMeta().pushedAt||0)){clearTimeout(ACC.pushT);accPush()}});
 $('acSignOut').addEventListener('click',async()=>{if(!(await pdConfirm('SIGN OUT?','Are you sure you want to sign out?<br>Your progress is saved to your account.','YES, SIGN OUT','NO')))return;clearTimeout(ACC.pushT);try{if((accMeta().localAt||0)>(accMeta().pushedAt||0))await accPush();const c=await supaClient();await c.auth.signOut()}catch(e){}/* (offline: still signed out here) */ACC.user=null;ACC.name='';ACC.pick=false;ACC.msg='Signed out. Your progress stays on this device.';acRender()});
-// leaving the page: get the last changes up if we can
-addEventListener('visibilitychange',()=>{if(document.hidden&&ACC.user&&(accMeta().localAt||0)>(accMeta().pushedAt||0))accPush()});
 // a remembered session (or a confirmation/reset link) loads the client right away; guests never load it
 if(supaOK()&&(Object.keys(localStorage).some(k=>/^sb-.*-auth-token$/.test(k))||/access_token|type=recovery|code=/.test(location.hash+location.search)))accWatch().catch(()=>{});
-else if(supaOK())$('goAcct').addEventListener('click',()=>accWatch().catch(()=>{}),{once:true});
+else if(supaOK())$('goAcct').addEventListener('click',()=>accWatch().catch(()=>{}));
 // ---- usernames: one per account, unique ignoring case (the database's unique index is the final word) ----
 const NAME_RE=/^[A-Za-z0-9_]{3,16}$/,NAME_RES=/^(admin|administrator|mod|moderator|imugi|imugilabs|pocketdiamond|system|support|guest|cpu|null|undefined)$/i;
 function nameBad(n){if(!n)return'Choose a username.';if(n.length<3)return'Usernames are at least 3 characters.';if(n.length>16)return'Usernames are at most 16 characters.';

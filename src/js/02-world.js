@@ -23,12 +23,11 @@ const POS=[
  {n:'center',x:0,y:300,sp:27,re:.36,reach:7},
  {n:'right',x:150,y:255,sp:26,re:.36,reach:7},
 ];
-const LEG=90,RS=26,THROW=92,SPEED=1.12,INNINGS=3;let WIN=150;
+const LEG=90,THROW=92,SPEED=1.12,INNINGS=3;let WIN=150;
 // timing window: tighter than before, contact still widens it
 const winOf=b=>78+.42*b.con;const GOODK=.38,PERFK=.1;
-const CAM_PITCH={x:HX,y:846*K,z:4.6},CAM_WIDE={x:HX,y:880*K,z:1.75},CAM_FULL={x:HX,y:H/2,z:1};
+const CAM_PITCH={x:HX,y:846*K,z:4.6},CAM_FULL={x:HX,y:H/2,z:1};
 const MASCOT_AT={x:66,y:26};
-function cheerFrame(){const along=150,perp=60;return toPx3((along+perp)/Math.SQRT2,(along-perp)/Math.SQRT2)}
 function dugoutFrame(sd){const along=82.5,perp=48.5;return toPx3(sd*(along+perp)/Math.SQRT2,(along-perp)/Math.SQRT2)}
 function penSpot(sd,th){const r=fenceDist(sd*th)+9;return{x:sd*r*Math.sin(th*RAD),y:r*Math.cos(th*RAD)}}
 

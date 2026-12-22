@@ -24,7 +24,8 @@ function howSteps(){const t=howTouch(),or=(a,b)=>t?a:b;return[
   `${or('The pause button',kb('Esc'))} pauses the game.`]},
  {t:'YOUR TEAM',art:'cards',p:[
   'Win games and hit home runs to earn <b>coins</b>. Spend them on card packs in the <b>SHOP</b>.',
-  'Put your new players in the lineup under <b>TEAM</b>, and level them up as they play.',
+  'Put your new players in the lineup under <b>TEAM</b>, and spend duplicate cards to level them up.',
+  `To move a card, ${or('hold it for a moment, then drag','drag')} it onto a spot.`,
   'Make an <b>ACCOUNT</b> to keep your team on every device.']},
  {t:'WHERE TO START',art:'modes',p:[
   '<b>ARCADE</b>: three innings, batting only. The best first game.',

@@ -117,13 +117,12 @@ function hOutline(){const T=hRS(),out=[];for(let i=0;i<360;i+=1){const phi=i-180
 // seats by section: navy, royal and sky blue blocks, a cheering block on each side of the infield, white seats
 // tracing a wave through some sections
 const H_SEATS=[['#1f3f7a','#1b3870'],['#2f6fd0','#2a63bb'],['#5aa0e6','#5193d6']].map(p=>p.map(x=>[parseInt(x.slice(1,3),16),parseInt(x.slice(3,5),16),parseInt(x.slice(5,7),16)])),
- H_SEATU=[[27,47,94],[24,42,84]],H_WHITE=[232,238,245],H_CHEER=[[255,210,63],[240,196,50]];
+ H_SEATU=[[27,47,94],[24,42,84]];
 function hSeat(ang,row,upper,secId){const sec=secId!=null?secId+1000:Math.floor((ang+400)/10),h=vHash(sec,77);
  if(upper)return H_SEATU[row&1];
  if((ang>14&&ang<34)||(ang<-14&&ang>-34)){if(ang>0||H_SYM)return H_SEATS[H_CHEERI][row&1]}// the home cheering block on the first-base side
  const p=H_SEATS[h%3];return p[row&1]}
 // the boardwalk: warm planks, blue-and-white parasols over tables, a cafe kiosk every so often
-const H_PARA=[[47,111,208],[244,246,250]];
 function hBoard(wx,wy,s2,d,w){// warm planks laid along the walk, a darker joint every few boards and a butt joint every 12 ft
  if(d<.8||d>w-.8)return HC.deck2;
  const b=Math.floor(d/1.6),sj=((s2+b*5.3)%12+12)%12;if(sj<.35)return hMul(HC.deck2,.86);

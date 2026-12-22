@@ -26,7 +26,6 @@ function tnRender(){const B=$('tnBody');if(!frSignedIn()){B.innerHTML=`<p class=
  if(st.status==='lobby'){B.innerHTML=tnLobbyHtml(st);return}
  B.innerHTML=tnYouHtml(st)+tnBracketHtml(st)+`<div class="tnFoot">${st.status==='done'?`<button class="big" type="button" data-tn="again">NEW TOURNAMENT</button><button class="mbtn" type="button" data-tn="close">DONE</button>`:`<button class="mbtn" type="button" data-tn="leave">LEAVE TOURNAMENT</button>`}</div>`}
 function tnLobbyHtml(st){const J=st.players.filter(p=>p.status==='joined'),I=st.players.filter(p=>p.status==='invited');
- const rows=J.map(p=>`<li><b>${esc(p.name)}</b><small>${p.rating} · ${esc(tnClubName(p.club))}</small></li>`).join('')+I.map(p=>`<li class="inv"><b>${esc(p.name)}</b><small>INVITED…</small></li>`).join('')+Array.from({length:Math.max(0,8-J.length-I.length)},()=>'<li class="cpu"><b>CPU</b><small>FILLS IN AT START</small></li>').join('');
  let html=`<p class="tnLead">${st.host?'Invite your friends, then start. Empty spots become CPU clubs.':`Waiting for <b>${esc(st.host_name)}</b> to start the tournament…`}</p><h4>PLAYERS · ${J.length} / 8${I.length?` · ${I.length} INVITED`:''}</h4>${tnPreviewHtml(J)}`;
  if(st.host){const taken=new Set(st.players.filter(p=>p.status!=='left').map(p=>p.user_id));const fr=(FR.list||[]).filter(f=>f.state==='friend');
   html+=`<h4>INVITE FRIENDS</h4>${fr.length?`<ul class="tnInv">${fr.map(f=>{const[s,l]=frStatus(f.user_id),inv=taken.has(f.user_id);return `<li><i class="frDot ${s}"></i><b>${esc(f.username)}</b><small>${l}</small><button type="button" class="mbtn" data-tninv="${f.user_id}"${inv||J.length>=8?' disabled':''}>${inv?'INVITED':'INVITE'}</button></li>`}).join('')}</ul>`:`<p class="tnLead">Add friends on the Friends page to invite them.</p>`}
@@ -78,7 +77,8 @@ function tnPlay(){const st=TN.st,s=tnMySeries(),me=tnMe();if(!st||!s||s.status!=
  /* against a friend: the series' own custom room (the higher seed hosts and is home) */
  openOnline('custom');joinRoom(s.code,iA?'host':'guest').then(()=>{const o=S.online;if(!o||o.code!==s.code)return;o.tn=tg;
   const n=$('olNote');if(n){n.textContent=`${TN_ROUND[s.round]} · game ${g} vs ${opp.name}. Pick your clubs, 3 innings, and both press Ready.`;n.style.color='var(--amber)'}})}
-async function tnReport(tg,my,their){if(!tg||my===their)return;try{const r=await rpc('tourney_report',{p_series:tg.sid,p_game:tg.g,p_my_runs:my,p_their_runs:their});track('playoff_game_end',{round:tg.round,game:tg.g,won:my>their});TN.lastReport=r}catch(e){tnSay(tnErr(e),true)}
+async function tnReport(tg,my,their,n){if(!tg||my===their)return;try{const r=await rpc('tourney_report',{p_series:tg.sid,p_game:tg.g,p_my_runs:my,p_their_runs:their});track('playoff_game_end',{round:tg.round,game:tg.g,won:my>their});TN.lastReport=r}catch(e){/* no connection: keep trying for a few minutes (the server ignores a game it already has); an answer from the server is final */
+  if(!(e&&e.code)&&(n|0)<20){setTimeout(()=>tnReport(tg,my,their,(n|0)+1),10000);return}tnSay(tnErr(e),true)}
  await tnLoad()}
 /* (called by the game-over code) a playoff game ended: report it, and point the results card back at the bracket */
 function tnGameOver(){const t=S.tnGame;if(t&&t.bot){S.tnGame=null;S.cpuEdge=0;tnReport(t,S.runs,S.target);$('again').hidden=true;$('toLobby').hidden=false;$('toLobby').textContent='BACK TO THE TOURNAMENT';return true}
@@ -94,4 +94,4 @@ $('frInvGo').addEventListener('click',async e=>{const p=TN.inv;if(!p||$('frInvit
  try{await rpc('tourney_respond',{p_tid:p.tid,p_accept:true,p_club:MYTEAM?MYTEAM.club:S.you});track('playoff_join')}catch(err){tnOpen().then(()=>tnSay(tnErr(err),true));return}tnOpen()},true);
 $('frInvNo').addEventListener('click',e=>{const p=TN.inv;if(!p||$('frInvite').dataset.kind!=='tn')return;e.stopImmediatePropagation();TN.inv=null;$('frInvite').hidden=true;$('frInvite').dataset.kind='';rpc('tourney_respond',{p_tid:p.tid,p_accept:false,p_club:null}).catch(()=>{})},true);
 // keep the bracket fresh while it's on screen; look for playoff invites (and your turn) on the menus
-setInterval(()=>{if(!frSignedIn())return;TN.poll++;const on=!$('scrTourney').hidden&&!$('title').hidden;if(on&&!TN.busy)tnLoad();else if(TN.poll%4===0&&!$('title').hidden){tnInbox();tnLoad()}},3000);
+setInterval(()=>{if(document.hidden||!frSignedIn())return;TN.poll++;const on=!$('scrTourney').hidden&&!$('title').hidden;if(on&&!TN.busy)tnLoad();else if(TN.poll%8===0&&!$('title').hidden){tnInbox();tnLoad()}},3000);

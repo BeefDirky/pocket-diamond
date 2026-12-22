@@ -43,7 +43,7 @@ function renderBracket(){
  $('poPlay').hidden=!sr;$('poPlay').textContent=sr?`PLAY GAME ${sr.wa+sr.wb+1}`:'PLAY GAME';
 }
 function openBracket(fresh){if(fresh&&(!PO||PO.you!==S.you||PO.champ||PO.out))newBracket();if(!PO)newBracket();renderBracket();showScreen('scrBracket')}
-$('poPlay').addEventListener('click',()=>{const sr=poMySeries();if(!sr)return;if(S.you!==PO.you){S.you=PO.you;syncPicker();applyCustom();if(FIELD)rebuildPark()}S.opp=sr.a===PO.you?sr.b:sr.a;S.poGame=true;S.auto=false;syncAuto();startGame('arcade')});
+$('poPlay').addEventListener('click',()=>{const sr=poMySeries();if(!sr)return;if(S.you!==PO.you){S.you=PO.you;syncPicker();applyLevels();if(FIELD)rebuildPark()}S.opp=sr.a===PO.you?sr.b:sr.a;S.poGame=true;S.auto=false;syncAuto();startGame('arcade')});
 /* (your own playoff games can't be simulated: you play every one) */
 $('poNew').addEventListener('click',()=>{newBracket();renderBracket()});
 $('toBracket').addEventListener('click',()=>{$('over').hidden=true;toTitle();openBracket(false)});

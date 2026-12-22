@@ -1,7 +1,6 @@
 // ---------- league map: pixel Korea with every club pinned to its city ----------
 const KR_MAIN=[[126.1,37.75],[126.45,37.82],[126.7,37.97],[126.95,38.15],[127.1,38.3],[127.6,38.33],[128.0,38.3],[128.35,38.62],[128.6,38.2],[128.85,37.85],[129.05,37.6],[129.3,37.15],[129.38,36.7],[129.45,36.2],[129.45,35.9],[129.5,35.6],[129.4,35.4],[129.2,35.17],[128.95,35.05],[128.6,34.92],[128.3,34.88],[128.0,34.85],[127.75,34.75],[127.5,34.62],[127.3,34.48],[127.0,34.42],[126.75,34.32],[126.5,34.3],[126.3,34.45],[126.28,34.75],[126.35,35.05],[126.42,35.4],[126.55,35.65],[126.7,35.95],[126.6,36.2],[126.5,36.45],[126.2,36.65],[126.15,36.85],[126.45,37.0],[126.8,37.15],[126.65,37.4],[126.55,37.6]];
 const KR_ISL=[[[126.25,33.28],[126.3,33.42],[126.55,33.56],[126.85,33.54],[126.95,33.45],[126.8,33.29],[126.55,33.21]],[[130.86,37.45],[130.92,37.53],[130.8,37.53]],[[128.6,34.9],[128.72,34.95],[128.7,34.75],[128.58,34.72]]];
-const KR_NORTH=[[124.6,38.0],[124.9,37.85],[125.6,37.7],[126.1,37.75],[126.55,37.6],[126.45,37.82],[126.7,37.97],[126.95,38.15],[127.1,38.3],[127.6,38.33],[128.0,38.3],[128.35,38.62],[128.1,39.0],[127.6,39.3],[127.4,39.7],[125.2,39.7],[125.0,39.2],[124.7,38.6]];
 const CITY_LL={seoul:[126.98,37.57],incheon:[126.70,37.46],suwon:[127.03,37.26],daejeon:[127.38,36.35],daegu:[128.60,35.87],gwangju:[126.85,35.16],busan:[129.08,35.18],changwon:[128.68,35.23],ulsan:[129.31,35.54],jeju:[126.53,33.50]};
 const BADGE_AT={seoul:[190,66],incheon:[58,92],suwon:[66,172],daejeon:[232,180],daegu:[302,198],gwangju:[58,276],busan:[318,338],changwon:[222,328],ulsan:[322,262],jeju:[206,408]};
 const MAP_LOGO={};let MAP_HIT=[];
@@ -46,7 +45,7 @@ function drawKoreaMap(){
 }
 $('koreaMap').addEventListener('click',e=>{const r=e.currentTarget.getBoundingClientRect();const x=(e.clientX-r.left)/r.width*360,y=(e.clientY-r.top)/r.height*450;
  let best=null,bd=1e9;for(const h of MAP_HIT){const d=Math.hypot(h.x-x,h.y-y);if(d<h.r+8&&d<bd){bd=d;best=h}}
- if(!best)return;if(best.t===S.you)return;if(best.t===S.opp)S.opp=S.you;S.you=best.t;syncPicker();applyCustom();updateHUD();parkDirty()});
+ if(!best)return;if(best.t===S.you)return;if(best.t===S.opp)S.opp=S.you;S.you=best.t;syncPicker();applyLevels();updateHUD();parkDirty()});
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>drawKoreaMap());
 function syncPicker(){
  if(S.you===S.opp)S.opp=pick(ORDER.filter(t=>t!==S.you));if(typeof updateOppLine==='function'&&$('oppLine'))try{updateOppLine()}catch(e){}
@@ -58,7 +57,6 @@ function syncPicker(){
  {const I=CLUB_INFO[S.you],ST=STADIUMS[S.you];if(I)$('clubInfo').innerHTML=`<div class="ciTop"><b>${T.city} ${T.name}</b><span>${T.kcity} ${T.kname} · EST. ${I.est} · ${I.nick.toUpperCase()}</span></div>
   <dl><dt>City</dt><dd>${I.city}</dd><dt>Ballpark</dt><dd>${ST.name} (${ST.kname}) · ${ST.dims[0]}-${ST.dims[2]}-${ST.dims[4]} ft${ST.wallFt>8?` · ${ST.wallFt} ft wall`:''}</dd></dl>
   <ul>${I.facts.map(f=>`<li>${f}</li>`).join('')}</ul>`}
- if($('mLogoY'))refreshMenu();
  if(!$('tsMapSec')||!$('tsMapSec').hidden)drawKoreaMap();
  if(typeof tsRender==='function')tsRender();
 }

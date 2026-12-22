@@ -1,8 +1,4 @@
 // ---------- pixel maps ----------
-const BODY=['..ccc..','.bbbbb.','..sss..','..sss..','.jjjjj.','sjjjjjs','s.jjj.s','..jjj..','..ppp..','..p.p..','..p.p..','.kk.kk.'];
-const RUNA=['..ccc..','.bbbbb.','..sss..','..sss..','.jjjjj.','sjjjjj.','..jjj.s','..jjj..','..ppp..','.p...p.','p.....p','k.....k'];
-const RUNB=['..ccc..','.bbbbb.','..sss..','..sss..','.jjjjj.','.jjjjjs','s.jjj..','..jjj..','..ppp..','..pp...','..p.p..','..k.k..'];
-const CATCHER=['..ccc..','.mmmmm.','.msssm.','.gjjjg.','sgggggs','.ggggg.','.ppppp.','pp...pp','kk...kk'];
 const MASCOTS={
  blue:{c:{w:CREAM,k:INK,y:'#ffbf3c',b:'#3f82e6'},m:['...kk......','....www....','....wkwyyyy','....www....','.....w.....','.....w.....','....ww.....','...wwww....','..wwwwwww..','.bbwwwwwbb.','.bbwwwwwbb.','..wwwwwww..','...wwwww...','....w.w....','....y.y....','....y.y....','...yy.yy...']},
  red:{c:{r:'#ef5a3a',w:CREAM,k:INK},m:['.r.......r.','.rr.....rr.','.rrrrrrrrr.','rrkrrrrrkrr','rrrrrrrrrrr','.rwwwwwwwr.','..wwwkwww..','...wwwww...','..rrrrrrr..','.rrrwwwrrr.','r.rrwwwrr.r','r.rrrrrrr.r','..rrrrrrr..','...rr.rr...','...rr.rr...','..kkk.kkk..']},

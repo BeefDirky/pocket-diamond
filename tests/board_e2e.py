@@ -79,7 +79,7 @@ with sync_playwright() as p:
         pg.click('#goMulti'); pg.click('#goBoard'); pg.wait_for_timeout(1500)
         names = pg.eval_on_selector_all('#lbList .lbName', 'els=>els.map(e=>e.firstChild.textContent)')
         check(names == ['Mallory_99', 'SluggerKim', 'Rival', 'BeefDirky'], f'{tag}: rating order {names}')
-        check(pg.inner_text('#lbSeason').startswith('SEASON 1 · RANKED · RATING'), f'{tag}: season label')
+        check(pg.inner_text('#lbSeason').startswith('SEASON BETA · RANKED · RATING'), f'{tag}: season label')
         me = pg.inner_text('#lbMe'); check(me.startswith('4') and 'YOU' in me and '800' in me, f'{tag}: your row pinned: {me!r}')
         check('NewGuy' not in pg.inner_text('#lbList'), f'{tag}: unranked player not listed')
         pg.screenshot(path=f'{OUT}/board_{tag}.png')

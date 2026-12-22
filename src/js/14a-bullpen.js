@@ -31,7 +31,6 @@ $('penList').addEventListener('click',e=>{const b=e.target.closest('.penRow');if
  if(onlineGame()&&S.online.clkEnd){S.online.clkEnd=0;netPresence({ck:null})}});
 
 // ---------- pickoffs from the pitching player: throw over to first or second instead of pitching ----------
-const pkBase=()=>S.bases[0]&&!S.bases[1]?1:S.bases[1]&&!S.bases[2]?2:S.bases[0]?1:0;
 function canPick(k){if(!pitching()||S.phase!=='choose'||S.auto||S.mode==='bp'||!S.bases[k-1])return false;
  const abKey=`${S.inning}|${S.half}|${S.orderOf[batKey()]}`;if(!S.pk||S.pk.ab!==abKey)S.pk={ab:abKey,n:0};return S.pk.n<3}
 function runPickoff(k,seed){if(seed)S.steal=null;if(!S.pk)S.pk={ab:'',n:0};const r=Math.random;if(seed)Math.random=mulberry32(hash(seed));let pl;try{pl=buildPickoff(k)}finally{Math.random=r}

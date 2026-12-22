@@ -54,7 +54,7 @@ function organRamp(){organCue(BUF.charge&&(S.hypeN=(S.hypeN||0)+1)%2===0?'charge
 function organCue(k){if(!AC||!BUF[k]||muted||S.bpOn)return;if(S.rampSrc){S.rampNext=k;return}/* one is playing: this one waits for it to finish */const t=AC.currentTime,mg=BUS.music.gain;
  mg.cancelScheduledValues(t);mg.setValueAtTime(mg.value,t);mg.linearRampToValueAtTime(0,t+.7);
  const src=AC.createBufferSource(),g=AC.createGain();src.buffer=BUF[k];g.gain.value=Math.max(.25,OPT.music/100)*.475;src.connect(g).connect(MASTER);src.start(t+.35);S.rampSrc=src;
- src.onended=()=>{if(S.rampSrc!==src)return;S.rampSrc=null;{const nx=S.rampNext;S.rampNext=null;if(nx&&!S.bpOn&&S.phase!=='title'&&S.phase!=='over'){organCue(nx);return}}const t2=AC.currentTime;mg.cancelScheduledValues(t2);mg.setValueAtTime(0,t2);mg.linearRampToValueAtTime(S.bpOn?0:OPT.music/100*.7,t2+1.8)}}
+ src.onended=()=>{if(S.rampSrc!==src)return;S.rampSrc=null;{const nx=S.rampNext;S.rampNext=null;if(nx&&!S.bpOn&&S.phase!=='title'&&S.phase!=='over'){organCue(nx);return}}const t2=AC.currentTime;mg.cancelScheduledValues(t2);mg.setValueAtTime(0,t2);mg.linearRampToValueAtTime(S.bpOn||S.musicDuck?0:OPT.music/100*MUSIC_MAX,t2+1.8)}}
 function crowdClip(k,vol){if(!AC||!BUF[k]||muted||S.bpOn)return;const src=AC.createBufferSource(),g=AC.createGain();src.buffer=BUF[k];g.gain.value=vol;src.connect(g).connect(BUS.crowd);src.start();return src}
 // someone reached base: the home crowd roars, and is much quieter for the visitors
 // the home crowd's groan: a home K, a home error, a diving catch that robs a home hitter, any hit batter
@@ -109,4 +109,4 @@ function uiClick(k){k=k||'uiclick';if(!AC||muted||!BUF[k])return;const now=perfo
 // (not picking a pitch or a club: those are choices, not switches)
 const isToggle=b=>!!b.closest('.seg,.lbTabs')||['autoBtn','infoBtn','snd','olGo'].includes(b.id);
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button');if(!b||b.disabled)return;
- if(isToggle(b))uiClick('uitoggle');else if(b.closest('#title,#over,#lbProf,#privBar,#reveal,#zoomCard,#scrPause,#tsInfo'))uiClick()},true);
+ if(isToggle(b))uiClick('uitoggle');else if(b.closest('#title,#over,#lbProf,#privBar,#zoomCard,#scrPause,#tsInfo'))uiClick()},true);

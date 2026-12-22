@@ -1,0 +1,7 @@
+# only the game itself is served: not its source, tests, database files or notes
+src
+tests
+tools
+supabase
+dist
+*.md

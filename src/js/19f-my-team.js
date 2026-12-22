@@ -21,7 +21,7 @@ function myTeamSwap(){
 // your roster as an online roster spec (whatever kit you wear in a room)
 const myRosterSpec=()=>rosterSpec(MYTEAM?MYTEAM.club:S.you);
 // back home after batting practice or an online room picked another club for a while
-function myTeamRestore(){if(MYTEAM&&S.you!==MYTEAM.club){S.you=MYTEAM.club;if(S.opp===S.you)S.opp=ORDER.find(k=>k!==S.you);syncPicker();applyCustom();parkDirty();tsFlush();updateHUD()}}
+function myTeamRestore(){if(MYTEAM&&S.you!==MYTEAM.club){S.you=MYTEAM.club;if(S.opp===S.you)S.opp=ORDER.find(k=>k!==S.you);syncPicker();applyLevels();parkDirty();tsFlush();updateHUD()}}
 // ---- choosing (first time, free) or switching (costs coins) your club, on the club-select screen ----
 let brandFirst=false,brandArm=0;
 function brandOpen(first){brandFirst=!!first;brandArm=0;pendingMode='brand';$('playGo').hidden=false;$('scrTeams').querySelector('.mbtn.back').dataset.go=first?'scrMain':'scrLineup';
@@ -51,13 +51,13 @@ function brandConfirm(){if(brandFirst){try{localStorage.setItem('pd-myteam',JSON
 /* switch clubs on the spot (no reload): put every club's roster back as built, wear the new brand, swap your players
    onto it, re-sign your cards, then repaint everything that shows your club */
 function brandLive(club,base){MYTEAM={club,base};saveMyTeam();
- for(const k of ORDER){const T=TEAMS[k],o=PRISTINE[k];if(!o)continue;T.lineup=o.L.slice();T.staff=o.P.slice();T.rot=o.R.slice();T.pitcher=o.pit;T.orig=null;T.benched=null;T.rotHold=null;BASE_OF[k]=k}
+ for(const k of ORDER){const T=TEAMS[k],o=PRISTINE[k];if(!o)continue;T.lineup=o.L.slice();T.staff=o.P.slice();T.rot=o.R.slice();T.pitcher=o.pit;T.orig=null;T.rotHold=null;BASE_OF[k]=k}
  myTeamSwap();applySignings();
  S.you=club;if(S.opp===S.you)S.opp=ORDER.find(k=>k!==S.you);
- applyCustom();syncPicker();parkDirty();tsFlush();updateHUD();
+ applyLevels();syncPicker();parkDirty();tsFlush();updateHUD();
  try{maPaint()}catch(e){}try{thApply()}catch(e){}try{acBanner()}catch(e){}try{accDirty()}catch(e){}}
 // leaving the club-select screen without switching puts your own club back
-function brandCancel(){if(pendingMode!=='brand')return;pendingMode=null;brandDone();if(MYTEAM&&S.you!==MYTEAM.club){S.you=MYTEAM.club;if(S.opp===S.you)S.opp=ORDER.find(k=>k!==S.you);syncPicker();applyCustom();updateHUD();TS.dirty=false}}
+function brandCancel(){if(pendingMode!=='brand')return;pendingMode=null;brandDone();if(MYTEAM&&S.you!==MYTEAM.club){S.you=MYTEAM.club;if(S.opp===S.you)S.opp=ORDER.find(k=>k!==S.you);syncPicker();applyLevels();updateHUD();TS.dirty=false}}
 // ---- the TEAM screen: your lineup (sign cards into it), plus the inventory and the club switch ----
 function teamOpen(from){$('lnClub').hidden=from==='scrOnline';$('scrLineup').classList.remove('lnRanked');pregame=false;lnView='mine';lnSel=null;lfFlip=null;
  document.body.classList.add('lnTeam');$('scrLineup').querySelector('.mbtn.back').dataset.go=from||'scrMain';showScreen('scrLineup')}
@@ -66,5 +66,5 @@ $('lnClub').addEventListener('click',()=>brandOpen(false));
 for(const t of document.querySelectorAll('#scrSingle .tile[data-go="scrLineup"]'))t.addEventListener('click',e=>{e.stopImmediatePropagation();teamOpen('scrSingle')},true);
 // ---- Custom rooms: EDIT LINEUP opens your lineup; coming back sends the room your new roster (and un-readies you) ----
 $('olEdit').addEventListener('click',()=>{const o=S.online;if(!o||o.inGame)return;o.kit=S.you;if(MYTEAM)S.you=MYTEAM.club;o.editLn=true;teamOpen('scrOnline')});
-function roomLineupBack(id){const o=S.online;if(!o||!o.editLn||id==='scrLineup'||id==='scrCards')return;o.editLn=false;if(o.kit){S.you=o.kit;restoreNetRosters();if(MYTEAM&&o.kit!==MYTEAM.club)applyRosterSpec(o.kit,myRosterSpec())}$('lnClub').hidden=false;
+function roomLineupBack(id){const o=S.online;if(!o||!o.editLn||id==='scrLineup'||id==='scrCards'||id==='scrShop')return;o.editLn=false;if(o.kit){S.you=o.kit;restoreNetRosters();if(MYTEAM&&o.kit!==MYTEAM.club)applyRosterSpec(o.kit,myRosterSpec())}$('lnClub').hidden=false;
  if(!o.inGame){netPresence({ros:myRosterSpec(),rdy:null});lobbyRender()}}

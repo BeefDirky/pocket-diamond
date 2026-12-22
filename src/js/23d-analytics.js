@@ -30,7 +30,7 @@ function phIdent(){if(!PH.ready)return;try{const ph=window.posthog,id=ACC.user&&
  PH.who=id||null;PH.nm=nm}catch(e){}}
 function phOptOut(off){OPT.stats=!off;saveOpts();if(PH.ready)try{off?window.posthog.opt_out_capturing():window.posthog.opt_in_capturing()}catch(e){}if(!off)phLoad()}
 // ---- what happens in a game ----
-const phGame=()=>{const o=S.online,on=onlineGame();return{mode:on?(o.ranked?'ranked':'custom'):S.mode,club:S.you,opp_club:S.opp,park:S.you,
+const phGame=()=>{const o=S.online,on=onlineGame();return{mode:on?(o.ranked?'ranked':'custom'):S.watch?'watch':S.mode,club:S.you,opp_club:S.opp,park:S.you,
  innings:S.schedInn||S.totalInn||null,night:!!S.night,series:on?(o.series&&o.series.bo)||1:S.series?S.series.len||null:null,signed_cards:Object.keys(SIGN[S.you]||{}).length}};
 function phGameStart(){if(S.mode==='bp'){track('practice_started',{club:S.you});return}PH.g={t0:Date.now(),hr:0};setTimeout(()=>track('game_started',phGame()),0)}
 function phGameEnd(win){if(!PH.g||S.mode==='bp')return;const m=ML&&ML.fin?ML:null,mine=m?m.me:'home',secs=Math.round((Date.now()-PH.g.t0)/1000);

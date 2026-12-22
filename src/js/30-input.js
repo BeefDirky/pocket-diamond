@@ -30,15 +30,15 @@ addEventListener('keydown',e=>{
  else if((e.key==='w'||e.key==='W')&&!e.repeat)doPickoff(2)
  else if((e.key==='i'||e.key==='I')&&!e.repeat)doIBB()
 });
-const toTitle=()=>{rotRestore();if(S.rkBot){if(S.phase!=='over')botLeave();botClear()}if(S.tnGame)tnLeaveGame();phGameLeft('menu');setTimeout(myTeamRestore,0);S.series=null;rkStop();if(S.online&&S.online.inGame)resumeClear();$('clkS').hidden=true;unduckMusic();S.celebr=null;restoreNetRosters();if(S.online&&S.online.inGame){S.online.inGame=false;clearTimeout(S.online.lostT);netPresence({pt:null,dc:null,ing:null})}stopRamp();$('parkBtn').hidden=true;S.bpOn=false;S.bpFly=[];applyVolumes();$('bpBar').hidden=true;$('actsBat').classList.remove('withBP');S.bpBalls=[];setTimeout(applyVolumes,0);S.fwUntil=0;S.play=null;S.bases=[null,null,null];S.jumbo=null;S.cheerUntil=0;hideBanner();$('tag').hidden=true;$('over').hidden=true;$('title').hidden=false;showScreen('scrMain');setPhase('title');setCam('full');updateHUD()};
+const toTitle=()=>{rotRestore();if(S.rkBot){if(S.phase!=='over')botLeave();botClear()}if(S.tnGame)tnLeaveGame();phGameLeft('menu');setTimeout(myTeamRestore,0);S.series=null;S.poGame=false;S.watch=false;/* (a playoff game you quit must not count the next game you play) */rkStop();if(S.online&&S.online.inGame)resumeClear();$('clkS').hidden=true;unduckMusic();S.celebr=null;restoreNetRosters();if(S.online&&S.online.inGame){S.online.inGame=false;clearTimeout(S.online.lostT);netPresence({pt:null,dc:null,ing:null})}stopRamp();$('parkBtn').hidden=true;S.bpOn=false;S.bpFly=[];applyVolumes();$('bpBar').hidden=true;$('actsBat').classList.remove('withBP');S.bpBalls=[];setTimeout(applyVolumes,0);S.fwUntil=0;S.play=null;S.bases=[null,null,null];S.jumbo=null;S.cheerUntil=0;hideBanner();$('tag').hidden=true;$('over').hidden=true;$('title').hidden=false;showScreen('scrMain');setPhase('title');setCam('full');updateHUD()};
 let pendingMode=null;
 const MODE_NAME={online:'ONLINE 1v1',arcade:'ARCADE',full:'FULL GAME',bp:'BATTING PRACTICE',playoffs:'PLAYOFFS',watch:'WATCH A GAME'};
 function drawOpp(){const pool=ORDER.filter(t=>t!==S.you);S.opp=pick(pool);syncPicker();updateOppLine()}
 function updateOppLine(){if(pendingMode==='brand'){if(typeof brandSync==='function')brandSync();return}const o=TEAMS[S.opp];$('oppLine').innerHTML=pendingMode==='online'?'Your friend picks their own club when they join.':pendingMode==='playoffs'?'Seven other clubs are drawn into the bracket with you.':parkFromBP?'Pick a club: you hit in their park, with their hitters.':pendingMode==='bp'?'Batting practice: just you, the machine and an empty park.':`Opponent (random): <b>${o.city} ${o.name}</b>`}
 // arcade / full game: no club-select page; your club against a random opponent, straight to the lineup
-function quickStart(m){if(S.online&&!S.online.inGame){const o=S.online;if(o.nr)o.nr.leave().catch(()=>{});if(o.prevCustom!=null){CUSTOM.active=o.prevCustom;applyCustom()}S.online=null}
+function quickStart(m){if(S.online&&!S.online.inGame){const o=S.online;if(o.nr)o.nr.leave().catch(()=>{});S.online=null}
  myTeamRestore();pendingMode=null;drawOpp();tsFlush();openPregame(m)}
-function chooseMode(m){ensureAudio();if(m==='arcade'||m==='full'||m==='playoffs'){quickStart(m);return}$('scrTeams').querySelector('.mbtn.back').dataset.go='scrSingle';if(m!=='bp')myTeamRestore();{const lock=!!MYTEAM&&m!=='bp'&&m!=='watch';$('tsPrev').hidden=$('tsNext').hidden=lock}if(S.online&&!S.online.inGame){const o=S.online;if(o.nr)o.nr.leave().catch(()=>{});if(o.prevCustom!=null){CUSTOM.active=o.prevCustom;applyCustom()}S.online=null}pendingMode=m;if(S.opp===S.you||m!=='bp')drawOpp();updateOppLine();$('playGo').hidden=false;$('playGo').textContent=m==='online'?'TO THE LOBBY':m==='bp'?'START PRACTICE':m==='playoffs'?'TO THE BRACKET':m==='watch'?'WATCH':'PLAY BALL';
+function chooseMode(m){ensureAudio();if(m==='arcade'||m==='full'||m==='playoffs'){quickStart(m);return}$('scrTeams').querySelector('.mbtn.back').dataset.go='scrSingle';if(m!=='bp')myTeamRestore();{const lock=!!MYTEAM&&m!=='bp'&&m!=='watch';$('tsPrev').hidden=$('tsNext').hidden=lock}if(S.online&&!S.online.inGame){const o=S.online;if(o.nr)o.nr.leave().catch(()=>{});S.online=null}pendingMode=m;if(S.opp===S.you||m!=='bp')drawOpp();updateOppLine();$('playGo').hidden=false;$('playGo').textContent=m==='online'?'TO THE LOBBY':m==='bp'?'START PRACTICE':m==='playoffs'?'TO THE BRACKET':m==='watch'?'WATCH':'PLAY BALL';
  document.querySelector('#scrTeams h1').innerHTML=`${MODE_NAME[m]}<small>${m==='watch'?'PICK A TEAM TO WATCH':MYTEAM&&m!=='bp'?'YOUR CLUB':m==='bp'?'PICK A PARK':'SELECT YOUR TEAM'}</small>`;showScreen('scrTeams')}
 $('go').addEventListener('click',()=>chooseMode('arcade'));
 $('goFull').addEventListener('click',()=>chooseMode('full'));
@@ -58,7 +58,7 @@ function withLoading(work){const L=$('loadScr');if(L.parentNode!==document.body)
 $('playGo').addEventListener('click',()=>{tsInfoOpen(false);if(pendingMode==='brand'){brandConfirm();return}if(parkFromBP){withLoading(()=>{tsFlush();backToCage()});return}const m=pendingMode;pendingMode=null;$('playGo').hidden=true;
  if(m==='playoffs'){tsFlush();openBracket(true);return}if(m==='online'){tsFlush();openOnline();return}
  if(m==='arcade'){tsFlush();openPregame();return}
- withLoading(()=>{tsFlush();if(m==='watch'){S.auto=true;syncAuto();startGame('full');return}if(m){S.auto=false;syncAuto();startGame(m)}if(typeof render==='function')render(performance.now())})});
+ withLoading(()=>{tsFlush();if(m==='watch'){S.watch=true;S.auto=true;syncAuto();startGame('full');return}if(m){S.auto=false;syncAuto();startGame(m)}if(typeof render==='function')render(performance.now())})});
 const setBP=k=>{S.bpPitch=k;bpPop(false);for(const b of $('bpBar').querySelectorAll('.pbtn'))b.setAttribute('aria-pressed',String(b.dataset.k===k));updateHUD()};
 $('bpBar').addEventListener('click',e=>{const b=e.target.closest('.pbtn');if(b){ensureAudio();setBP(b.dataset.k)}});
 $('again').addEventListener('click',()=>{ensureAudio();S.cheerUntil=0;const se=S.mode==='arcade'&&S.series&&S.series.len>1?S.series:null;
@@ -109,14 +109,14 @@ $('snd').addEventListener('click',()=>{muted=!muted;ensureAudio();applyVolumes()
 
 document.addEventListener('pointerdown',e=>{if(e.button>0||overlayOpen()||e.target===cv)return;if(e.target.closest('button,input,select,textarea,a,label,.book,.zoomCtl,.pauseBtn'))return;if(S.phase==='title'||S.phase==='over')return;swing()});
 addEventListener('pointerdown',ensureAudio,{once:true});addEventListener('keydown',ensureAudio,{once:true});
-if(!TEAMS[S.you])S.you='busan';if(S.opp===S.you)S.opp=TS_ORDER.find(k=>k!==S.you);document.body.classList.add('inMenu');S.night=OPT.time==='night'||(OPT.time==='random'&&Math.random()<.55);setStadium();buildRosters();myTeamApply();buildCardDB();migrateCards();applySignings();applyLevels();applyCustom();addCloseX();buildPicker();updatePackBadge();syncOpts();updateHUD();showScreen('scrMain');$('goInv').classList.toggle('mmNew',!MYTEAM);/* new player: TEAM glows until they choose a club */
+if(!TEAMS[S.you])S.you='busan';if(S.opp===S.you)S.opp=TS_ORDER.find(k=>k!==S.you);document.body.classList.add('inMenu');S.night=OPT.time==='night'||(OPT.time==='random'&&Math.random()<.55);setStadium();buildRosters();myTeamApply();buildCardDB();migrateCards();applySignings();applyLevels();addCloseX();buildPicker();updatePackBadge();syncOpts();updateHUD();showScreen('scrMain');$('goInv').classList.toggle('mmNew',!MYTEAM);/* new player: TEAM glows until they choose a club */
 const fontsReady=Promise.race([
  Promise.all([document.fonts.load('12px "Pixelify Sans"'),document.fonts.load('12px Jua'),document.fonts.load('bold 10px "Silkscreen"'),document.fonts.load('12px "Press Start 2P"'),document.fonts.load('40px "Yellowtail"')]),
  new Promise(r=>setTimeout(r,2500))]).catch(()=>{});
 fontsReady.then(()=>{
  for(const k of ORDER){LOGO[k]=makeLogo(k,128);LOGO_URL[k]=LOGO[k].toDataURL()}
  document.querySelectorAll('.chip').forEach(c=>{const im=c.querySelector('img');if(im)im.src=LOGO_URL[c.dataset.t]});
- updateHUD();refreshMenu();rebuildPark()});
+ updateHUD();rebuildPark()});
 /* while the release meter is up, the whole screen is the release button: any tap anywhere releases the pitch and
    nothing under it (pause, bullpen, AUTO, zoom, menus) reacts, including the click that follows the tap */
 let relEat=0;
@@ -138,7 +138,6 @@ addEventListener('keydown',e=>{if(e.key!=='Escape'||e.repeat||$('title').hidden)
  const shown=el=>!!el&&!el.hidden&&el.getClientRects().length>0;// (works for pinned elements too)
  let act=null;
  if(shown($('zoomCard')))act=()=>{$('zoomCard').hidden=true;ZOOM=null};
- else if(shown($('reveal'))){if(shown($('rvDone')))act=()=>$('rvDone').click()}
  else{const card=[...document.querySelectorAll('#title .card')].find(shown);
   const b=card&&([...card.querySelectorAll(':scope>.xClose,.mbtn.back,#qCancel')].find(shown));if(b)act=()=>b.click()}
  if(act){e.preventDefault();e.stopPropagation();act()}},true);

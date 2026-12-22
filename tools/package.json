@@ -1,0 +1,1 @@
+{ "private": true, "description": "build tools for Pocket Diamond (tools/build.py)", "devDependencies": { "terser": "5.36.0" } }

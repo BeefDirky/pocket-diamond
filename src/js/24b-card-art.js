@@ -25,15 +25,6 @@ function cardSwirl(g,W,H,pal,seed){const P=pal.map(h=>[1,3,5].map(i=>parseInt(h.
   const c=P[Math.max(0,Math.min(n-1,Math.floor(t*n)))],k=(y*W+x)*4;d[k]=c[0];d[k+1]=c[1];d[k+2]=c[2];d[k+3]=255}
  g.putImageData(img,0,0)}
 /* rarity backdrops: common gray, rare blue, epic purple, legend a soft chrome rainbow */
-function cardBack(g,r,G,GH,R,P){
- if(r>=3){const band=['#ffd1dc','#ffe9b8','#fff8c9','#d4f7d0','#c9ecff','#d9d2ff','#f6d0ff'];
-  for(let y=0;y<GH;y++)for(let x=0;x<G;x++){const k=Math.floor(((x+y*.8)/6))%band.length;P(x,y,band[(k+band.length)%band.length])}
-  for(let y=0;y<GH;y++)for(let x=0;x<G;x++)if(((x+y)%9)===0)P(x,y,'rgba(255,255,255,.55)');
-  for(let y=0;y<GH;y++){g.fillStyle=`rgba(255,255,255,${(.32*(1-Math.abs(y-12)/16)).toFixed(3)})`;if(Math.abs(y-12)<16)g.fillRect(0,y,G,1)}
- }else{const pal=[['#8d959c','#7b838a','#a3aab0'],['#3f7fd6','#3170c4','#5c97e6'],['#8b55d6','#7743c2','#a476e6']][r];
-  for(let y=0;y<GH;y++)R(0,y,G,1,(y>>2)&1?pal[0]:pal[1]);
-  for(let y=1;y<GH;y+=4)for(let x=(y>>2)&1?0:2;x<G;x+=4)P(x,y,pal[2])}
- g.fillStyle='rgba(0,0,0,.22)';g.fillRect(8,35,16,2);g.fillRect(10,37,12,1)}
 function cardArt2(c,tk){/* tk: a club key to dress him in that club's kit in front of its park; none = a plain kit on his rarity colour */
  // chibi style: a 32x40 pixel sprite (big head, tiny body) blown up 4x, every pixel crisp
  const G=32,GH=40,L=document.createElement('canvas');L.width=G;L.height=GH;const g=L.getContext('2d');
@@ -78,7 +69,7 @@ function cardArt2(c,tk){/* tk: a club key to dress him in that club's kit in fro
    o.fillRect(lefty?128-L1:L0,y0+(gy+j)*Z+dy,Math.max(1,L1-L0),Z)}})}
  return out.toDataURL()+(LEG?'#lg':'')}
 /* a sprite drawn at 1 px per cell with an ink rim, plus where its cap sits (for the logo); cached per pose + colours */
-const SPR_CACHE={},SPR_GLOVE='#a0602e',SPR_GLOVES=['#a0602e','#7a4520','#c98a44','#2b2b31','#8e3a24','#d8a860','#5b3b22','#b9572a','#3a2a5a','#1f3a6a'];
+const SPR_CACHE={},SPR_GLOVES=['#a0602e','#7a4520','#c98a44','#2b2b31','#8e3a24','#d8a860','#5b3b22','#b9572a','#3a2a5a','#1f3a6a'];
 function spriteCanvas(pose,pal){const key=pose+JSON.stringify(pal);if(SPR_CACHE[key])return SPR_CACHE[key];
  const S=SPRITES[pose],M=S.m,W=Math.max(...M.map(r=>r.length))+2,H=M.length+2,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');
  let cx0=99,cx1=-1,cy0=99,cy1=-1;const span={};

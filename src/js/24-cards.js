@@ -8,7 +8,7 @@ function buildCardDB(){
  /* each club's own players, as built: after a club switch your roster wears another club's kit, but a card always
     belongs to the club the player came from (so its id and rarity are the same whatever club you play as) */
  CARDS=[];for(const k of ORDER){const T=TEAMS[k],O=typeof PRISTINE!=='undefined'&&PRISTINE[k];
-  (O?O.L:T.lineup).forEach((p,i)=>{const q=p.custom?T.benched:p;if(q)CARDS.push({id:k+':'+i,k,p:q,pit:false,set:'club'})});
+  (O?O.L:T.lineup).forEach((p,i)=>{CARDS.push({id:k+':'+i,k,p,pit:false,set:'club'})});
   /* (in the club's original order, so a card's id never follows the rotation around) */
   (O?O.P:(T.orig&&T.orig.P)||T.staff||[T.pitcher]).forEach((p,j)=>CARDS.push({id:k+':p'+j,k,p,pit:true,set:'club'}));(O?O.R:(T.orig&&T.orig.R)||T.rot||[]).forEach((p,j)=>CARDS.push({id:k+':r'+j,k,p,pit:true,set:'club'}))}
  const sorted=CARDS.map(c=>ovr(c.p)).sort((a,b)=>b-a),cut=f=>sorted[Math.floor(sorted.length*f)];
@@ -114,11 +114,6 @@ function openPack(set,paid){set=set||'fa';
  updatePackBadge();
  /* the opening itself: cut the pack, swipe through the cards, then see them all (24f-pack-open.js) */
  pkoShow(set,got,fresh,!!paid)}
-function flipCard(b){if(!b||b.classList.contains('on'))return;b.classList.add('on');const r=+(b.className.match(/r(\d)/)||[0,0])[1];sfx(r>=2?'bigcheer':'glove');
- if([...document.querySelectorAll('#rvCards .flip')].every(x=>x.classList.contains('on')))$('rvAll').hidden=true}
-$('rvCards').addEventListener('click',e=>flipCard(e.target.closest('.flip')));
-$('rvAll').addEventListener('click',()=>{const fs=[...document.querySelectorAll('#rvCards .flip:not(.on)')];fs.forEach((b,i)=>setTimeout(()=>flipCard(b),i*160))});
-$('rvDone').addEventListener('click',()=>{$('reveal').hidden=true;renderBinder()});
 $('ckSet').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;binderSet=b.dataset.v;binderTeam='all';renderBinder()});
 $('ckFilter').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;binderTeam=b.dataset.k;renderBinder()});
 $('binder').addEventListener('click',e=>{const c=e.target.closest('.tc');if(!c||c.classList.contains('lock'))return;zoomOpen(c.dataset.id)});

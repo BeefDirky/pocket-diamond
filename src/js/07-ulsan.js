@@ -66,10 +66,8 @@ function buildField(){H_NIGHT=false;
  const g=c.getContext('2d');const img=g.createImageData(W,H),d=img.data;
  const rng=mulberry32(11);
  const hex=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
- const C={g1:hex(ST.grass[0]),g2:hex(ST.grass[1]),g3:hex(ST.grass[2]),d1:hex('#c48c56'),d2:hex('#b8804a'),d3:hex('#cc9763'),mL:hex('#ad7643'),tr:hex('#a26a3c'),tr2:hex('#956135'),
+ const C={g1:hex(ST.grass[0]),g2:hex(ST.grass[1]),g3:hex(ST.grass[2]),d1:hex('#c48c56'),d2:hex('#b8804a'),d3:hex('#cc9763'),mL:hex('#ad7643'),tr:hex('#a26a3c'),trk2:hex('#956135'),
   conc:hex('#3a4650'),seat:hex('#2d4f6e'),seat2:hex('#28465f'),aisle:hex('#4a5560'),pad:hex(ST.pad),pad2:hex(ST.pad2),sea:hex('#1d5f8f'),sea2:hex('#174f78'),wave:hex('#7fbfe3'),wh1:hex('#4c6378'),dugA:hex('#6b737b'),dugB:hex('#646c74'),dugE:hex('#3c434a'),wh2:hex('#3b4f62'),whB:hex('#c9d6df'),orG:hex('#6b7f3a'),orG2:hex('#62763a'),orT:hex('#2f7a3a'),orT2:hex('#3c8f44'),orF:hex('#ff9a1f'),bas:hex('#38383d'),bas2:hex('#2a2a2e'),lawn1:hex('#5aa94c'),lawn2:hex('#52a145'),deck:hex('#9a7350'),deck2:hex('#86623f'),table:hex('#e8e1cf'),pool:hex('#45b8e0'),poolHi:hex('#9be0f5'),tile:hex('#e8e4da'),tile2:hex('#d6d1c4'),st1:hex('#8a8f94'),st2:hex('#7a7f85'),mortar:hex('#5a5e62'),tr1:hex('#2f6b2f'),tr2:hex('#245a27'),tr3:hex('#1c4a20'),trHi:hex('#3f8040'),hy1:hex('#e0b52a'),hy2:hex('#c9a227'),hyE:hex('#2b2b30'),chalk:hex('#f3eee0'),pole:hex('#ffd23f')};
- const shirts=['#e8d7c3','#3f82e6','#e0473d','#f5c935','#f38d2e','#f1ecdc','#6c7a86','#a8c6d8','#2b2b30','#7fbf6a','#c9a0dc'].map(hex);
- const skins=SKINS.map(hex);
  const inside=new Uint8Array(W*H),fairBig=new Uint8Array(W*H);
  const put=(px,py,col)=>{if(px<0||py<0||px>=W||py>=H)return;const i=(py*W+px)*4;d[i]=col[0];d[i+1]=col[1];d[i+2]=col[2];d[i+3]=255};
  // pass 1: in-park mask
@@ -162,7 +160,7 @@ function buildField(){H_NIGHT=false;
     const sF=r*th*RAD,m=((sF%18)+18)%18,id=Math.floor(sF/18);
     col=dOut<1.4?HB.wallY:dOut<2.4?HB.wallCap:m<.9?HB.seam:dOut>wallT-2.5?hMul((id&1)?HB.pad2:HB.pad1,.72):(id&1)?HB.pad2:HB.pad1}
    else if(dOut<wallT)col=dOut<1.5?C.pad2:C.pad;
-   else if((fair&&r>fenceDist(th)-14-8*0)||(!fair&&dOut<wallT+(ST.bowl?14/FT/K-wallT+wallT:12)))col=rng()<.2?C.tr2:C.tr;
+   else if((fair&&r>fenceDist(th)-14-8*0)||(!fair&&dOut<wallT+(ST.bowl?14/FT/K-wallT+wallT:12)))col=rng()<.2?C.trk2:C.tr;
    else{
     const dm=Math.hypot(x,y-60.5),md=Math.hypot(x,y-57.2);/* the mound sits in front of the rubber, so the rubber is toward its back */
     /* infield grass: the diamond inside the base paths, with round dirt cut-outs around 1st, 2nd and 3rd */

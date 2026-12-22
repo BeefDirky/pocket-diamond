@@ -52,7 +52,7 @@ The event catalogue for PostHog (step 5). Nothing is sent yet. When it's wired u
 ### Games
 | Event | Properties | Answers |
 |---|---|---|
-| `game_started` | `mode`, `club`, `opp_club`, `park`, `innings`, `night`, `series_len`, `signed_cards: n`, `ranked: bool` | mode, park and club popularity |
+| `game_started` | `mode` (`watch` for a watched game), `club`, `opp_club`, `park`, `innings`, `night`, `series_len`, `signed_cards: n`, `ranked: bool` | mode, park and club popularity |
 | `game_ended` | the above + `won`, `runs_for`, `runs_against`, `innings_played`, `seconds`, `hr`, `so`, `auto_innings`, `match_id` (online) | completion, game length, difficulty |
 | `game_abandoned` | the above + `inning`, `half`, `score_diff`, `seconds`, `reason: menu / closed / disconnect` | why and where players quit |
 | `arcade_series_ended` | `len`, `wins` | arcade difficulty |

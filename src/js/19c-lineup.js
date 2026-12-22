@@ -9,7 +9,7 @@ let lfDeck='bat',lfFieldC={};
 const LF_POS_ORD=['SP','RP','C','1B','2B','3B','SS','LF','CF','RF','DH'],lfByO=(a,b)=>b.o-a.o||a.p.name.localeCompare(b.p.name);
 const LF_SORTS=[{n:'NAME',f:(a,b)=>a.p.name.localeCompare(b.p.name)},{n:'POSITION',f:(a,b)=>LF_POS_ORD.indexOf(a.p.pos)-LF_POS_ORD.indexOf(b.p.pos)||lfByO(a,b)},
  {n:'RARITY',f:(a,b)=>b.r-a.r||lfByO(a,b)},{n:'OVR',f:lfByO}];
-let lfSort=(()=>{try{const v=+localStorage.getItem('pd-lfsort');return v>=0&&v<4?v:3}catch(e){return 3}})();
+let lfSort=(()=>{try{const s=localStorage.getItem('pd-lfsort'),v=+s;return s!=null&&v>=0&&v<4?v:3}catch(e){return 3}})();
 function lfFieldArt(){const m=lfMob();if(lfFieldC[m])return lfFieldC[m];const W=m?100:115,H=m?128:100,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
  /* seen straight down: dark stands, a grass fan with mowing stripes and a warning track, the skinned infield, bases, mound and plate */
  const hx=W/2,hy=m?120:93,d=m?40:30,B1=[hx+d*.707,hy-d*.707],B2=[hx,hy-d*1.414],B3=[hx-d*.707,hy-d*.707],FR=m?146:91;
@@ -36,32 +36,30 @@ function lfStats(p,pit){const rows=pit?[['VEL',p.vel],['MOV',p.mov],['CTL',p.ctl
  return rows.map(([l,v])=>`<span class="lfSt"><i>${l}</i><b style="color:${rcol(v)}">${v}</b><u><s style="width:${v}%;background:${rcol(v)}"></s></u></span>`).join('')}
 function lfFace(art,o,nm,pos,side){return `<span class="lfF"><span class="lfOvr" style="--oc:${rcol(o)}"><small>OVR</small>${o}</span>${side?'<span class="lfSide">SIDE ARM</span>':''}<img alt="" src="${art}"><span class="lfNm">${nm}</span><span class="lfPos">${pos}</span></span>`}
 function lfBackFace(p,pit,o,pos,extra,order){return `<span class="lfB"><span class="lfBNm">${p.name}</span><span class="lfBSub">${pos} · ${p.hand||p.thr||'R'}${p.slot==='side'?' · SIDEARM':''}${order?` · BATS ${order}${['','ST','ND','RD'][order]||'TH'}`:''}</span><span class="lfBOvr" style="color:${rcol(o)}">${o}<small>OVR</small></span>${lfStats(p,pit)}${extra||''}</span>`}
-let lfFlip=null,lfMove=false,lfSelWas=null;const lfFlips=new Set();let lfFlipsOf='';
+let lfFlip=null;const lfFlips=new Set();let lfFlipsOf='';
 /* slot numbers on the Positions tab: 0-8 the lineup, -1 today's starter (SP1), -2..-6 the bullpen, -10..-13 SP2-SP5 */
 const lfPAt=(T,i)=>i>=0?T.lineup[i]:i<=-10?(T.rot||[])[-10-i]:T.staff[-1-i];
 let lfMode='field';/* Positions shows the FIELDERS (with today's starter) or the PITCHERS (five-man rotation + bullpen) */
 function lfMini(T,k,p,opt){const c=lfCard(k,p),r=c?c.r:0,art=c?cardArt(c,k):portrait(T,p,k===S.you),o=ovr(p),pit=opt.i<0,fk='f'+opt.i;
  return `<button type="button" class="lfc r${r}${lfFlips.has(fk)?' flip':''}${p.signed?' signed':''}" data-i="${opt.i}" style="--tj:${T.jersey};--tc:${T.cap}"><span class="lfIn">
   ${lfFace(art,o,p.name,opt.pos,pit&&p.slot==='side')}${lfBackFace(p,pit,o,opt.pos,'',opt.i>=0?opt.i+1:0)}</span></button>`}
-let lfTab='field',boSel=null;
+let lfTab='field';
 /* the BATTING ORDER tab starts exactly where the POSITIONS tab starts (so the header and tabs don't jump), and is only
    as tall as it needs to be */
 let lfFieldTop=null;
 function lnHold(){const c=$('scrLineup'),o=lfTab!=='field';c.classList.toggle('boTab',o);c.style.marginTop=o&&lfFieldTop!=null?Math.max(0,lfFieldTop)+'px':''}
-for(const b of $('lnTabs').children)b.addEventListener('click',()=>{if(lfTab==='field'&&!$('scrLineup').hidden){const c=$('scrLineup'),t=$('title');lfFieldTop=c.getBoundingClientRect().top-t.getBoundingClientRect().top+t.scrollTop-parseFloat(getComputedStyle(t).paddingTop)}lfTab=b.dataset.t;boSel=null;psOpen=null;lfMove=false;lineupRender()});
+for(const b of $('lnTabs').children)b.addEventListener('click',()=>{if(lfTab==='field'&&!$('scrLineup').hidden){const c=$('scrLineup'),t=$('title');lfFieldTop=c.getBoundingClientRect().top-t.getBoundingClientRect().top+t.scrollTop-parseFloat(getComputedStyle(t).paddingTop)}lfTab=b.dataset.t;psOpen=null;lineupRender()});
 /* the batting order: the nine hitters in a row, in order. Tap one, then tap the spot he should bat in: they swap */
 function boRender(T,key){const row=T.lineup.map((p,i)=>{const c=lfCard(key,p),art=c?cardArt(c,key):portrait(T,p,key===S.you);
   return `<div class="boSlot"><span class="boNum">${i+1}</span><button type="button" class="lfc bo r${c?c.r:0}${lfFlips.has('o'+i)?' flip':''}" data-o="${i}" style="--tj:${T.jersey};--tc:${T.cap}"><span class="lfIn">${lfFace(art,ovr(p),p.name,p.pos)}${lfBackFace(p,false,ovr(p),p.pos,'',i+1)}</span></button></div>`}).join('');
- const keep=lfKeepScroll();$('cards').innerHTML=`<div class="boRow">${row}</div>`;keep();$('lnHint').textContent=matchMedia('(pointer:fine)').matches?'Drag a hitter to a new spot in the order. Click a card to see its back.':'Tap a card to see its back. Hold a card for a moment, then drag it to a new spot.';lfFit()}
+ const keep=lfKeepScroll();$('cards').innerHTML=`<div class="boRow">${row}</div>`;keep();lfFit()}
 function lineupRender(){$('cards').style.setProperty('--lgD',-(performance.now()%2600)+'ms');for(const b of $('lnTabs').children)b.setAttribute('aria-pressed',String(b.dataset.t===lfTab));
  $('lnNext').textContent=pregame?'NEXT':'DONE';
  const key=lnView==='mine'?S.you:S.opp,T=TEAMS[key],mine=lnView==='mine';
  lnHold();if(lfTab==='order'){boRender(T,key);return}if(lfTab==='stats'){stRender(T,key);return}
- if(!mine)lfMove=false;
  if(lfFlipsOf!==lnView+key){lfFlipsOf=lnView+key;lfFlips.clear();lfFlip=null}
  if(lfFlip&&!lfFlips.has(lfFlip))lfFlip=null;
  lnSel=lfFlip&&lfFlip[0]==='f'?+lfFlip.slice(1):null;
- const selPit=lnSel!=null&&lnSel<0,selBat=lnSel!=null&&lnSel>=0;
  let field='';
  const LP=lfMob()?LF_POS_M:LF_POS;
  T.lineup.forEach((p,i)=>{const pos=LP[p.pos]?p.pos:'DH',[x,y]=LP[pos];field+=`<div class="lfSlot" style="left:${x}%;top:${y}%">${lfMini(T,key,p,{i,pos})}</div>`});
@@ -70,23 +68,23 @@ function lineupRender(){$('cards').style.setProperty('--lgD',-(performance.now()
  const rotRow=[T.staff[0],...(T.rot||[])].map((p,j)=>p?`<div class="lfRotSlot" data-r="${j}">${lfMini(T,key,p,{i:j?-9-j:-1,pos:'SP'})}<i class="lfRotN">${j+1}${j?'':' · ACE'}</i></div>`:'').join('');
  let tray='';
  /* flipping a pitcher or hitter on the field shows the matching cards once; the tabs can still switch after that */
- if(mine){lfDeck=lfMode==='pit'?'pit':'bat';lfSelWas=lnSel;/* (fielders view: your hitter cards; pitchers view: your pitcher cards) */
+ if(mine){lfDeck=lfMode==='pit'?'pit':'bat';/* (fielders view: your hitter cards; pitchers view: your pitcher cards) */
   if(!CARDS.length)buildCardDB();const used=usedCards(S.you);
   const allOwn=CARDS.filter(c=>COL.owned[c.id]&&c.pit===(lfDeck==='pit')),own=allOwn.filter(c=>!used.has(c.id)).sort(LF_SORTS[lfSort].f);/* the tray only offers cards you can still put in (cards already in the lineup don't show here; the inventory shows them all) */
   tray=own.length?own.map(c=>{const q=c.p,inUse=used.has(c.id),fk='d'+c.id,pos=c.pit?(q.pos==='SP'?'SP':q.cp?'CP':'RP'):q.pos;
-    const can=lnSel!=null&&!inUse&&(lnSel<0)===c.pit;
     return `<button type="button" class="lfc deck r${c.r}${inUse?' used':''}${lfFlips.has(fk)?' flip':''}" data-id="${c.id}"><span class="lfIn">
      ${lfFace(cardArt(c),c.o,q.name,pos+(inUse?' · IN':''),c.pit&&q.slot==='side')}${lfBackFace(q,c.pit,c.o,pos,'')}</span></button>`}).join('')
-   :`${'<div class="lfc lfHole" aria-hidden="true"></div>'.repeat(8)}<p class="lfEmpty">${allOwn.length?`All your ${lfDeck==='pit'?'pitcher':'hitter'} cards are in the lineup. Open packs in the Shop to get more players.`:`No ${lfDeck==='pit'?'pitcher':'hitter'} cards yet. Open packs in the Shop to get players.`}</p>`}
- const sel=lnSel==null?null:lfPAt(T,lnSel);
- const acts='';/* (no "restore original": you swap a player out by dragging another card in) */
+   :`${'<div class="lfc lfHole" aria-hidden="true"></div>'.repeat(8)}<div class="lfEmpty"><p>${allOwn.length?`All your ${lfDeck==='pit'?'pitcher':'hitter'} cards are in the lineup.`:`No ${lfDeck==='pit'?'pitcher':'hitter'} cards yet.`}</p>${lineFromPause?'':`<button type="button" class="mbtn lfGet">${COL.packs>0?`OPEN YOUR PACKS (${COL.packs})`:'GET PACKS'}</button>`}</div>`}
  const keep=lfKeepScroll();
  const modes=`<div class="seg lfModes"><button type="button" data-m="field" aria-pressed="${lfMode==='field'}">FIELDERS</button><button type="button" data-m="pit" aria-pressed="${lfMode==='pit'}">PITCHERS</button></div>`;
  const board=lfMode==='pit'?`<div class="lfField lfStaff"><h5>ROTATION</h5><div class="lfRow lfRot">${rotRow}</div><h5>BULLPEN</h5><div class="lfRow lfPenRow">${pen}</div></div>`
   :`<div class="lfField" style="background-image:url(${lfFieldArt()})">${field}</div>`;
- $('cards').innerHTML=`${modes}<div class="lfWrap noSide">${board}<div class="lfActs" hidden>${acts}</div></div>
+ $('cards').innerHTML=`${modes}<div class="lfWrap noSide">${board}</div>
   ${mine?`<div class="lfTrayHead"><h4>YOUR CARDS</h4><button type="button" class="mbtn lfSortB">SORT: ${LF_SORTS[lfSort].n}</button></div><div class="lfTray">${tray}</div>`:''}`;
- $('lnHint').textContent=mine?(matchMedia('(pointer:fine)').matches?'Drag one of your cards onto a player to put him in. Click a card to flip it.':'Hold one of your cards for a moment, then drag it onto a player to put him in. Tap a card to flip it.'):'';lfFit();keep()}
+ lfFit();keep()}
+/* from a card's close-up: the lineup, on the side he belongs to, with his card lit up in the tray */
+function lfShowCard(c){const on=S.online;teamOpen(on&&on.editLn?'scrOnline':'scrMain');lfTab='field';lfMode=c.pit?'pit':'field';lineupRender();
+ const b=document.querySelector(`#cards .lfc.deck[data-id="${c.id}"]`);if(!b)return;b.scrollIntoView({block:'center',inline:'center'});b.classList.add('lfLit');setTimeout(()=>b.classList.remove('lfLit'),2400)}
 /* a redraw (flipping a card) keeps the bullpen and card rows where you had scrolled them */
 function lfKeepScroll(){const at={};for(const c of['lfPen','lfTray','boRow']){const e=document.querySelector('#cards .'+c);if(e)at[c]=[e.scrollLeft,e.scrollTop]}
  return()=>{for(const c in at){const e=document.querySelector('#cards .'+c);if(e){e.style.scrollBehavior='auto';e.scrollLeft=at[c][0];e.scrollTop=at[c][1];e.style.scrollBehavior=''}}}}
@@ -98,30 +96,20 @@ function lfFit(){for(const e of document.querySelectorAll('#cards .lfNm')){e.sty
  if(n)e.style.lineHeight=(h-pad)+'px'}}/* (the smaller type keeps the row's height, so a long-named card is as tall as the rest) */
 $('cards').addEventListener('click',e=>{
  if(lfDrag.eat>performance.now()){e.stopImmediatePropagation();return}
- const bo=e.target.closest('.lfc.bo');if(bo){const i=+bo.dataset.o,L=TEAMS[S.you].lineup;
+ const bo=e.target.closest('.lfc.bo');if(bo){const i=+bo.dataset.o;
   /* a tap turns the card over (his ratings on the back); dragging moves him in the order */
-  const fk='o'+i;if(lfFlips.has(fk))lfFlips.delete(fk);else lfFlips.add(fk);bo.classList.toggle('flip',lfFlips.has(fk));void L;return}
+  const fk='o'+i;if(lfFlips.has(fk))lfFlips.delete(fk);else lfFlips.add(fk);bo.classList.toggle('flip',lfFlips.has(fk));return}
+ if(e.target.closest('.lfGet')){shopOpen('scrLineup');return}
  if(e.target.closest('.lfSortB')){lfSort=(lfSort+1)%LF_SORTS.length;try{localStorage.setItem('pd-lfsort',lfSort)}catch(_){}lineupRender();return}
  const md=e.target.closest('.lfModes button');if(md){lfMode=md.dataset.m;lfFlips.clear();lfFlip=null;lnSel=null;lineupRender();return}
- const tab=e.target.closest('.lfTabs button');if(tab){lfDeck=tab.dataset.d;lfSelWas=lnSel;for(const k of[...lfFlips])if(k[0]==='d')lfFlips.delete(k);lfMove=false;lineupRender();return}
- const T=TEAMS[S.you];
- if(lnView==='mine'){
-  if(e.target.closest('.lfRestore')){const p=lfPAt(T,lnSel);if(p){const real=p.custom?T.benched||p:p;releasePlayer(S.you,real.signedFor||real.name,lnSel<0);applyDefense();updateHUD()}lfFlips.delete(lfFlip);lfFlip=null;lineupRender();return}
-  if(e.target.closest('.lfMoveB')){lfMove=!lfMove;lineupRender();return}
-  const sg=e.target.closest('[data-sign]');
-  if(sg&&lnSel!=null){const pit=lnSel<0,p=lfPAt(T,lnSel),real=p.custom?T.benched||p:p;
-   const why=lfFitWhy(CARD_BY[sg.dataset.sign],lnSel,p);if(why){lfSay(why,true);return}
-   if(signPlayer(S.you,real.signedFor||real.name,sg.dataset.sign,pit)){const b=lfBench(real);if(b)lfSay(b.trim());applyDefense();updateHUD();try{sfx('glove')}catch(_){}}lfFlips.delete(lfFlip);lfFlips.delete('d'+sg.dataset.sign);lfFlip=null;lfMove=false;lineupRender();return}}
  const b=e.target.closest('.lfc');if(!b)return;
  if(b.classList.contains('deck')){const fk='d'+b.dataset.id;
   /* a tray card flips on its own; every other turned card stays turned */
   if(lfFlips.has(fk))lfFlips.delete(fk);else lfFlips.add(fk);b.classList.toggle('flip',lfFlips.has(fk));return}
  const i=+b.dataset.i;
- if(false){const L=T.lineup;[L[lnSel],L[i]]=[L[i],L[lnSel]];for(const k of[...lfFlips])if(k[0]==='f'&&k!=='f-1'&&!k.startsWith('f-'))lfFlips.delete(k);const ci=L.findIndex(p=>p.custom);if(ci>=0){CUSTOM.slot=ci;saveCustom()}applyDefense();updateHUD();lfMove=false;lfFlip=null;lineupRender();return}
- const fk='f'+i;if(lfFlips.has(fk)){lfFlips.delete(fk);if(lfFlip===fk)lfFlip=[...lfFlips].reverse().find(k=>k[0]==='f')||null}else{lfFlips.add(fk);lfFlip=fk}lfMove=false;
+ const fk='f'+i;if(lfFlips.has(fk)){lfFlips.delete(fk);if(lfFlip===fk)lfFlip=[...lfFlips].reverse().find(k=>k[0]==='f')||null}else{lfFlips.add(fk);lfFlip=fk}
  if(lnView!=='mine'||!b.closest('.lfField,.lfPen')){lineupRender();return}
- b.classList.toggle('flip',lfFlips.has(fk));lnSel=lfFlip&&lfFlip[0]==='f'?+lfFlip.slice(1):null;const T2=TEAMS[S.you],sel=lnSel==null?null:lfPAt(T2,lnSel),a=document.querySelector('#cards .lfActs');
- if(a)a.innerHTML=''});
+ b.classList.toggle('flip',lfFlips.has(fk));lnSel=lfFlip&&lfFlip[0]==='f'?+lfFlip.slice(1):null;});
 /* the pixel font can arrive after the first draw (it's wider than the stand-in), so fit the names again then */
 try{document.fonts.ready.then(()=>{if(!$('scrLineup').hidden)lfFit()});document.fonts.addEventListener('loadingdone',()=>{if(!$('scrLineup').hidden)lfFit()})}catch(e){}
 /* rotating a phone or resizing across the phone breakpoint redraws the field to match */
@@ -132,7 +120,7 @@ try{document.fonts.ready.then(()=>{if(!$('scrLineup').hidden)lfFit()});document.
 // any hitter at DH. Pitchers: a starter only in the starter's spot, a reliever only in the bullpen.
 const LF_OF=new Set(['LF','CF','RF']);
 /* a club player you replace isn't thrown away: his card goes into YOUR CARDS, so you can put him back (or elsewhere) later */
-function lfBench(p){if(!p||p.signed||p.custom)return'';const c=lfCard(S.you,p);if(!c||COL.owned[c.id])return'';COL.owned[c.id]=1;saveCol();return` ${p.name} went to your cards.`}
+function lfBench(p){if(!p||p.signed)return'';const c=lfCard(S.you,p);if(!c||COL.owned[c.id])return'';COL.owned[c.id]=1;saveCol();return` ${p.name} went to your cards.`}
 function lfSlotPos(T,i){return i>=0?T.lineup[i].pos:i===-1||i<=-10?'SP':'RP'}
 function lfFitWhy(c,i,p){if(!c)return'That card is gone.';const T=TEAMS[S.you],slot=lfSlotPos(T,i),cp=c.p.pos,nm=c.p.name;
  if(c.pit!==(i<0))return c.pit?`${nm} is a pitcher. Put him in the rotation or the bullpen (PITCHERS).`:`${nm} is a hitter. He can't pitch.`;
@@ -180,7 +168,7 @@ function lfDragEnd(e,cancel){const d=lfDrag;if(!d.st)return;lpDrop(d.st);const w
   for(const x of document.querySelectorAll('.dropOk,.dropNo,.dropHover'))x.classList.remove('dropOk','dropNo','dropHover');
   if(t&&!cancel){const T=TEAMS[S.you],i=+t.dataset.i,pit=i<0,p=lfPAt(T,i),why=lfFitWhy(d.card,i,p);
    if(why){lfSay(why,true);t.classList.add('dropReject');setTimeout(()=>t.classList.remove('dropReject'),450);}
-   else{const real=p.custom?T.benched||p:p,out=real;if(signPlayer(S.you,real.signedFor||real.name,d.card.id,pit)){const b=lfBench(out);applyDefense();updateHUD();try{sfx('glove')}catch(_){}
+   else{const real=p,out=p;if(signPlayer(S.you,real.signedFor||real.name,d.card.id,pit)){const b=lfBench(out);applyDefense();updateHUD();try{sfx('glove')}catch(_){}
      lfFlips.delete('f'+i);lfFlips.delete('d'+d.card.id);lfSay(`${d.card.p.name} is in at ${lfSlotPos(T,i)}.${b}`);lineupRender()}}}}
  d.st=null;d.on=false;d.over=null;d.vy=0}
 addEventListener('pointerup',e=>lfDragEnd(e,false));addEventListener('pointercancel',e=>lfDragEnd(e,true));
@@ -192,7 +180,7 @@ $('cards').addEventListener('pointerdown',e=>{if(lfTab!=='order'||e.button>0)ret
  const st=boDrag.st={x:e.clientX,y:e.clientY,b,i:+b.dataset.o,pid:e.pointerId};lpArm(st,e,()=>{if(boDrag.st===st)boBegin(st.lx,st.ly)})});
 /* the card lifts and follows your finger (or the mouse) */
 function boBegin(x,y){const d=boDrag;d.on=true;const r=d.st.b.getBoundingClientRect();d.w=r.width;d.h=r.height;
- const g=d.st.b.cloneNode(true);g.classList.add('lfGhost');g.classList.remove('boSel','flip','lpHold');g.style.width=r.width+'px';document.body.appendChild(g);d.g=g;d.st.b.classList.add('dragSrc');document.body.classList.add('lfDragging');
+ const g=d.st.b.cloneNode(true);g.classList.add('lfGhost');g.classList.remove('flip','lpHold');g.style.width=r.width+'px';document.body.appendChild(g);d.g=g;d.st.b.classList.add('dragSrc');document.body.classList.add('lfDragging');
  g.style.transform=`translate(${x-d.w/2}px,${y-d.h*.45}px) rotate(-3deg)`;try{d.st.b.setPointerCapture(d.st.pid)}catch(_){}}
 function boSlots(){return[...document.querySelectorAll('.boRow .boSlot')]}
 function boIndexAt(x){const sl=boSlots();let k=0;for(let j=0;j<sl.length;j++){const r=sl[j].getBoundingClientRect();if(x>r.left+r.width/2)k=j+1}return k}
@@ -205,8 +193,8 @@ addEventListener('pointermove',e=>{const d=boDrag;if(!d.st||e.pointerId!==d.st.p
  const row=document.querySelector('.boRow'),rr=row.getBoundingClientRect();if(e.clientX<rr.left+40)row.scrollLeft-=12;else if(e.clientX>rr.right-40)row.scrollLeft+=12},{passive:false});
 function boDragEnd(e,cancel){const d=boDrag;if(!d.st)return;lpDrop(d.st);if(d.st.pan){lfDrag.eat=performance.now()+300;if(d.st.pan==='x')lfGlide(d.st.row,d.st.v||0)}if(d.on){if(d.g)d.g.remove();document.body.classList.remove('lfDragging');lfDrag.eat=performance.now()+300;
   if(!cancel){const from=d.st.i;let to=boIndexAt(e.clientX);if(to>from)to--;if(to!==from){const L=TEAMS[S.you].lineup,[p]=L.splice(from,1);L.splice(to,0,p);
-    const ci=L.findIndex(q=>q.custom);if(ci>=0){CUSTOM.slot=ci;saveCustom()}ordSave(S.you);for(const k of[...lfFlips])if(/^[fo]\d/.test(k))lfFlips.delete(k);applyDefense();updateHUD();try{sfx('glove')}catch(_){}lfSay(`${p.name} now bats ${to+1}${['','st','nd','rd'][to+1]||'th'}.`)}}
-  boSel=null;boRender(TEAMS[S.you],S.you)}
+    ordSave(S.you);for(const k of[...lfFlips])if(/^[fo]\d/.test(k))lfFlips.delete(k);applyDefense();updateHUD();try{sfx('glove')}catch(_){}lfSay(`${p.name} now bats ${to+1}${['','st','nd','rd'][to+1]||'th'}.`)}}
+  boRender(TEAMS[S.you],S.you)}
  d.st=null;d.on=false;d.g=null}
 addEventListener('pointerup',e=>boDragEnd(e,false));addEventListener('pointercancel',e=>boDragEnd(e,true));
 

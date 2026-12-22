@@ -79,7 +79,7 @@ const PITCH_KEYS=['k','name','mph','travel','side','slot','h0','relX','plateX','
 function pitchData(){const d={};for(const k of PITCH_KEYS)if(S.pitch[k]!==undefined)d[k]=S.pitch[k];return d}
 function netWindup(){const o=S.online;o.n=(o.n||0)+1;S.pitch.pid=o.role[0]+o.n;netPresence({pt:{id:S.pitch.pid,st:'w',p:pitchData(),z:snapState()}})}
 function netRelease(){const o=S.online,p=S.pitch;netPresence({pt:{id:p.pid,st:'r',p:{...pitchData(),q:p.q,wild:!!p.wild},z:o.mine.pt?o.mine.pt.z:snapState()}})}
-function netDecide(k){const o=S.online,sw=S.swing||{};netPresence({dc:{id:S.pitch.pid,k,e:sw.err||0,m:!!sw.miss,h:hash(stCanon(snapState())),sl:S.steal?{1:!!S.steal[1],2:!!S.steal[2]}:null}})}
+function netDecide(k){const sw=S.swing||{};netPresence({dc:{id:S.pitch.pid,k,e:sw.err||0,m:!!sw.miss,h:hash(stCanon(snapState())),sl:S.steal?{1:!!S.steal[1],2:!!S.steal[2]}:null}})}
 // batter side: start the remote pitch
 function applyWindup(pt){const o=S.online;o.seenW=pt.id;netCheckSnap(pt.z,'state');applySnap(pt.z);hideBanner();
  {const P=pitcher(),bpm=false,mine=netSeedPid(pt.id,'w',()=>pitchRoll(pt.p.k,P,bpm,isDemon(P),P.type==='knuckle')),moved=pt.st==='r'&&pt.p.q!=null,pick=q=>moved?{k:q.k,mph:q.mph,hbp:!!q.hbp,kn:q.kn}:{k:q.k,mph:q.mph,inZone:q.inZone,plateX:q.plateX,hbp:!!q.hbp,kn:q.kn};/* seen only at release: where it ended up is checked by the release roll */
@@ -117,7 +117,7 @@ function netTick(now){const o=S.online,opp=o.opp;
   if(opp.sk&&S.phase==='play'&&S.play&&S.play.hrFired&&S.pitch&&opp.sk===S.pitch.pid&&S.play.t<S.play.end)S.play.t=S.play.end}}
 function startOnline(st){const o=S.online;o.gid=st.gid;o.start=st;if(o.mine.rdy)netPresence({rdy:null});
  o.series={sid:st.sid||st.gid,bo:st.bo||1,gn:st.gn||1,inn:st.inn,w:{host:(st.sw||[0,0])[0],guest:(st.sw||[0,0])[1]},done:false};$('olNext').hidden=true;$('olSeries').hidden=true;o.inGame=true;o.n=0;o.seenW=o.seenR=null;o.flags=[];
- o.prevCustom=CUSTOM.active;const mySpec=myRosterSpec();CUSTOM.active=false;applyCustom();
+ const mySpec=myRosterSpec();applyLevels();
  {const ok=o.role==='host'?st.away:st.home;if(!st.rk&&o.opp&&o.opp.ros)applyRosterSpec(ok,o.opp.ros)}
  // your own players, in whichever kit you wear in this room
  {const mk=o.role==='host'?st.home:st.away;if(!st.rk&&MYTEAM&&mk!==MYTEAM.club)applyRosterSpec(mk,mySpec)}
@@ -130,7 +130,7 @@ function lobbyRender(){const o=S.online;netPill();if(!o)return;{const r=resumeGe
  $('olCodeShow').textContent=o.code.toUpperCase();
  const side=(k,tag)=>k&&TEAMS[k]?`<img alt="" src="${LOGO_URL[k]}"><b>${TEAMS[k].city} ${TEAMS[k].name}</b><small>${tag}</small>`:`<b>Waiting…</b><small>${tag}</small>`;
  const meK=o.mine.team,thK=o.opp&&o.opp.team;
- $('olMe').innerHTML=side(meK,`YOU · ${o.role==='host'?'HOME':'AWAY'}`);$('olThem').innerHTML=side(thK,(o.opp&&o.opp.acct?o.opp.acct.toUpperCase()+' · ':'')+(o.role==='host'?'AWAY':'HOME'));$('olThem').classList.toggle('wait',!thK);
+ $('olMe').innerHTML=side(meK,`YOU · ${o.role==='host'?'HOME':'AWAY'}`);$('olThem').innerHTML=side(thK,(o.opp&&o.opp.acct?esc(String(o.opp.acct).toUpperCase())+' · ':'')+(o.role==='host'?'AWAY':'HOME'));$('olThem').classList.toggle('wait',!thK);
  $('olInnRow').hidden=o.role!=='host';$('olBoRow').hidden=o.role!=='host';
  if(!$('olPick').children.length){$('olPick').innerHTML=ORDER.map(t=>`<button type="button" data-t="${t}" aria-label="${TEAMS[t].city} ${TEAMS[t].name}"><img alt="" src="${LOGO_URL[t]}"><span>${TEAMS[t].name.toUpperCase()}</span></button>`).join('')}
  for(const c of $('olPick').children){c.setAttribute('aria-pressed',String(c.dataset.t===meK));c.classList.toggle('taken',c.dataset.t===thK)}
@@ -186,10 +186,10 @@ async function joinRoom(code,role,resume){const note=t=>{const n=$('olNote');n.t
  netPresence({v:1,role,team:S.you,ros:myRosterSpec(),base:MYTEAM?MYTEAM.base:S.you,rdy:null,acct:rkReady()?ACC.name:null,...(resume?{ing:resume.gid,start:role==='host'?resume.start:undefined}:{})});lobbyRender()}
 $('olPick').addEventListener('click',e=>{const c=e.target.closest('button');const o=S.online;if(!c||!o||!o.nr||o.inGame)return;const t=c.dataset.t;
  if(o.opp&&o.opp.team===t){o.warnUntil=performance.now()+3000;$('olStatus').classList.add('olWarn');$('olStatus').textContent=`Your opponent already has the ${TEAMS[t].name}. Same-club games aren't allowed. Pick another club.`;setTimeout(lobbyRender,3050);return}
- S.you=t;if(S.opp===S.you)S.opp=ORDER.find(k=>k!==t);restoreNetRosters();if(MYTEAM&&t!==MYTEAM.club)applyRosterSpec(t,myRosterSpec());/* (your lineup in whatever kit you pick) */syncPicker();applyCustom();updateHUD();parkDirty();netPresence({team:t,ros:myRosterSpec(),rdy:null});/* (a kit for this room only: your players stay yours) */lobbyRender()});
+ S.you=t;if(S.opp===S.you)S.opp=ORDER.find(k=>k!==t);restoreNetRosters();if(MYTEAM&&t!==MYTEAM.club)applyRosterSpec(t,myRosterSpec());/* (your lineup in whatever kit you pick) */syncPicker();applyLevels();updateHUD();parkDirty();netPresence({team:t,ros:myRosterSpec(),rdy:null});/* (a kit for this room only: your players stay yours) */lobbyRender()});
 // ranked never shows the room lobby: a ranked room left over from a finished or abandoned match is closed here
 function rkLeftover(o){return !!o&&(o.queued||o.mode==='ranked'||/^rk-/.test(o.code||''))}
-function rkDrop(o){resumeClear();if(o.nr)o.nr.leave().catch(()=>{});if(o.prevCustom!=null){CUSTOM.active=o.prevCustom;applyCustom()}if(S.online===o)S.online=null}
+function rkDrop(o){resumeClear();if(o.nr)o.nr.leave().catch(()=>{});if(S.online===o)S.online=null}
 function openOnline(mode){const o0=S.online;if(rkLeftover(o0)){if(o0.inGame)return;rkDrop(o0);if(mode!=='custom'){mpOpen();return}}
  if(!S.online)S.online={mine:{},opp:null,mode:mode||'custom'};else if(mode&&!S.online.nr)S.online.mode=mode;lobbyRender();rkHead(S.online);showScreen('scrOnline')}
 $('olCreate').addEventListener('click',()=>{const L='abcdefghjkmnpqrstuvwxyz';let c='';for(let i=0;i<4;i++)c+=L[Math.floor(Math.random()*L.length)];joinRoom(c,'host')});
@@ -208,8 +208,8 @@ function hostStart(next){const o=S.online;if(!o||!o.opp)return;if(o.opp.team===o
  netPresence({start:st});startOnline(st)}
 $('olGo').addEventListener('click',()=>{const o=S.online;if(!o||!o.opp||o.inGame)return;netPresence({rdy:o.mine.rdy==='L'?null:'L'});lobbyRender()});
 $('olNext').addEventListener('click',()=>{const o=S.online,se=o&&o.series;if(!se||se.done||o.inGame)return;const tok='N'+se.gn;netPresence({rdy:o.mine.rdy===tok?null:tok});nextRender()});
-$('olLeave').addEventListener('click',async()=>{resumeClear();const o=S.online;if(o&&o.nr)try{await o.nr.leave()}catch(e){}if(o&&o.prevCustom!=null){CUSTOM.active=o.prevCustom;applyCustom()}const md=o&&o.mode;S.online=null;openOnline(md)});
-$('toLobby').addEventListener('click',()=>{if(S.tnBack){S.tnBack=false;$('over').hidden=true;const o=S.online;if(o)o.inGame=false;toTitle();tnBackFromGame();return}const bot=!!S.rkBot;$('over').hidden=true;toTitle();if(bot){mpOpen();return}const o=S.online;if(o&&o.queued){qDone(o);return}if(o){netPresence({rdy:null});o.prevCustom!=null&&(CUSTOM.active=o.prevCustom,applyCustom());if(o.role==='host')netPresence({start:null})}openOnline()});
+$('olLeave').addEventListener('click',async()=>{resumeClear();const o=S.online;if(o&&o.nr)try{await o.nr.leave()}catch(e){}const md=o&&o.mode;S.online=null;openOnline(md)});
+$('toLobby').addEventListener('click',()=>{if(S.tnBack){S.tnBack=false;$('over').hidden=true;const o=S.online;if(o)o.inGame=false;toTitle();tnBackFromGame();return}const bot=!!S.rkBot;$('over').hidden=true;toTitle();if(bot){mpOpen();return}const o=S.online;if(o&&o.queued){qDone(o);return}if(o){netPresence({rdy:null});if(o.role==='host')netPresence({start:null})}openOnline()});
 
 // the connection pill: shown during an online game; green when live, amber while it reconnects (tap to retry now)
 function netPill(){const o=S.online,el=$('olNet');const on=!!(o&&o.nr&&o.inGame);el.hidden=!on;if(!on)return;
@@ -217,7 +217,7 @@ function netPill(){const o=S.online,el=$('olNet');const on=!!(o&&o.nr&&o.inGame)
  el.querySelector('span').textContent=down?'RECONNECTING… TAP':lost?'OPPONENT OFFLINE':'ONLINE'}
 $('olNet').addEventListener('click',()=>{const o=S.online;if(o&&o.nr&&o.nr.reconnect)o.nr.reconnect()});
 setInterval(netPill,1000);
-$('olRejoin').addEventListener('click',()=>{const r=resumeGet();if(!r)return;S.you=r.team;syncPicker();applyCustom();joinRoom(r.code,r.role,r)});
+$('olRejoin').addEventListener('click',()=>{const r=resumeGet();if(!r)return;S.you=r.team;syncPicker();applyLevels();joinRoom(r.code,r.role,r)});
 
 /* leaving a room's lobby for the menus: the club you wore goes back to its own players */
 function roomKitRestore(id){if((id==='scrMulti'||id==='scrMain'||id==='scrSingle')&&!(S.online&&S.online.inGame)&&!onlineGame())restoreNetRosters()}

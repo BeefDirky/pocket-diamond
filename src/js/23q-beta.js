@@ -88,7 +88,7 @@ async function paRender(){const B=$('paBody'),M=$('paMsg'),my=++AD.seq;M.textCon
    B.innerHTML=r.length?r.map(f=>`<div class="paRow"><div class="paHd"><b class="paK ${f.kind}">${f.kind.toUpperCase()}</b> ${esc(f.username||'guest')} · ${paWhen(f.created_at)} · v${esc(f.version||'?')}
      <select data-fb="${f.id}">${['new','seen','fixed','wontfix'].map(s=>`<option${s===f.status?' selected':''}>${s}</option>`).join('')}</select></div>
      <p class="paTxt">${esc(f.message)}</p>${f.contact?`<p class="paSm">contact: ${esc(f.contact)}</p>`:''}
-     ${f.shot?`<img class="paShot" src="${f.shot}" alt="screenshot">`:''}
+     ${f.shot?`<img class="paShot" src="${esc(f.shot)}" alt="screenshot">`:''}
      <details><summary>device &amp; log</summary><pre>${esc(JSON.stringify({device:f.device,extra:f.extra},null,1))}</pre></details></div>`).join(''):'<p class="paSm">No feedback yet.</p>';M.textContent=''}
   else if(AD.tab==='err'){const r=await rpc('admin_errors',{p_limit:150});
    B.innerHTML=r.length?r.map(e=>`<div class="paRow"><div class="paHd">${paWhen(e.created_at)} · v${esc(e.version||'?')} · ${esc(e.username||'guest')}</div><p class="paTxt">${esc(e.message)}</p>
@@ -135,14 +135,14 @@ $('paBody').addEventListener('click',async e=>{const M=$('paMsg');
   try{await rpc('admin_restore_save',{p_user:AD.pl.user_id,p_history:+rs.dataset.restore});M.textContent='Done. Ask them to reload the game.';paPlayer()}catch(er){M.textContent='Could not restore: '+er.message}}});
 
 /* ---- the beta note (first time) and what's new (after an update) ---- */
-const WN_ID='2026-11-17',WN_ITEMS=[
- 'All-new card art: every player in his club’s colors, with the club’s mark on his cap',
- 'Legendary cards shimmer with a moving pastel background',
- 'Edit Lineup: a five-man rotation, closers, player stats, and a SIDE ARM tag',
- 'Change clubs instantly, no reload',
- 'Gwangju Cats now wear maroon and gold; Daegu Kings got blue caps',
- 'A reshaped infield, and a bigger pitch map on PC',
- 'Bug reports can now include a screenshot'];
+const WN_ID='2026-12-21',WN_ITEMS=[
+ 'New pack openings: swipe the pack open, then flip through your cards',
+ 'A team vs team intro before every game',
+ 'Upgrade a pitcher’s stamina with duplicate cards',
+ 'Your batting order is saved, and cards move by hold and drag on phones',
+ 'Best-of-3 and best-of-5 games now count in your player stats',
+ 'Seoul are now the Supers',
+ 'Faster downloads, and lots of fixes'];
 function bnSeen(k){try{return localStorage.getItem(k)}catch(e){return'1'}}
 function bnSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 async function bnShow(){if(typeof window.claude!=='undefined')return;

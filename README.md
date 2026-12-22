@@ -9,7 +9,7 @@ KBO-style pixel baseball. An Imugi Labs game.
 | `src/head.html`, `src/style.css`, `src/body.html`, `src/tail.html` | Page shell, styles and menu/HUD markup |
 | `src/js/NN-*.js` | Game code, split by system. Files are joined in name order into one script, so they share one scope and order matters |
 | `audio/` | Sound effects and music (mp3) |
-| `tools/build.py` | Builds everything (see below) |
+| `tools/build.py` | Builds everything (see below). Run `npm i --prefix tools` once first: it uses terser to strip comments and spacing |
 | `tools/config.json` | Supabase project URL + publishable key (safe to be public) |
 | `tests/desync.py` | Online desync check |
 | `index.html`, `sw.js`, `manifest.json`, icons | The built web game that Vercel serves. **Don't edit `index.html` by hand.** It's generated |

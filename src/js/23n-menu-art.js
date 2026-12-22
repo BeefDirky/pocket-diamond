@@ -23,7 +23,6 @@ function maDraw(g,club,tau){const f=maFixed(club),pal=f.pal,n=pal.length,img=g.c
   const i=Math.max(0,Math.min(n-1,Math.floor(t*n))),c=f.fleck[k]&&i<=2?gold:pal[i];d[k*4]=c[0];d[k*4+1]=c[1];d[k*4+2]=c[2];d[k*4+3]=255}
  g.putImageData(img,0,0)}
 /* a still frame as an image (the Account banner) */
-function maSwirl(club){const cv=document.createElement('canvas');cv.width=MA_W;cv.height=MA_H;maDraw(cv.getContext('2d'),club,0);return cv.toDataURL()}
 /* the TEAM button: a live canvas behind the label, moving about 12 frames a second while the main menu is showing */
 let maFor,maCv=null;const MA_LOOP=16000;
 function maPaint(){const club=(typeof MYTEAM!=='undefined'&&MYTEAM&&MYTEAM.club)||'';const b=$('goInv');if(!b)return;
