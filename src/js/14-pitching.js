@@ -154,6 +154,7 @@ function doContact(){
  if(S.swing.bunt){
   const sw=S.swing;sw.done=true;
   if(netRand(()=>Math.random()<.08)||S.pitch.k==='SP'){sw.miss=true;return}
+  S.steal=null;
   mlContact();
   if(S.mode==='bp'){const s0=rand(-38,38),P={err:0,q:.5,EV:rand(22,38),L:rand(-18,-4),s:s0};S.play=buildBP(P,{x:Math.sin(s0*RAD),y:Math.cos(s0*RAD)},curBatter());S.play.res.banner='BUNT';sfx('crack',.1);
    const pl=S.play;pl.fullEnd=pl.end;pl.hide=true;pl.watch=null;pl.end=Math.min(pl.end,.85);(S.bpFly=S.bpFly||[]).push({play:pl,at:performance.now()});S.bpCam={pl,at:performance.now()};setPhase('play');return}
@@ -189,7 +190,7 @@ function pitchEnd(){
   noise(.07,'lowpass',380,.6);crowdReach();crowdSad();nextBatter();setPhase('call');updateHUD();return}
  const stealOn=S.steal&&(S.steal[1]||S.steal[2])&&!S.pitch.wild,outsB=S.outs,ballsB=S.balls;
  if(S.swing&&S.swing.bunt){S.swing.miss=true;strike(true,b,true)}else if(S.swing)strike(true,b);else if(S.pitch.inZone)strike(false,b);else ball(b);
- if(stealOn){const walked=S.balls===0&&ballsB===3,ko=S.outs>outsB;
+ if(stealOn){const ko=S.outs>outsB,walked=!ko&&S.balls===0&&ballsB===3;
   if(!walked&&S.outs<3&&(S.play=netRand(()=>buildSteal(performance.now())))){S.steal=null;if(ko)S.play.res.sub='Strike three';setPhase('play');setCam('follow');updateHUD();return}}
  S.steal=null;
  if(S.pitch.wild)banner('WILD PITCH!',(S.bases[1]||S.bases[2]?'Runners move up · ':'')+`${S.balls}-${S.strikes}`,'ball');

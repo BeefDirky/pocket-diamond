@@ -4,7 +4,7 @@ function startGame(mode){S.gameNo=(S.gameNo||0)+1;rotUse();if(!onlineGame())appl
  S.orderOf={[S.you]:0,[S.opp]:0};S.pIdxOf={[S.you]:0,[S.opp]:0};S.usedOf={};S.penHint=false;S.pkPend=null;S.celebr=null;S.pcOf={};S.stamOf={};S.coinGame={};S.pRunsOf={};S.pBFOf={};S.myErrs=0;S.myK=0;S.kLook=[];S.wildUntil=0;
  S.half=S.mode==='full'?'top':'bot';setSides();
  S.inning=1;S.errs=0;S.outs=0;S.balls=0;S.strikes=0;S.runs=0;S.hits=0;S.hr=0;S.ks=0;
- S.bases=[null,null,null];S.play=null;S.swing=null;S.pitch=null;S.jumbo=null;
+ S.bases=[null,null,null];S.steal=null;S.stealCarry=null;S.kz=[];S.bbWalk=null;S.koWalk=null;S.hbpFx=null;S.play=null;S.swing=null;S.pitch=null;S.jumbo=null;
  if(S.mode==='full'){
   S.totalInn=9;S.schedInn=9;S.target=0;S.oppLine=Array(9).fill(0);S.youLine=Array(9).fill(0);S.oppHits=0;
  }else{
@@ -39,8 +39,8 @@ function gameOver(win){if(S.olMenu){S.olMenu=false;$('title').hidden=true;showSc
  if(!(S.celebr&&S.celebr.early&&win)){S.celebr=null;if(win&&(S.mode==='arcade'||S.half==='bot'))startCelebration()}
  setPhase('over');setCam(S.celebr?'pitch':'full');hideBanner();$('tag').hidden=true;
  const you=TEAMS[S.you],opp=TEAMS[S.opp];
- if(win){S.cheerUntil=performance.now()+1e9;S.fwUntil=performance.now()+9000;if(!muted){playSample('fworks',.9,1);setTimeout(()=>{if(S.phase==='over')playSample('fworks',.8,.96)},3600)}S.jumbo={text:'WALK-OFF!',until:performance.now()+1e9}}
- const wo=S.mode==='arcade'||(S.half==='bot'&&win);
+ if(win){S.cheerUntil=performance.now()+1e9;S.fwUntil=performance.now()+9000;if(!muted){playSample('fworks',.9,1);setTimeout(()=>{if(S.phase==='over')playSample('fworks',.8,.96)},3600)}}
+ const wo=S.mode==='arcade'||(S.half==='bot'&&win);if(win)S.jumbo={text:wo?'WALK-OFF!':'WE WIN!',until:performance.now()+1e9};
  $('overT').innerHTML=win?(wo?`<span>WALK-OFF</span> WIN`:`<span>WIN</span>`):'FINAL';
  $('overS').textContent=win?`${you.city} ${you.name} ${S.runs}, ${opp.name} ${S.target}. ${you.mascot} is already on the dugout roof.`:`${opp.city} ${opp.name} ${S.target}, ${you.name} ${S.runs}.${S.mode==="arcade"?" Out of outs.":""}`;
  $('overStats').innerHTML=S.mode==='full'?`<div><b>${S.hits}</b><span>HITS</span></div><div><b>${S.hr}</b><span>HOME RUNS</span></div><div><b>${S.myK}</b><span>K'S PITCHED</span></div>`:`<div><b>${S.hits}</b><span>HITS</span></div><div><b>${S.hr}</b><span>HOME RUNS</span></div><div><b>${S.ks}</b><span>STRIKEOUTS</span></div>`;

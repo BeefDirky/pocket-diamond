@@ -118,7 +118,9 @@ function outfieldHit(play,it,P,runners,delay,errBy){
  const ban={1:'SINGLE!',2:'DOUBLE!',3:'TRIPLE!',4:'INSIDE-THE-PARK HR!'}[bd];
  if(errBy!=null)return finalize(play,runners,{code:'E',hit:false,outs:0,banner:'ERROR!',tone:'',sub:'Dropped it!',desc:`Dropped fly ball, E${errBy+1}${runsTxt(runs)}`});
  const dl=P.line||Math.abs(P.s)>=41?' down the line':'';
- const fin=finalize(play,runners,{code,hit:true,outs:homeOut?1:0,banner:ban,tone:bd===4?'hr':'hit',sub:homeOut?`${sendHome.who.name} thrown out at the plate`:sendHome&&sendHome.closeHome?`${sendHome.who.name} slides in safe!`:undefined,desc:`${word} ${dl?dl.trim()+' in '+fieldName(P.s):'to '+fieldName(P.s)}${runsTxt(runs)}${homeOut?`, ${sendHome.who.name} out at home`:''}`});
+ /* a run that crossed before the runner was tagged at the plate counts, even when that's the third out */
+ const keep=homeOut?runners.filter(r=>r.dest===4&&!r.out&&r.start+(4-r.from-(r.L0||0))*LEG/r.speed<sendHome.outAt).length:0;
+ const fin=finalize(play,runners,{code,hit:true,keep,outs:homeOut?1:0,banner:ban,tone:bd===4?'hr':'hit',sub:homeOut?`${sendHome.who.name} thrown out at the plate`:sendHome&&sendHome.closeHome?`${sendHome.who.name} slides in safe!`:undefined,desc:`${word} ${dl?dl.trim()+' in '+fieldName(P.s):'to '+fieldName(P.s)}${runsTxt(runs)}${homeOut?`, ${sendHome.who.name} out at home`:''}`});
  if(wo)fin.end=Math.min(fin.end,Math.max(it.t+.4,sure[need-1])+.9);// over when the ball is picked up and the run is in
  return fin;
 }
@@ -401,7 +403,7 @@ function finishPlay(){
   const had2=S.strikes>=2;if(!had2)S.strikes++;
   banner(S.play.bunt?'FOUL BUNT':'FOUL BALL',had2?'Still two strikes':`${S.balls}-${S.strikes}`);// (a foul that made it strike two used to say "still two strikes")
  }else{
-  const outsAfter=S.outs+r.outs;const runs=outsAfter>=3?0:r.runs;
+  const outsAfter=S.outs+r.outs;const runs=outsAfter>=3?r.keep||0:r.runs;
   S.outs=Math.min(3,outsAfter);addRuns(runs);
   const mine=batKey()===S.you;
   if(r.hit){if(mine)S.hits++;else S.oppHits++}if(r.hr&&mine){S.hr++;coinHR()}if(r.code==='E'){if(fldKey()===S.opp)S.errs++;else S.myErrs++;if(mine)S.cheerUntil=now+1600}
