@@ -2,7 +2,7 @@
 const cv=$('cv'),ctx=cv.getContext('2d');
 const wb=document.createElement('canvas');wb.width=W;wb.height=H;const wg=wb.getContext('2d');let WB_FULL=false;
 let TOWERS=[];
-let FIELD=null,DECOR=null,SIGNS=null,CROWD_A=null,CROWD_B=null,FANS=[],CONC=[],AISLES=[],RAIL=[],FLAGFANS=[];
+let FIELD=null,FIELD_EM=null,DECOR=null,SIGNS=null,CROWD_A=null,CROWD_B=null,FANS=[],CONC=[],AISLES=[],RAIL=[],FLAGFANS=[];
 // The canvas is drawn at the screen's pixel density, but with a budget: a big retina/4K window at 2x would be 8-15 million
 // pixels, repainted several layers deep every frame. Past ~4.2 million the density steps down (never below 1x); phones are far under it.
 const CV_MAXPX=4.2e6;
@@ -33,7 +33,7 @@ function drawJumboFort(g,now){const cx=HX/K,sc=1.18,y0=-18,h=66,w=190,x0=cx-95,y
  g.drawImage(jCache('fortRoof'+night+cx,cx-92,y0-48,184,40,g=>{kRoof(g,cx,y0-26,170,30,0,night);kRoof(g,cx,y0-30,96,16,0,night)}),cx-92,y0-48,184,40);/* the pavilion roof, painted once */
  {const p=y0-14;g.fillStyle='#5a2a2a';for(const px of[cx-70,cx-40,cx+40,cx+70]){g.fillRect(px-2,p,4,6)}}// the pavilion's red posts
  g.restore()}
-function drawJumbo(g,now){if(S.you==='suwon')return drawJumboFort(g,now);if(S.you==='changwon')return drawJumboSteel(g,now);if(S.you==='busan')return drawJumboBrick(g,now);if(S.you==='incheon')return drawJumboOrbit(g,now);if(S.you==='gwangju')return drawJumboMudung(g,now);if(S.you==='daejeon')return drawJumboBread(g,now);if(S.you!=='ulsan')return drawJumbo0(g,now);
+function drawJumbo(g,now){if(S.you==='suwon')return drawJumboFort(g,now);if(S.you==='changwon')return drawJumboSteel(g,now);if(S.you==='busan')return drawJumboBrick(g,now);if(S.you==='incheon')return drawJumboOrbit(g,now);if(S.you==='gwangju')return drawJumboMudung(g,now);if(S.you==='daejeon')return drawJumboBread(g,now);if(S.you==='jeju')return drawJumboHalla(g,now);if(S.you!=='ulsan')return drawJumbo0(g,now);
  const cx=HX/K,fy=(HY-fenceDist(0)/FT)/K,sc=1.22,yb=fy-8;g.save();g.translate(cx,yb);g.scale(sc,sc);g.translate(-cx,-yb);
  {const y0=-18,h=66,night=!!S.night,yc=y0+h/2;// the deck it stands on, and the flippers
   g.fillStyle='rgba(0,0,0,.25)';g.fillRect(cx-118,yb-4,250,16);g.fillStyle=night?'#3a4048':'#9aa3ad';g.fillRect(cx-122,yb-8,244,12);g.fillStyle=night?'#4a525c':'#c3cad1';g.fillRect(cx-122,yb-8,244,3);

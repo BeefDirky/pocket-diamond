@@ -430,7 +430,7 @@ function render(now){BALL_DRAWN=null;FGL.length=0;
  if(ST.feature==='whale'&&!ST.harbor)drawUlsan(wg,now);
  for(const p of S.fx){wg.globalAlpha=Math.max(0,p.life);wg.fillStyle=p.col;wg.fillRect(Math.round(p.x),Math.round(p.y),3,3)}
  wg.globalAlpha=1;
- if(S.night){nightPass(wg,now);
+ if(S.night){nightPass(wg,now);if(FIELD_EM)wg.drawImage(FIELD_EM,0,0);
   // camera flashes punch through the dark: bright cores with a soft bloom
   wg.save();wg.globalCompositeOperation='lighter';
   for(const f of S.flashes){const a=now-f.t;if(a>110)continue;const k=1-a/110;
@@ -462,7 +462,7 @@ function render(now){BALL_DRAWN=null;FGL.length=0;
   else ctx.drawImage(wb,ix0,iy0,ix1-ix0,iy1-iy0,dx,dy,dw,dh)}
  drawRoofLights(ctx,vx0,vy0,scale,now);
  drawHarborLights(ctx,vx0,vy0,scale,now);
- drawFortLights(ctx,vx0,vy0,scale,now);drawSteelLights(ctx,vx0,vy0,scale,now);drawOrbitLights(ctx,vx0,vy0,scale,now);drawMudungLights(ctx,vx0,vy0,scale,now);drawBreadLights(ctx,vx0,vy0,scale,now);
+ drawFortLights(ctx,vx0,vy0,scale,now);drawSteelLights(ctx,vx0,vy0,scale,now);drawOrbitLights(ctx,vx0,vy0,scale,now);drawMudungLights(ctx,vx0,vy0,scale,now);drawBreadLights(ctx,vx0,vy0,scale,now);drawHallaLights(ctx,vx0,vy0,scale,now);
  drawSplashes(ctx,vx0,vy0,scale,now);
  if(ST.harbor&&S.phase!=='title'){ctx.save();ctx.setTransform(scale,0,0,scale,-vx0*scale,-vy0*scale);drawUlsan(ctx,now);ctx.restore()}// the harbor's whales and ships, out past the park
  drawNeon(ctx,vx0,vy0,scale,now);

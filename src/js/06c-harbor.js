@@ -36,6 +36,11 @@ const H_THEMES={
   pal:{pad1:'#14244e',pad2:'#182b5c',pad3:'#f4ead8',pad4:'#d0202e',seam:'#0a1230',wallY:'#d0202e',led1:'#ff5a5a',led2:'#fff0e0',led3:'#3b5cae',ledD:'#0c1430',
    fTop:'#c9d0d8',fTop2:'#bcc4ce',mull:'#1c2a4a',glass:'#2c4468',glass2:'#243a5a',glassN:'#ffc46a',glassN2:'#ffb04a',fEdge:'#1a2238',par:'#39425a',gate:'#16203a',gateN:'#ffd08a',
    roof:'#d0d5dc',roof2:'#c3c9d2',rib:'#8a94a2',roofEdge:'#eef1f5',gutter:'#2a3040',conc:'#262c3c',rail:'#d6dae2',railD:'#3a4258',wallCap:'#b9c0cc',wallCap2:'#7c8494'}},
+ halla:{dk:{L:[[52,0],[60,20],[78,62],[108,106],[148,146],[180,166]],R:[[48,0],[56,22],[76,66],[110,108],[148,148],[180,166]]},roof:[72,70,181],gates:[-140,140,-104,104],halla:true,roofIn:.58,facT:1.5,
+  seats:[['#e87a1c','#d76c15'],['#f29a30','#e28b24'],['#d9641a','#c85a15']],seatU:[[47,122,58],[40,106,50]],cheer:1,
+  pal:{pad1:'#363538',pad2:'#403f42',pad3:'#fff4e0',pad4:'#f28a1e',seam:'#19181b',wallY:'#ff9a24',led1:'#ffa534',led2:'#fff0d0',led3:'#3f9a4a',ledD:'#2a1a08',
+   fTop:'#4d4b50',fTop2:'#454348',mull:'#19181b',glass:'#2c3436',glass2:'#343e40',glassN:'#ffbe62',glassN2:'#ffae48',fEdge:'#19181b',par:'#6d5429',gate:'#1c1b1e',gateN:'#ffd48a',
+   roof:'#caa65a',roof2:'#b8934a',rib:'#7a5e2e',roofEdge:'#ecd79c',gutter:'#6d5429',conc:'#2c2b2e',rail:'#e8dcc4',railD:'#4a4038',wallCap:'#6a676c',wallCap2:'#403f42'}},
  fortress:{dk:{R:[[60,0],[72,34],[90,76],[116,114],[148,150],[180,168]],L:[[50,0],[60,20],[80,62],[110,114],[148,150],[180,168]]},roof:[70,70,181],gates:[180,-142,142,-108,108],tile:124,stone:true,
   seats:[['#3d2470','#36205f'],['#5a35a0','#512f90'],['#7a52c4','#6e48b2']],seatU:[[44,24,82],[38,20,72]],cheer:2,
   pal:{pad1:'#2a1650',pad2:'#3a2068',pad3:'#e8dcff',pad4:'#7a52c4',seam:'#120826',led1:'#b07cff',led2:'#f2e8ff',led3:'#6a3fd0',ledD:'#1e0f3a',
@@ -94,8 +99,8 @@ function hSea(x,y){if(hInCove(x,y))return true;if(x<=-380)return false;return y>
 function hJetD(x,y){if(x<270||y<560)return 1e9;let m=1e9;for(let k=0;k<H_JETTY.length-1;k++){const[ax,ay]=H_JETTY[k],[bx,by]=H_JETTY[k+1],vx=bx-ax,vy=by-ay,t=clamp(((x-ax)*vx+(y-ay)*vy)/(vx*vx+vy*vy),0,1),d=Math.hypot(x-ax-vx*t,y-ay-vy*t);if(d<m)m=d}return m}
 // the bowl's outer edge as a radius from its centre at each degree: traced where the stands would end, then smoothed
 // hard so the outside of the stadium runs in clean continuous curves (the rows inside still follow the field)
-let H_RS=null,H_RS_K='';
-function hRS(){const key=(ST&&ST.bowl)+DIMS.join(',');if(H_RS&&H_RS_K===key)return H_RS;H_RS_K=key;const raw=new Float32Array(360),open=new Uint8Array(360);
+let H_RS=null,H_RS_K=null,H_RS_T='';
+function hRS(){const bw=ST&&ST.bowl;if(H_RS&&H_RS_K===DIMS&&H_RS_T===bw)return H_RS;H_RS_K=DIMS;H_RS_T=bw;const raw=new Float32Array(360),open=new Uint8Array(360);
  for(let i=0;i<360;i++){const phi=i-180,D=hD(phi),De=Math.max(D,26),dx=Math.sin(phi*RAD),dy=Math.cos(phi*RAD);let t0=0,t1=0;
   for(let t=10;t<1600;t+=10){if(hFieldD(H_CC.x+dx*t,H_CC.y+dy*t)>=De){t1=t;break}t0=t}
   for(let k=0;k<18;k++){const m=(t0+t1)/2;if(hFieldD(H_CC.x+dx*m,H_CC.y+dy*m)>=De)t1=m;else t0=m}raw[i]=t1;open[i]=D<10?1:0}
@@ -112,7 +117,7 @@ const hRout=phi=>{const T=hRS(),f=phi+180,i=Math.floor(f),u=f-i;return T.R[(i+36
 // the outline of the bowl (world px), traced where the stands end; open across the outfield
 function hOutline(){const T=hRS(),out=[];for(let i=0;i<360;i+=1){const phi=i-180,dx=Math.sin(phi*RAD),dy=Math.cos(phi*RAD);let t=T.R[i],op=!!T.open[i];
   if(H_THEME==='steel'){const tr=sTrR(phi);if(tr>0&&(op||tr+16>t)){t=Math.max(t,tr+16);op=false}}
-  if((H_THEME==='brick'||H_THEME==='orbit'||H_THEME==='mudung'||H_THEME==='bread')&&op){t=bOpenR(phi,t);op=false}// Harbor Field's outfield buildings close the ring// Fossil Yard closes over the outfield with its truss
+  if((H_THEME==='brick'||H_THEME==='orbit'||H_THEME==='mudung'||H_THEME==='bread'||H_THEME==='halla')&&op){t=bOpenR(phi,t);op=false}// Harbor Field's outfield buildings close the ring// Fossil Yard closes over the outfield with its truss
   out.push({x:HX+(H_CC.x+dx*t)/FT,y:HY-(H_CC.y+dy*t)/FT,open:op})}return out}
 // seats by section: navy, royal and sky blue blocks, a cheering block on each side of the infield, white seats
 // tracing a wave through some sections
@@ -143,7 +148,7 @@ function hTerr(wx,wy,s,d,w,th){
  return d<w-.6?HB.seaWall:HB.seaWallD}
 // the outfield wall: a yellow home-run line, padded panels in club colours with seams, a concrete cap
 const H_WALLW=10;// feet from the fence line to the back of the wall
-function hWall(q,s,n){if(H_THEME==='bread'){const c=djWall(q,s);if(c)return c}if(q<.9)return HB.wallY;if(H_THEME==='mudung'&&q<1.5)return MC.red;// Mudung's wall: a deep red trim under the bright red edge
+function hWall(q,s,n){if(H_THEME==='halla')return haWall(q,s);if(H_THEME==='bread'){const c=djWall(q,s);if(c)return c}if(q<.9)return HB.wallY;if(H_THEME==='mudung'&&q<1.5)return MC.red;// Mudung's wall: a deep red trim under the bright red edge
  if(H_THEME==='mudung'&&q>2.2&&q<6.6&&((s%54)+54)%54<9){const m=((s%54)+54)%54;if(Math.abs(m-4.5-(q-4.4)*1.6)<.7)return hMul(MC.red,.8)}// and a red chevron on some panels
 
  if(q<6.6){const m=((s%18)+18)%18;if(m<.9)return HB.seam;// padded panels, every 18 ft, a dark seam between
@@ -159,7 +164,7 @@ function hBowl(x,y,wx,wy,d,D,phi,lo){const ha=Math.atan2(x,y)/RAD,rh=Math.hypot(
   if(D<=40)return k<1.4?HB.par:HB.fEdge;
   let gate=false;for(const gg of H_GATES){const dg=Math.abs(((phi-gg+540)%360)-180)*RAD*rC;if(dg<6){gate=true;break}}
   if(gate){if(k<1.5)return HB.par;H_EMIS=H_NIGHT;return H_NIGHT?(k>9?HB.gateN:hMul(HB.gateN,.75)):HB.gate}
-  if(k<1.6)return HB.par;if(TH.steel&&k<T-1.4)return sFacade(k,T,sF);if(TH.brick&&k<T-1.4)return bFacade(k,T,sF);if(TH.orbit&&k<T-1.4)return oFacade(k,T,sF);if(TH.mudung&&k<T-1.4)return mFacade(k,T,sF);if(TH.bread&&k<T-1.4)return djFacade(k,T,sF);if(k<5.6){if(((sF%22)+22)%22<3&&k>2.4&&k<4.6)return HB.wallCap2;return (Math.floor(sF/6)&1)?HB.fTop:HB.fTop2}// facade top, with rooftop plant
+  if(k<1.6)return HB.par;if(TH.steel&&k<T-1.4)return sFacade(k,T,sF);if(TH.brick&&k<T-1.4)return bFacade(k,T,sF);if(TH.orbit&&k<T-1.4)return oFacade(k,T,sF);if(TH.mudung&&k<T-1.4)return mFacade(k,T,sF);if(TH.bread&&k<T-1.4)return djFacade(k,T,sF);if(TH.halla&&k<T-1.4)return haFacade(k,T,haAlong(phi,x,y));if(k<5.6){if(((sF%22)+22)%22<3&&k>2.4&&k<4.6)return HB.wallCap2;return (Math.floor(sF/6)&1)?HB.fTop:HB.fTop2}// facade top, with rooftop plant
   if(TH.stone&&k<T-1.4){// stone masonry with arched windows, a floor at a time; warm light in them at night
    const fl=((k-5.6)%5.2+5.2)%5.2,band=Math.floor((k-5.6)/5.2),m=((sF%12)+12)%12,wx2=m-6,inW=Math.abs(wx2)<2.8&&fl>1&&fl<4.6&&!(fl<2.2&&Math.abs(wx2)>1.6);
    if(inW){H_EMIS=H_NIGHT;return H_NIGHT?((vHash(Math.floor(sF/12),band)&7)===0?hMul(HB.glassN,.4):HB.glassN):(fl<2.2?HB.glass2:HB.glass)}
@@ -179,10 +184,10 @@ function hBowl(x,y,wx,wy,d,D,phi,lo){const ha=Math.atan2(x,y)/RAD,rh=Math.hypot(
  let c;
  const roofPx=k=>{if(k<.8)return HB.gutter;if(k<1.8)return HB.roofEdge;if(d>fac-1.4)return HB.gutter;const m=((sF%10)+10)%10;if(m<1)return HB.rib;return (Math.floor(sF/10)&1)?HB.roof:HB.roof2};
  if(d<L1){c=seat(lo,false);if(D>70&&d>L1-9)c=hMul(c,.5+.3*clamp((L1-d)/9,0,1))}// the upper deck's overhang shades the back rows
- else if(d<C1){const p=vPerson(wx,wy,12);if(p)return hMul(p,.6);if(H_NIGHT&&((Math.floor(sF/9)+Math.floor(d))&7)===0){H_EMIS=true;return HB.concLit}return (n&3)?HB.conc:hMul(HB.conc,.85)}
- else if(d<U0){const m=((sF%6)+6)%6;H_EMIS=H_NIGHT;if(d<C1+.4||d>U0-.3)return HB.ledD;return m<2?HB.led1:m<4?HB.led2:HB.led3}
+ else if(d<C1){const p=vPerson(wx,wy,12);if(p)return hMul(p,.6);if(H_NIGHT&&!TH.halla&&((Math.floor(sF/9)+Math.floor(d))&7)===0){H_EMIS=true;return HB.concLit}return (n&3)?HB.conc:hMul(HB.conc,.85)}
+ else if(d<U0){const m=((sF%6)+6)%6;H_EMIS=H_NIGHT;if((d<C1+.4||d>U0-.3)&&!TH.halla)return HB.ledD;return m<2?HB.led1:m<4?HB.led2:HB.led3}
  else if(d<RI){c=seat(U0,true);if(RI<fac&&d>RI-13)c=hMul(c,.42+.36*clamp((RI-d)/13,0,1))}// the roof's shadow on the top rows
- else{const k=d-RI;if(TH.steel)return sRoof(k,fac-RI,phi,sF,()=>seat(U0,true));if(TH.brick)return bRoof(k,fac-RI,phi,sF,()=>seat(U0,true));if(TH.orbit)return oRoof(k,fac-RI,phi,sF);if(TH.mudung)return mRoof(k,fac-RI,phi,sF,()=>seat(U0,true));if(TH.bread)return djRoof(k,fac-RI,phi,sF,()=>seat(U0,true));
+ else{const k=d-RI;if(TH.steel)return sRoof(k,fac-RI,phi,sF,()=>seat(U0,true));if(TH.brick)return bRoof(k,fac-RI,phi,sF,()=>seat(U0,true));if(TH.orbit)return oRoof(k,fac-RI,phi,sF);if(TH.mudung)return mRoof(k,fac-RI,phi,sF,()=>seat(U0,true));if(TH.bread)return djRoof(k,fac-RI,phi,sF,()=>seat(U0,true));if(TH.halla)return haRoof(k,fac-RI,phi,haAlong(phi,x,y),()=>seat(U0,true));
   if(TH.tile&&Math.abs(phi)>TH.tile){// a Korean tiled roof: charcoal tile rows running down to a pale lifted eave, a light ridge on top
    const kk=fac-d;if(k<1)return [24,22,30];if(k<2.2)return [214,206,190];if(kk<1.4)return [178,172,160];
    const m=((sF%2.1)+2.1)%2.1,sh=.8+.3*clamp(k/Math.max(4,fac-RI),0,1),c0=m<.55?[26,26,34]:m<1.15?[70,70,84]:[50,50,62];// channels run ridge to eave; the cap tiles catch the light
@@ -195,7 +200,7 @@ function harborCol(wx,wy){H_KIND=0;H_SEAT=false;H_EMIS=false;H_SHADE=false;const
  if(fair&&q>=0){const q0=hPenOff(th);if(q0>.5&&q<q0)return HB.wallCap;if(q<q0+H_WALLW){const w=hWall(q-q0,s,n);return q0>.5&&w===HB.wallY?HB.wallCap:w}}// behind a bullpen the wall carries no home-run line
  const phi=hPhi(x,y),D=hD(phi),Ro=hRout(phi),rc=Math.hypot(x-H_CC.x,y-H_CC.y),d=rc<Ro+4?hFieldD(x,y):1e4;
  if(d<=0&&PARK_C){// the last of the field, past the park buffer's edge: the warning track runs on round the corners, fair and foul
-  const trk=()=>((vHash(Math.floor(wx),Math.floor(wy))%5)===0?PARK_C.tr2:PARK_C.tr);
+  const trk=()=>((vHash(Math.floor(wx),Math.floor(wy))%5)===0?hMul(PARK_C.tr,.92):PARK_C.tr);
   if(y>0&&ath<=45&&r>fenceDist(th)-14)return trk();
   if(!(y>0&&ath<=45)){const sd=x>=0?1:-1,al=(sd*x+y)/Math.SQRT2,pe=(sd*x-y)/Math.SQRT2;if(pe>=0&&al>-5){const fd=fenceDist(sd*45),e2=fd-al;if(e2<0&&40-pe>0)return hMul(HB.pad1,.8);const e=Math.min(40-pe,e2),wt=e2<40-pe?8:3;
    if(e<wt){const s2=e2<40-pe?pe:al,m=((s2%18)+18)%18;return e<.8?HB.wallY:e<1.6?HB.wallCap:m<.9?HB.seam:(Math.floor(s2/18)&1)?HB.pad2:HB.pad1}// the wall carries on round the corner
@@ -203,7 +208,7 @@ function harborCol(wx,wy){H_KIND=0;H_SEAT=false;H_EMIS=false;H_SHADE=false;const
   return PARK_MOW(x,y,r)?PARK_C.g1:PARK_C.g2}// the last of the foul ground, past the park buffer's edge
  if(D>8){if(rc<Ro&&d>0){{const ph2=phi-Math.sign(phi)*1.6*60/Math.max(60,rc);if(hD(ph2)<=8)return d<5?HB.railD:(Math.floor(rc/4)&1)?HB.fEdge:HB.par}// the end wall where a stand stops
  const De=d+(Ro-rc);return hBowl(x,y,wx,wy,d,De,phi,fair?7:3)}}
- if(H_THEME!=='harbor'){const c=(H_THEME==='steel'?steelCol:H_THEME==='brick'?brickCol:H_THEME==='orbit'?orbitCol:H_THEME==='mudung'?mudungCol:H_THEME==='bread'?breadCol:fortCol)(x,y,wx,wy,r,th,ath,q,s,n,fair);if(c)return c;if(D>8){const x2=x-6,y2=y+6,p2=hPhi(x2,y2);if(hD(p2)>8&&Math.hypot(x2-H_CC.x,y2-H_CC.y)<hRout(p2))H_SHADE=true}return null}
+ if(H_THEME!=='harbor'){const c=(H_THEME==='steel'?steelCol:H_THEME==='brick'?brickCol:H_THEME==='orbit'?orbitCol:H_THEME==='mudung'?mudungCol:H_THEME==='bread'?breadCol:H_THEME==='halla'?hallaCol:fortCol)(x,y,wx,wy,r,th,ath,q,s,n,fair);if(c)return c;if(D>8){const x2=x-6,y2=y+6,p2=hPhi(x2,y2);if(hD(p2)>8&&Math.hypot(x2-H_CC.x,y2-H_CC.y)<hRout(p2))H_SHADE=true}return null}
  // past the open outfield wall: a terrace behind centre, a boardwalk behind right field, then the sea wall
  if(fair&&th>8){const q0=hPenOff(th)+H_WALLW,dw=hDeckW(th);if(q<q0)return HB.wallCap;if(q<q0+dw)return hTerr(wx,wy,s,q-q0,dw,th)}
  if(fair&&q<26){const m=((s%26)+26)%26;
@@ -374,10 +379,10 @@ function hDecor(g){
  const wallAt=th=>fenceDist(th)-4.6;// the middle of the padded face, just inside the fence
  g.save();g.textAlign='center';g.textBaseline='middle';
  const paint=(th,txt,col,font)=>{const p=hW(th,wallAt(th));g.save();g.translate(p.x,p.y);g.rotate(th*RAD);g.font=font;g.fillStyle='rgba(0,0,0,.35)';g.fillText(txt,1,1);g.fillStyle=col;g.fillText(txt,0,0);g.restore()};
- const ADS=H_THEME==='fortress'?F_ADS:H_THEME==='steel'?S_ADS:H_THEME==='brick'?B_ADS:H_THEME==='orbit'?O_ADS:H_THEME==='mudung'?M_ADS:H_THEME==='bread'?D_ADS:H_ADS;[-36,-30,-15,-8,8,15,30,36].forEach((th,i)=>{const[t,c]=ADS[i%ADS.length];paint(th,t,c,/[A-Z]/.test(t)?'bold 12px "Pixelify Sans", monospace':'14px Jua, sans-serif')});
- [[-42.5,DIMS[0]],[-22,DIMS[1]],[0,DIMS[2]],[22,DIMS[3]],[42.5,DIMS[4]]].forEach(([th,v])=>paint(th,v+'',H_THEME==='fortress'?'#ffd23f':H_THEME==='steel'?'#e2b93a':H_THEME==='brick'?'#ffcc48':H_THEME==='orbit'?'#f4f1f8':H_THEME==='mudung'?'#ffd23f':H_THEME==='bread'?'#f4ead8':'#ffffff','bold 15px "Pixelify Sans", monospace'));
+ const ADS=H_THEME==='fortress'?F_ADS:H_THEME==='steel'?S_ADS:H_THEME==='brick'?B_ADS:H_THEME==='orbit'?O_ADS:H_THEME==='mudung'?M_ADS:H_THEME==='bread'?D_ADS:H_THEME==='halla'?HA_ADS:H_ADS;[-36,-30,-15,-8,8,15,30,36].forEach((th,i)=>{const[t,c]=ADS[i%ADS.length];paint(th,t,c,/[A-Z]/.test(t)?'bold 12px "Pixelify Sans", monospace':'14px Jua, sans-serif')});
+ [[-42.5,DIMS[0]],[-22,DIMS[1]],[0,DIMS[2]],[22,DIMS[3]],[42.5,DIMS[4]]].forEach(([th,v])=>paint(th,v+'',H_THEME==='fortress'?'#ffd23f':H_THEME==='steel'?'#e2b93a':H_THEME==='brick'?'#ffcc48':H_THEME==='orbit'?'#f4f1f8':H_THEME==='mudung'?'#ffd23f':H_THEME==='bread'?'#f4ead8':H_THEME==='halla'?'#ffd23f':'#ffffff','bold 15px "Pixelify Sans", monospace'));
  g.restore();
- if(H_THEME!=='harbor'){(H_THEME==='steel'?sDecor:H_THEME==='brick'?bDecor:H_THEME==='orbit'?oDecor:H_THEME==='mudung'?mDecor:H_THEME==='bread'?djDecor:fDecor)(g);return}
+ if(H_THEME!=='harbor'){(H_THEME==='steel'?sDecor:H_THEME==='brick'?bDecor:H_THEME==='orbit'?oDecor:H_THEME==='mudung'?mDecor:H_THEME==='bread'?djDecor:H_THEME==='halla'?haDecor:fDecor)(g);return}
  // benches facing the water round the cove, and lamp posts
  for(let a=-180;a<180;a+=5.5){const ar=a*RAD,R=hCoveR(H_COVE_C.x+Math.sin(ar),H_COVE_C.y+Math.cos(ar))+15.5,x=H_COVE_C.x+Math.sin(ar)*R,y=H_COVE_C.y+Math.cos(ar)*R;if(!hEastLand(x,y))continue;
   const p={x:HX+x/FT,y:HY-y/FT};g.save();g.translate(p.x,p.y);g.rotate(-ar+Math.PI/2);g.fillStyle='rgba(0,0,0,.25)';g.fillRect(-6,1,13,4);g.fillStyle='#8a5a32';g.fillRect(-7,-2,14,3);g.fillStyle='#a8743f';g.fillRect(-7,-2,14,1);g.restore()}

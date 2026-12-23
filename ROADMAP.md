@@ -60,7 +60,8 @@
 - [ ] Card Collection: ~150 bits of text under 10px
 - [ ] Portrait PC monitor: the phone-layout HUD stays phone-sized and tiny at 1050x1780; scale it up
 - [x] Gwangju rebuilt as Mudung Field: stone terrace in left, brick-and-glass hospitality block in right, board between stone towers, Mudeungsan forest behind
-- [ ] Older parks still on the original look: Seoul, Daegu, Daejeon, Jeju (Daegu and Jeju plainest)
+- [x] Jeju rebuilt: Halla Field in black basalt under a ring of roped thatch roofs, tangerine terraces in left, tea rows in centre, a spring pool and market in right, Hallasan, volcanic cones, walled fields and the columnar coast around it
+- [ ] Older parks still on the original look: Seoul, Daegu
 - [ ] Playoffs behind the new arcade flow: no lineup page, Menu button instead of the X, no series banner
 - [ ] Stadium leftovers: Busan plaza detail, Changwon entrance, Suwon tower size, Orbit Park reference image
 - [ ] claude.ai build is 7.9 MB (all audio inlined); slow on phones. Vercel build is 0.7 MB

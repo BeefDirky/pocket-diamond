@@ -28,15 +28,15 @@ function buildCrowd(){
   const awaySide=f.ang<-50&&f.ang>-135;const r=rnd();
   const pHome=awaySide?.28:.6,pAway=awaySide?.45:.1;
   let shirt,cap=null;
-  if(r<pHome){shirt=home.jersey;if(rnd()<.5)cap=home.cap}
-  else if(r<pHome+pAway){shirt=away.jersey;if(rnd()<.5)cap=away.cap}
+  if(r<pHome){shirt=home.fan&&rnd()<.68?home.fan:home.jersey;if(rnd()<.5)cap=home.cap}
+  else if(r<pHome+pAway){shirt=away.fan||away.jersey;if(rnd()<.5)cap=away.cap}
   else shirt=misc[(rnd()*misc.length)|0];
-  const team=shirt===home.jersey||shirt===away.jersey;
+  const mine=shirt===home.jersey||shirt===home.fan,theirs=!mine&&(shirt===away.jersey||shirt===away.fan),team=mine||theirs;
   const it=rnd();
   return{shirt,cap,skin:SKINS[(rnd()*SKINS.length)|0],sign:rnd()<.014,kid:rnd()<.1,long:rnd()<.3,shades:rnd()<.08,
    hair:['#2a1d14','#4a3020','#7a5230','#c9a060','#1a1a1a','#8a8a8a'][(rnd()*6)|0],
    stripe:!team&&rnd()<.15?(rnd()<.5?'#f4f1e8':'#2b2b30'):null,num:team&&rnd()<.5,
-   item:it<.12?'cup':it<.17?'popcorn':it<.2?'finger':it<.32?'sticks':null,bag:!!ST.bags&&rnd()<.35,blanket:['#e0473d','#3f82e6','#f5c935','#f4f1e8'][(rnd()*4)|0],fcol:shirt===away.jersey?away.jersey:home.jersey};
+   item:it<.12?'cup':it<.17?'popcorn':it<.2?'finger':it<.32?'sticks':null,bag:!!ST.bags&&rnd()<.35,blanket:['#e0473d','#3f82e6','#f5c935','#f4f1e8'][(rnd()*4)|0],fcol:theirs?away.fan||away.jersey:home.fan||home.jersey};
  });
  for(const g of[ga,gb])FANS.forEach((f,k)=>{if(f.lawn){g.fillStyle=looks[k].blanket;g.fillRect(f.x-6,f.y-5,12,10);g.fillStyle='rgba(255,255,255,.35)';g.fillRect(f.x-6,f.y-2,12,1)}});
  const swim=(g,f,L,up)=>{g.fillStyle=L.blanket;g.fillRect(f.x-3,f.y-2,7,5);g.fillStyle='#45b8e0';g.fillRect(f.x-1,f.y-1,3,3);g.fillStyle=L.skin;g.fillRect(f.x-1,f.y-2-(up?1:0),3,3);if(up){g.fillRect(f.x-3,f.y-5,1,3);g.fillRect(f.x+3,f.y-5,1,3)}};
@@ -45,7 +45,7 @@ function buildCrowd(){
  CROWD_A=A;CROWD_B=B;
  FLAGFANS=[];
  for(let k=0;k<70&&FANS.length;k++){const f=FANS[(rnd()*FANS.length)|0];const awaySide=f.ang<-50&&f.ang>-135;
-  const T=(awaySide?rnd()<.6:rnd()<.15)?away:home;FLAGFANS.push({x:f.x,y:f.y,a:T.jersey,b:T.cap,ph:rnd()*6})}
+  const T=(awaySide?rnd()<.6:rnd()<.15)?away:home;FLAGFANS.push({x:f.x,y:f.y,a:T.fan||T.jersey,b:T.fan?'#2f8a3c':T.cap,ph:rnd()*6})}
 }
 function drawBanners(g){
  const home=TEAMS[S.you],away=TEAMS[S.opp];

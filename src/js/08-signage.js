@@ -28,7 +28,7 @@ function buildSigns(){
  // light towers, drawn with height: the overhead camera sees each mast lean away from the field,
  // so the lamp bank sits outward of the base, with lit and shaded faces and a cast shadow
  TOWERS=[];const CX=HX/K,CY=H/K*.53,LEAN=.12,night=!!S.night;
- (ST.bowl==='bread'?[[52,201],[908,201],[104,872],[856,872]]:ST.bowl==='mudung'?[[CX-215,52],[CX+215,52],[104,872],[856,872]]:ST.bowl==='orbit'?[[CX-200,40],[CX+200,40],[104,872],[856,872]]:ST.bowl==='brick'?[[CX-190,64],[CX+200,64],[104,872],[856,872]]:ST.bowl==='steel'?[[CX-150,58],[CX+150,58],[104,872],[856,872]]:ST.bowl==='fortress'?[[CX-215,92],[CX+205,96],[104,872],[856,872]]:ST.harbor?[[CX-175,70],[CX+175,70],[104,872],[856,872]]:[[44,222],[916,222],[104,872],[856,872]]).forEach(([tx,ty])=>{
+ (ST.bowl==='bread'?[[52,201],[908,201],[104,872],[856,872]]:ST.bowl==='halla'?[[CX-392,58],[CX+392,58],[104,872],[856,872]]:ST.bowl==='mudung'?[[CX-215,52],[CX+215,52],[104,872],[856,872]]:ST.bowl==='orbit'?[[CX-200,40],[CX+200,40],[104,872],[856,872]]:ST.bowl==='brick'?[[CX-190,64],[CX+200,64],[104,872],[856,872]]:ST.bowl==='steel'?[[CX-150,58],[CX+150,58],[104,872],[856,872]]:ST.bowl==='fortress'?[[CX-215,92],[CX+205,96],[104,872],[856,872]]:ST.harbor?[[CX-175,70],[CX+175,70],[104,872],[856,872]]:[[44,222],[916,222],[104,872],[856,872]]).forEach(([tx,ty])=>{
   const bx=CX+(tx-CX)/(1+LEAN),by=CY+(ty-CY)/(1+LEAN);      // ground footprint
   const ox=tx-bx,oy=ty-by,ol=Math.hypot(ox,oy),ux=ox/ol,uy=oy/ol,nx=-uy,ny=ux;
   // cast shadow (sun from the upper left by day, faint spill by night)
@@ -59,6 +59,7 @@ function buildSigns(){
   g.fillStyle='#8b96a0';g.fillRect(-27,-13,54,2);g.fillStyle='#59636d';for(let k=-24;k<=24;k+=6)g.fillRect(k,-13,1,2);   // catwalk rail
   g.restore();
   if(night){const gr=g.createRadialGradient(tx,ty,4,tx,ty,64);gr.addColorStop(0,'rgba(255,246,210,.45)');gr.addColorStop(1,'rgba(255,246,210,0)');g.fillStyle=gr;g.fillRect(tx-64,ty-64,128,128)}
+  if(FIELD_EM){const q=FIELD_EM.getContext('2d');q.save();q.scale(K,K);q.globalCompositeOperation='destination-out';q.lineWidth=13;q.beginPath();q.moveTo(bx,by);q.lineTo(tx,ty);q.stroke();q.translate(tx,ty);q.rotate(a+Math.PI/2);q.fillRect(-28,-14,56,32);q.restore()}// a tower stands in front of the lit windows behind it
   TOWERS.push({x:tx*K,y:ty*K,kx:tx,ky:ty,a});
  });
  // (the city mural billboard was retired; the neighborhood outside the park carries the city now)

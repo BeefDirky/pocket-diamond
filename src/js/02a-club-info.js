@@ -60,6 +60,7 @@ const CLUB_INFO={
   city:'The volcanic island of Hallasan, black-stone walls, haenyeo divers and the sweetest tangerines in Korea.',
   facts:['Jeju is called Samdado, the island of three abundances: wind, stone and women.',
    'Stone grandfathers (dol hareubang) guard both foul poles at Halla Field.',
-   'The orchard beyond the fence is real. Home runs landing in it are a free bag of tangerines.'],
+   'The orchard beyond left field is real. Home runs landing in it are a free bag of tangerines.',
+   'Home runs to right splash into a spring pool fed by three waterfalls.'],
   slogans:['귤 먹고 힘내!','한라산 홈런','삼다도의 힘'],landmark:'halla'},
 };

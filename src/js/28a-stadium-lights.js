@@ -7,9 +7,10 @@ function roofLights(){const key=S.you+(STADIUMS[S.you]?STADIUMS[S.you].dims.join
  const L=[];let acc=0;const step=150;
  for(let i=0;i<OL.length;i++){const a=OL[i],b=OL[(i+1)%OL.length],d=Math.hypot(b.x-a.x,b.y-a.y);if(a.open||b.open){acc=0;continue}let t=(step-acc)/d;
   while(t<=1){const x=a.x+(b.x-a.x)*t,y=a.y+(b.y-a.y)*t;L.push({x,y});t+=step/d}acc=(acc+d)%step}
- RL=L.map(p=>{const dx=cxp-p.x,dy=cyp-p.y,l=Math.hypot(dx,dy)||1,ux=dx/l,uy=dy/l;
+ const HF=ST&&ST.bowl==='halla';// Halla Field: no lamp bars out on the orchard's edge, and none across the front doors
+ RL=L.filter(p=>!HF||(HY-p.y)*FT<250).map(p=>{const dx=cxp-p.x,dy=cyp-p.y,l=Math.hypot(dx,dy)||1,ux=dx/l,uy=dy/l;
   // pool: a good way down the seating bowl, longer than it is wide
-  return{x:p.x+ux*14,y:p.y+uy*14,ux,uy,px:p.x+ux*200,py:p.y+uy*200,ang:Math.atan2(uy,ux),ord:(Math.atan2(p.x-HX,HY-p.y)/Math.PI+1)/2}});
+  return{x:p.x+ux*14,y:p.y+uy*14,ux,uy,px:p.x+ux*200,py:p.y+uy*200,ang:Math.atan2(uy,ux),ord:(Math.atan2(p.x-HX,HY-p.y)/Math.PI+1)/2,hide:HF&&p.y>HY&&Math.abs(p.x-HX)<290}});
  // clip for the pools: inside the outer wall but outside the playing field
  // the playing field as the game sees it: fair ground to the fence, plus the foul strips 40 ft wide down each line
  const fp=new Path2D(),Q=(x,y)=>toPx(x,y),r2=Math.SQRT1_2,pt=(sd,al,pe)=>Q(sd*(al+pe)*r2,(al-pe)*r2);
@@ -40,7 +41,7 @@ function drawRoofLights(c,vx0,vy0,scale,now){if(window.__noRL)return;if(S.phase=
   {const P=rlPools(R);c.drawImage(P.cv,P.x,P.y,P.w,P.h)}
   c.restore()}
  // the fixtures themselves: a lamp bar on a little bracket at the roof's edge, facing the field
- for(const L of R){const on=rlOn(L,now);c.save();c.translate(L.x,L.y);c.rotate(L.ang+Math.PI/2);
+ for(const L of R){if(L.hide)continue;const on=rlOn(L,now);c.save();c.translate(L.x,L.y);c.rotate(L.ang+Math.PI/2);
   c.fillStyle='#2a3038';c.fillRect(-15,-3,30,9);c.fillStyle='#4a525c';c.fillRect(-15,-3,30,2);
   for(let k=0;k<4;k++){c.fillStyle=night?(on?'#fffbe8':'#3a3f46'):(on?'#d4dbe1':'#9aa3ab');c.fillRect(-13+k*7,1,5,4)}
   c.restore();

@@ -64,6 +64,8 @@ function buildField(){H_NIGHT=false;
  {const th=12,r=fenceDist(th)+30;WHALE=ST.harbor?{x:-60,y:660}:{x:Math.sin(th*RAD)*r,y:Math.cos(th*RAD)*r}}
  const c=document.createElement('canvas');c.width=W;c.height=H;
  const g=c.getContext('2d');const img=g.createImageData(W,H),d=img.data;
+ // at night the bowl parks' lit windows, gates and light ribbons go on a layer of their own, laid over the darkened park
+ const lit=!!(ST.bowl&&S.night),EMI=lit?g.createImageData(W,H):null,EM=lit?EMI.data:null;FIELD_EM=null;
  const rng=mulberry32(11);
  const hex=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
  const C={g1:hex(ST.grass[0]),g2:hex(ST.grass[1]),g3:hex(ST.grass[2]),d1:hex('#c48c56'),d2:hex('#b8804a'),d3:hex('#cc9763'),mL:hex('#ad7643'),tr:hex('#a26a3c'),trk2:hex('#956135'),
@@ -124,7 +126,7 @@ function buildField(){H_NIGHT=false;
   else if(feat==='pool'){if(r<fdh+9||r>fdh+49)col=((px>>2)+(py>>2))&1?C.tile:C.tile2;else{const w=Math.sin(x*.42+y*.31)+Math.sin(y*.53-x*.19);col=w>1.35?C.poolHi:C.pool;seatMask[i]=4}}
   else if(feat==='fort'){const rw=Math.floor(py/7),off=(rw&1)*7;col=(py%7===0||(px+off)%14===0)?C.mortar:(((px+off)/14|0)+rw)%3===0?C.st2:C.st1;if(r<fdh+13&&((px>>3)&1))col=C.st2}
   else if(feat==='trees'){const n=Math.sin(x*.21)*Math.cos(y*.19)+Math.sin(x*.07+y*.11)+Math.sin(x*.5+y*.45)*.35;col=n>.75?C.tr1:n>-.1?C.tr2:C.tr3;if(n>1.2)col=C.trHi}
-  else if(feat==='harbor'){if(HSEA&&HSEA[(py>>3)*HSW+(px>>3)])col=hSeaCol(x,y,px+.5,py+.5);else{col=harborCol(px+.5,py+.5)||(ST.bowl==='mudung'?(S.night?[40,38,38]:[201,193,178]):ST.bowl==='bread'?(S.night?[36,40,50]:[196,198,202]):ST.bowl==='orbit'?(S.night?[30,34,44]:[150,156,166]):ST.bowl==='brick'?((HY-py)*FT>120?fTrees(px+.5,py+.5):S.night?[44,46,54]:[214,210,200]):ST.bowl==='steel'?(S.night?[44,46,54]:[214,210,200]):[200,198,192]);if(H_SEAT)seatMask[i]=H_ROWF>.16&&H_ROWF<.52?5:1}}
+  else if(feat==='harbor'){if(HSEA&&HSEA[(py>>3)*HSW+(px>>3)])col=hSeaCol(x,y,px+.5,py+.5);else{H_NIGHT=lit;const hc=harborCol(px+.5,py+.5);if(lit&&H_EMIS&&hc){const q=i*4;EM[q]=hc[0];EM[q+1]=hc[1];EM[q+2]=hc[2];EM[q+3]=255}col=hc||(ST.bowl==='mudung'?(S.night?[40,38,38]:[201,193,178]):ST.bowl==='bread'?(S.night?[36,40,50]:[196,198,202]):ST.bowl==='orbit'?(S.night?[30,34,44]:[150,156,166]):ST.bowl==='brick'?((HY-py)*FT>120?fTrees(px+.5,py+.5):S.night?[44,46,54]:[214,210,200]):ST.bowl==='steel'?(S.night?[44,46,54]:[214,210,200]):[200,198,192]);if(H_SEAT)seatMask[i]=H_ROWF>.16&&H_ROWF<.52?5:1}}
   else if(feat==='whale'){const w=Math.sin(x*.11+Math.sin(y*.05)*2.2)+Math.sin(y*.23+x*.02);col=w>1.35?C.wave:w<-1.1?C.sea2:C.sea;
    const wx=WHALE.x,wy=WHALE.y,dx=x-wx,dy=y-wy,e=(dx/30)**2+(dy/(9-Math.max(0,dx)*.12))**2;
    if(e<1)col=dy<-3&&e>.35?C.whB:C.wh1;else{const tx=x-(wx+30),ty=y-wy;if(tx>0&&tx<12&&Math.abs(ty)<tx*.85&&Math.abs(ty)>tx*.25)col=C.wh2}}
@@ -237,7 +239,8 @@ function buildField(){H_NIGHT=false;
   g.fillStyle='#c48c56';g.beginPath();g.arc(m.x,m.y,15,0,Math.PI*2);g.fill();g.beginPath();g.arc(k.x,k.y,10,0,Math.PI*2);g.fill();
   g.fillStyle='#f3eee0';g.fillRect(Math.round(m.x)-3,Math.round(m.y),6,2);g.fillRect(Math.round(k.x)-2,Math.round(k.y)+3,5,3);}
  if(ST.village)vTownDraw(g,null);// the buildings behind the open outfield
- if(ST.bowl)hDecor(g);
+ if(ST.bowl)hDecor(g);H_NIGHT=false;
+ if(lit){FIELD_EM=document.createElement('canvas');FIELD_EM.width=W;FIELD_EM.height=H;FIELD_EM.getContext('2d').putImageData(EMI,0,0)}
  return c;
 }
 
