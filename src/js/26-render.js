@@ -111,8 +111,8 @@ function drawDugoutCrew(g,now){
   for(let j=0;j<3;j++){const h=hash(T.name+'|b'+j),span=18+(h%14),w=.00022+(h%4)*.00006,ph=(h%1000)/159,pos=Math.sin(now*w+ph),vel=Math.cos(now*w+ph),moving=Math.abs(vel)>.3;
    const lx=-40+j*40+pos*span;let legs=moving?'run':'stand',arms=moving?'run':'down',hop=0;
    if(party){legs='stand';arms=Math.floor(now/200+j)%2?'catch':'down';hop=Math.round(Math.abs(Math.sin(now/140+j))*3)}
-   out.push({p:at(lx,2),hop,legs,arms,frame:Math.floor(now/230)+j,flip:vel*sd<0,skin:skinFor(5+j)})}
-  out.sort((u,v)=>u.p.y-v.p.y).forEach(o=>drawPlayer(g,o.p.x,o.p.y-o.hop,T,{legs:o.legs,arms:o.arms,frame:o.frame,skin:o.skin,pants,flip:o.flip,sc:1.02}));
+   out.push({p:at(lx,2),hop,legs,arms,frame:now/230+j,sp:.3,flip:vel*sd<0,skin:skinFor(5+j)})}
+  out.sort((u,v)=>u.p.y-v.p.y).forEach(o=>drawPlayer(g,o.p.x,o.p.y-o.hop,T,{legs:o.legs,arms:o.arms,frame:o.frame,sp:.35,skin:o.skin,pants,flip:o.flip}));
  })}
 function drawFlags(g,now){
  const xs=[298,320,342,364,596,618,640,662];
@@ -218,6 +218,4 @@ function updateLife(dt,now){
  S.gulls=S.gulls.filter(gl=>gl.x>-80&&gl.x<W+80);
 }
 // throwing-arm path for the pitcher, sampled every frame (u: 0 start of the drive, .72 release, 1 end of follow-through)
-const ARM_OVER=[[0,0,3],[.18,3,2.5],[.36,5.5,-1],[.52,3,-6],[.66,.5,-8],[.72,0,-6],[.78,-1,-1],[.88,-4,3],[1,-6,4]];
-const ARM_SIDE=[[0,0,3],[.2,3.5,2],[.4,6,0],[.58,6.5,-1.5],[.68,4,-1],[.74,1,0],[.82,-3,1],[.92,-6,2],[1,-7,2.5]];
 

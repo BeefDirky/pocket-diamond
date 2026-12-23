@@ -1,6 +1,6 @@
 // where the catcher takes the pitch: just in front of him, his mitt reaching left/right and up/down to where it crosses
 const CATCH_U=(54+3)/52;
-function catchPt(pt){const p1=pitchPos(pt,pt.travel),x=clamp(p1.x,-3.2,3.2),y=-3,h=clamp(p1.h,.8,5.2),q=toPx(x,y),lift=h/FT;return{x,y,h,scr:{x:q.x-lift*.2,y:q.y-lift*.5}}}
+function catchPt(pt){const p1=pitchPos(pt,pt.travel),x=clamp(p1.x,-3.2,3.2),y=-6.2,h=clamp(p1.h,.8,5.2),q=toPx(x,y),lift=h/FT;return{x,y,h,scr:{x:q.x-lift*.2,y:q.y-lift*.5}}}
 // ---------- batting practice rig on the mound: machine, L-screen, ball bucket and a coach feeding it ----------
 function drawBPRig(add,now,ph){
  const T=TEAMS[S.you],M=toPx(0,57.5),L=toPx(-2.2,52.5),B=toPx(5.5,58.5),F=toPx(3.6,60.5);
@@ -166,7 +166,7 @@ function render(now){BALL_DRAWN=null;FGL.length=0;
  const list=[];const add=(y,f)=>list.push({y,f});
  // umpire
  if(!bpv){
- const up=toPx(0,-9);const punch=now<S.umpPunch;
+ const up=toPx(effHand(curBatter())==='R'?-4.8:4.8,-10.5);up.y+=15;const punch=now<S.umpPunch;
  add(up.y,()=>drawPlayer(wg,up.x,up.y,UMP,{legs:'ready',arms:punch?'punch':'down',skin:SKINS[2],pants:'#7c848a',back:true}));
  // mascot
  const mp=toPx(MASCOT_AT.x,MASCOT_AT.y);const cheering=now<S.cheerUntil;
@@ -180,7 +180,9 @@ function render(now){BALL_DRAWN=null;FGL.length=0;
   let p;
   // during the play they follow it; once the result shows (SINGLE, DOUBLE...) they walk back to their spots right away
   // instead of holding the last frame and jogging in place
-  if(inPlay&&ph!=='result')p=fpos(play,i,t);
+  const stay=i===1&&inPlay&&play.watch!=null;/* a home run: the catcher stays back and lets him have his moment */
+  if(stay)p=POS[1];
+  else if(inPlay&&ph!=='result')p=fpos(play,i,t);
   else if((ph==='result'||ph==='reset')&&play&&!play.foul){const a=fpos(play,i,play.end),off=S.postOff,
     /* a fielder who ended the play on the ground (a diving catch) stays down a moment, gets up, then walks back */
     el=Math.max(0,(now-(S.postAt||now))/1000-(play.dive&&play.dive.i===i&&play.end<=play.dive.t+.95?DIVE_UP:0)),tgt=off?{x:off*84+(i-4)*3,y:14+i}:POS[i];
@@ -188,46 +190,59 @@ function render(now){BALL_DRAWN=null;FGL.length=0;
    if(ph==='reset'&&!off){const k=ease(clamp((S.pt-260)/240,0,1));p={x:lerp(p.x,POS[i].x,k),y:lerp(p.y,POS[i].y,k)}}
    p.mv=d-m>1&&!(ph==='reset'&&S.pt>260&&!off)}
   else p=POS[i];
-  const q=toPx(p.x,p.y);
-  const moving=(inPlay&&ph!=='result'&&play.fk[i]&&dist(fpos(play,i,t),fpos(play,i,Math.max(0,t-.05)))>.3)||!!p.mv;
-  let legs=moving?'run':'stand',arms=moving?'run':'down';
-  if(!moving&&live){legs='ready';arms='ready'}
-  if(!moving&&!live&&!inPlay&&Math.sin(now/700+i*1.7)>.85)legs='ready';
-  if(!moving&&inPlay&&ph!=='result'){const bb=Math.sin(now/170+i*1.9);legs=bb>-.2?'ready':'stand';arms='ready'}
-  let thr=null,lean=0,recvFlip=null;
-  if(inPlay&&ph!=='result')for(const sg of play.segs){
-   if(sg.thr&&t>=sg.t0-.2&&t<sg.t0+.2&&dist(sg.from,p)<7){// a real throw: arm back, step toward the target, whip through and follow
-    const u=t<sg.t0?.72*clamp((t-(sg.t0-.2))/.2,0,1)*.6+.72*.4*clamp((t-(sg.t0-.2))/.2,0,1):.72+.28*clamp((t-sg.t0)/.2,0,1),fa=toPx(sg.from.x,sg.from.y),ta=toPx(sg.to.x,sg.to.y);
-    arms='proc';legs=u<.36?'ready':u<.8?'stride':'follow';thr={arm:armPath(u,false),gloveAt:gloveAt(u),ball:u<.72,flip:ta.x>fa.x};lean=u>.6&&u<.95?1:0;break}
-   if(sg.thr&&t>sg.t1-.45&&t<=sg.t1+.12&&dist(sg.to,p)<9){arms='recv';recvFlip=toPx(sg.from.x,sg.from.y).x>q.x}
-   else if(sg.air&&!sg.thr&&!play.foul&&t>sg.t1-.4&&t<=sg.t1+.15&&dist(sg.to,p)<9){arms='catch'}
-   else if(sg.hold===i&&t>=sg.t0&&t<=sg.t1&&arms!=='catch')arms='ready';
+  const q=toPx(p.x,p.y);if(i===1)q.y+=Math.round(easeTo('cy',!inPlay||play.foul||stay||t<.35?11:0,now,8));/* a step back, so he isn't on top of the hitter */
+  const moving=(inPlay&&ph!=='result'&&play.fk[i]&&!stay&&dist(fpos(play,i,t),fpos(play,i,Math.max(0,t-.05)))>.3)||!!p.mv;
+  let arms='',thr=null,recvFlip=null,rk=0,scp=0;
+  if(inPlay&&ph!=='result')for(let si=0;si<play.segs.length;si++){const sg=play.segs[si];
+   if(sg.thr&&t>=sg.t0-.2&&t<sg.t0+.24&&dist(sg.from,p)<7){// a real throw: gather, step at the target, whip through and follow
+    const u=t<sg.t0?.72*clamp((t-(sg.t0-.2))/.2,0,1):.72+.28*clamp((t-sg.t0)/.22,0,1),fa=toPx(sg.from.x,sg.from.y),ta=toPx(sg.to.x,sg.to.y);
+    arms='proc';thr={u,sg,flip:ta.x>fa.x};break}
+   if(sg.thr&&t>sg.t1-.45&&t<=sg.t1+.2&&dist(sg.to,p)<9){arms='recv';rk=t<=sg.t1?clamp((t-sg.t1+.45)/.25,0,1):1-(t-sg.t1)/.25;recvFlip=toPx(sg.from.x,sg.from.y).x>q.x}
+   else if(sg.air&&!sg.thr&&!play.foul&&t>sg.t1-.5&&t<=sg.t1+.2&&dist(sg.to,p)<9){arms='catch';rk=t<=sg.t1?clamp((t-sg.t1+.5)/.3,0,1):1-(t-sg.t1)/.3}
+   else if(sg.hold===i&&!sg.air&&!sg.thr&&si>0&&!play.segs[si-1].thr&&t>sg.t0-.24&&t<sg.t0+.24&&arms!=='catch'){const g0=play.segs[si-1];if(!(g0.air&&g0.t1>sg.t0-.05))scp=1-Math.abs(t-sg.t0)/.24}
   }
   const skin=S.fpl?skinOf(S.fpl[i].name):SKINS[hash(S.opp+i)%2];
-  let flip=true,armO=null,pT=null;if(thr){armO={arm:thr.arm,gloveAt:thr.gloveAt,ball:thr.ball};flip=thr.flip}else if(arms==='recv'&&recvFlip!=null)flip=recvFlip;
-  FGL[i]=pT!=null?null:gloveScr(q.x,q.y+lean,{legs,arms,frame:fr+i,flip,...(armO||{})});
-  if(i===0&&!inPlay&&ph!=='reset'){
+  let flip=true,pT=null;if(thr)flip=thr.flip;else if(arms==='recv'&&recvFlip!=null)flip=recvFlip;
+  const fo={skin,pants:fldPants,glove:true,gear:i===1,flip};let fig=null;
+  const G=gait('f'+i,p.x,p.y,now);
+  if(thr){const P=thrPose(thr.u);P.ball=null;fig={P,gl:thr.u>.12?1:0,thr:true};if(thr.u>=.5){const r=handPx(q.x,q.y,thrPose(.72).hn[1],fo.flip);TREL={sg:thr.sg,x:r.x,y:r.y}}}
+  else if(moving){const go=gaitO(G);
+   if(arms||scp>0){const s=Math.abs(go.vx)>=Math.abs(go.vy)*.45,bk=go.vy<-Math.abs(go.vx)*.35;/* a catch or a pickup on the run */
+    fo.flip=s?go.vx<0:!bk;const gl=s?(fo.flip?1:0):0,P=runPose(go.ph,go.sp,s?'s':bk?'b':'f',bk,'run'),h=P.hn[gl],to=arms==='recv'?[s?P.ch[0]+5.5:-7,-12]:arms==='catch'?[s?P.ch[0]+2.2:-3,-18.6]:null;
+    if(to){P.hn[gl]=rl2(h,to,rk);if(P.el)P.el[gl]=null;if(!s)P.eb=[rk>.5?-1:1,-1];else P.eb[gl]=rk>.5&&arms==='catch'?-1:1;fig={P:{...P,gl},gl}}
+    else fig={P:rigMix({...P,hn:gl?[P.hn[1],P.hn[0]]:P.hn},FPOSE.scoop,ease(scp))}}
+   else fig={run:go}}
+  else{/* standing: easing between upright, set, and down on the balls of the feet as the pitch comes in */
+   const cr=easeTo('c'+i,ph==='pitch'||(inPlay&&ph==='play')?1.6:live?1:!inPlay&&Math.sin(now/1400+i*1.7)>.55?.7:0,now,i>=6?6:9),k=q12(cr/2)*2,sway=q12(.5+.5*Math.sin(now/(live?210:620)+i*1.9));
+   let P=k<=1?rigMix(FPOSE.stand,FPOSE.set,k):rigMix(FPOSE.set,FPOSE.low,k-1),key='F'+k+'_'+sway;const sv=(sway-.5)*(live?.7:.35);P={...P,pel:[P.pel[0]+sv,P.pel[1]],ch:[P.ch[0]+sv,P.ch[1]+Math.abs(sv)*.5]};
+   if(arms==='recv'||arms==='catch'){P=rigMix(P,arms==='recv'?FPOSE.reach:FPOSE.up,ease(clamp(rk,0,1)));key=null}
+   else if(scp>0){P=rigMix(P,FPOSE.scoop,ease(scp));key=null}
+   P={...P,look:q.x<HX?-1:1};if(i===1)P.look=0;if(flip!==true)P.look*=-1;if(key)key+=P.look;fig={P,key}}
+  const figAt=()=>{const P=fig.P||null;if(P){const h=P.hn[fig.gl||0];return handPx(q.x,q.y,h,fo.flip)}
+   const g0=fig.run,ax=Math.abs(g0.vx),ay=Math.abs(g0.vy),bk=g0.vy<-ax*.35,view=ax<ay*.45?(g0.vy<0?'b':'f'):'s',fl=view==='s'&&g0.vx<0;return runGlove(q.x,q.y,{ph:g0.ph,sp:g0.sp,view,bk,fl,gl:view==='s'?(fl?1:0):view==='f'?1:0},'run')};
+  FGL[i]=figAt();
+  const drawIt=()=>{if(fig.run)drawRun(wg,q.x,q.y,fld,{...fo,arms:'run',...fig.run});else if(fig.gl&&!fig.thr){fig.P.gl=fig.gl;rigAuto(wg,q.x,q.y,fld,fo,fig.P)}else drawFig(wg,q.x,q.y,fld,fo,fig.P,fig.key)};
+  const follow=i===0&&inPlay&&ph==='play'&&!moving&&!thr&&!arms&&!scp&&S.pitch&&S.pitch.releaseAt&&now-S.pitch.releaseAt<580&&!(play.res&&play.res.steal);
+  if(i===0&&(follow||!inPlay)&&ph!=='reset'){
    flip=pitcher().hand==='R';
-   const side=pitcher().slot==='side';
    if(ph==='windup'){pT=clamp(S.pt/S.pitch.wind,0,1)}
-   else if(ph==='pitch'){const e=now-S.pitch.releaseAt;
-    if(e<580)pT=1+e/1055;else{legs='ready';arms='ready'}}
-   else if(ph==='ready'){legs='stand';arms=S.pt>350?'set':'down'}
+   else if(ph==='pitch'||follow){const e=now-S.pitch.releaseAt;if(e<580)pT=1+e/1055}
+   else if(ph==='choose'||(ph==='ready'&&S.pt>350))pT=0
   }
   const dv=inPlay&&play.dive&&play.dive.i===i&&t>=play.dive.t-.24&&t<=play.dive.t+.95&&!(ph==='result'&&(now-(S.postAt||now))/1000>DIVE_UP)?play.dive:null;
   if(dv||(inPlay&&play.jump&&play.jump.i===i&&t>play.jump.t-.32&&t<play.jump.t+.3))FGL[i]=null;/* (a dive or leap draws its own glove) */
   if(dv){const lf=t<dv.t?Math.sin((t-(dv.t-.24))/.24*Math.PI/2)*4:0;add(q.y,()=>drawDiver(wg,q.x,q.y,fld,{skin,pants:fldPants},dv.dir,lf));continue}
   const jp=inPlay&&play.jump&&play.jump.i===i&&t>play.jump.t-.32&&t<play.jump.t+.3?play.jump:null;
   if(jp){const u=(t-(jp.t-.32))/.62,hgt=Math.sin(clamp(u,0,1)*Math.PI)*11;
-   add(q.y,()=>{wg.fillStyle='rgba(6,18,10,.3)';wg.fillRect(Math.round(q.x)-4,Math.round(q.y),9,2);drawPlayer(wg,q.x,q.y-hgt,fld,{legs:'lift',arms:'catch',frame:0,skin,pants:fldPants,flip,glove:true})});continue}
+   add(q.y,()=>{wg.fillStyle='rgba(6,18,10,.3)';wg.fillRect(Math.round(q.x)-4,Math.round(q.y),9,2);const P={...rigMix(FPOSE.set,FPOSE.up,clamp(u*4,0,1)),ft:[[-2.6,-1.5*Math.sin(clamp(u,0,1)*Math.PI)],[2,-3*Math.sin(clamp(u,0,1)*Math.PI)]]};P.hn=[[P.hn[0][0]-.6,P.hn[0][1]-.6],[4.4,-9]];drawFig(wg,q.x,q.y-hgt,fld,{...fo,noShadow:true},P)});continue}
   if(inPlay&&play.errMark&&play.errMark.i===i&&t>=play.errMark.t&&t<play.errMark.t+1.3){// an error: a red "!" pops up over his head and stays through the result
    const ea=t-play.errMark.t,pop=ea<.18?Math.round((1-ea/.18)*6):0,bob=Math.round(Math.sin(now/160)),ex=Math.round(q.x),ey=Math.round(q.y)-35-pop+bob;
    add(1e6,()=>{wg.fillStyle='#14181c';wg.fillRect(ex-2,ey-1,5,11);wg.fillStyle='#ff3b30';wg.fillRect(ex-1,ey,3,6);wg.fillRect(ex-1,ey+7,3,2);wg.fillStyle='#ffd0c8';wg.fillRect(ex-1,ey,1,2)})}
-  if(i===1&&!moving){let reach=null,held=false;const ck=ph==='pitch'&&S.pitch&&S.pitch.releaseAt&&!S.pitch.wild&&S.mode!=='bp'?catchPt(S.pitch):null;
+  if(i===1&&!moving&&!thr&&!arms&&!(scp>0)&&!(inPlay&&!play.foul&&t>.35)){let reach=null,held=false;const ck=ph==='pitch'&&S.pitch&&S.pitch.releaseAt&&!S.pitch.wild&&S.mode!=='bp'?catchPt(S.pitch):null;
    if(ck){const el=now-S.pitch.releaseAt,k=ease(clamp((el/S.pitch.travel-.5)/.45,0,1)),G=ck.scr;reach={x:lerp(-.5,(G.x-q.x)/1.2,k),y:lerp(-9.5,(G.y-q.y)/1.2,k)};held=el>=S.pitch.travel*CATCH_U}
-   FGL[1]={x:Math.round(q.x)-1,y:Math.round(q.y)-11};
+   FGL[1]={x:Math.round(q.x)-2,y:Math.round(q.y)-8};
    add(q.y,()=>drawCatcher(wg,q.x,q.y,fld,{skin,pants:fldPants,target:ph==='windup'||ph==='pitch',reach,held}))}
-  else add(q.y,()=>{if(i===0&&now<S.wildUntil){wg.fillStyle='#1b1f24';wg.fillRect(Math.round(q.x)-2,Math.round(q.y)-38,5,11);wg.fillRect(Math.round(q.x)-2,Math.round(q.y)-25,5,5);wg.fillStyle='#ff4a3d';wg.fillRect(Math.round(q.x)-1,Math.round(q.y)-37,3,9);wg.fillRect(Math.round(q.x)-1,Math.round(q.y)-24,3,3)}if(pT!=null)drawPitcher(wg,q.x,q.y,fld,{skin,pants:fldPants,flip,side:pitcher().slot==='side'},pT);else drawPlayer(wg,q.x,q.y+lean,fld,{legs,arms,frame:fr+i,skin,pants:fldPants,flip,glove:true,...(armO||{})});if(i===0&&!inPlay)drawSweat(wg,q.x,q.y,now)});
+  else add(q.y,()=>{if(i===0&&now<S.wildUntil){wg.fillStyle='#1b1f24';wg.fillRect(Math.round(q.x)-2,Math.round(q.y)-38,5,11);wg.fillRect(Math.round(q.x)-2,Math.round(q.y)-25,5,5);wg.fillStyle='#ff4a3d';wg.fillRect(Math.round(q.x)-1,Math.round(q.y)-37,3,9);wg.fillRect(Math.round(q.x)-1,Math.round(q.y)-24,3,3)}if(pT!=null)drawPitcher(wg,q.x,q.y,fld,{skin,pants:fldPants,flip,side:pitcher().slot==='side',kick:kickOf(pitcher())},pT);else drawIt();if(i===0&&!inPlay)drawSweat(wg,q.x,q.y,now)});
  }
  // runners
  const runSkin=w=>skinOf(w.name);
@@ -238,7 +253,7 @@ function render(now){BALL_DRAWN=null;FGL.length=0;
    const offAt=r.out?(r.slide&&!r.slide.back?Math.max(r.outAt,r.slide.t1+.25):r.outAt)+.3:1e9;// a runner who slid into the tag finishes his slide before he jogs off
    if(r.out&&tw>offAt){const o=r.slide&&!r.slide.back&&r.slide.p0?(()=>{const bb=BASES[r.slide.b%4],p0=r.slide.p0;return{x:lerp(bb.x,p0.x,.12),y:lerp(bb.y,p0.y,.12)}})():runnerPos(r,offAt),sd=batKey()===S.you?1:-1,D={x:sd*84,y:14},dd=dist(o,D),k=Math.min(1,(tw-offAt)*6.5/Math.max(1,dd));
     if(k>=1)continue;const w={x:lerp(o.x,D.x,k),y:lerp(o.y,D.y,k)},q=toPx(w.x,w.y);
-    add(q.y,()=>drawPlayer(wg,q.x+2,q.y,bat,{legs:'run',arms:'down',frame:Math.floor(now/190)+(hash(r.who.name)&3),skin:runSkin(r.who),helmet:true,pants:batPants,flip:D.x<w.x}));continue}
+    add(q.y,()=>drawPlayer(wg,q.x+2,q.y,bat,{legs:'run',arms:'down',frame:now/190+(hash(r.who.name)&3),skin:runSkin(r.who),helmet:true,pants:batPants,flip:D.x<w.x}));continue}
    const p=runnerPos(r,tw);const q=toPx(p.x,p.y);
    if(r.tagAt!=null&&r.dest>r.from&&t>=r.start-.05&&t<r.start+.35){const bq=toPx(baseP(r.from).x,baseP(r.from).y),k2=(t-r.start+.05)/.4;
     add(1e6,()=>{wg.globalAlpha=1-k2;wg.strokeStyle='#ffffff';wg.lineWidth=1;wg.beginPath();wg.arc(bq.x,bq.y,4+k2*10,0,Math.PI*2);wg.stroke();
@@ -254,7 +269,9 @@ function render(now){BALL_DRAWN=null;FGL.length=0;
     const back=dir*(r.slide.head?14:16)*K/1.333*(tw<r.slide.t1+.25?1:1-clamp((tw-r.slide.t1-.25)/.3,0,1));// the lead hand or spikes reach exactly the bag// keep the leading hand (or spikes) on the bag, then get up onto it
     const dn=tw-r.slide.t0,upT=tw-(r.slide.t1+.3),trans=dn<.09?1:dn<.18?2:upT>.14?1:upT>0?2:0;// in-between frames going down and getting back up
     add(sq.y,()=>drawDiver(wg,sq.x-back,sq.y,bat,{skin:runSkin(r.who),pants:batPants,noGlove:true,head:r.slide.head,trans},dir,u<1?(1-u)*3:0));continue}
-   add(q.y,()=>drawPlayer(wg,q.x+2,q.y,bat,{legs:p.moving?'run':'ready',arms:p.moving?'run':(r.dest===4&&!p.moving?'catch':'down'),frame:fr+(hash(r.who.name)&3),skin:runSkin(r.who),helmet:true,pants:batPants}));
+   const ro={skin:runSkin(r.who),helmet:true,pants:batPants},go=gaitO(gait('r'+r.who.name,p.x,p.y,now));
+   if(r.batter&&t<r.start+.3){go.vx=1;go.vy=-1;go.sp=.75;go.ph=(t*2.1)%1}
+   add(q.y,()=>p.moving||(r.batter&&t<=r.start+.05)?drawRun(wg,q.x+2,q.y,bat,{...ro,arms:'run',...go}):r.dest===4?drawPlayer(wg,q.x+2,q.y,bat,{...ro,legs:'ready',arms:'catch'}):drawFig(wg,q.x+2,q.y,bat,ro,rigMix(FPOSE.stand,FPOSE.set,t<r.start?1:.25),'B'+(t<r.start?1:0)));
   }
  }else if(ph!=='title'){
   S.stealHit=[];S.runHit=[];
@@ -271,9 +288,9 @@ function render(now){BALL_DRAWN=null;FGL.length=0;
     if(m.t===4&&u>=1){// across the plate and off toward the dugout
      const v=(u-1)*BB_JOG/1500;if(v>=1)continue;const D=toPx(sdD*84,14),P0=toPx(0,0),ev=ease(clamp(v,0,1));px={x:lerp(P0.x,D.x,ev),y:lerp(P0.y,D.y,ev)};ox=0;running=true;fl=D.x<P0.x}
     else if(u>=1)continue;
-    live=true;const q=px;add(q.y,()=>drawPlayer(wg,q.x+ox,q.y,bat,{legs:running?'run':'stand',arms:running?'run':'down',frame:Math.floor(now/150)+(hash(m.who.name)&3),skin:runSkin(m.who),helmet:true,pants:batPants,flip:fl}))}
+    live=true;const q=px;add(q.y,()=>drawPlayer(wg,q.x+ox,q.y,bat,{legs:running?'run':'stand',arms:running?'run':'down',sp:.5,frame:now/150+(hash(m.who.name)&3),skin:runSkin(m.who),helmet:true,pants:batPants,flip:fl}))}
    // the dropped bat lies by the plate until the next hitter is in the box
-   {const u=(now-W.at)/(W.hold+400);if(u<1){const st=toPx(W.hand==='R'?-6:6,3);add(st.y-1,()=>{wg.globalAlpha=u>.8?(1-u)*5:1;drawBatFree(wg,st.x,st.y,(W.hand==='R'?-20:200)*RAD,W.bat||'#d9b07a',1);wg.globalAlpha=1})}else if(!live)S.bbWalk=null}
+   {const u=(now-W.at)/(W.hold+400);if(u<1){const st=toPx(W.hand==='R'?-6:6,3);add(st.y-1,()=>{wg.globalAlpha=u>.8?(1-u)*5:1;batFree(wg,st.x,st.y,(W.hand==='R'?-20:200)*RAD,W.bat||'#d9b07a',1);wg.globalAlpha=1})}else if(!live)S.bbWalk=null}
   }
   S.bases.forEach((b,k)=>{if(!b||wjog.has(b))return;const bb=BASES[k+1],nb=BASES[(k+2)%4],going=S.steal&&S.steal[k+1]&&ph==='pitch'&&S.pitch&&S.pitch.releaseAt;
    let Lf=leadNow(k+1,ph,now)/LEG;if(going){const sp=stealProg(k+1,now);Lf=Math.min(.97,sp.L+sp.run)}
@@ -283,9 +300,11 @@ function render(now){BALL_DRAWN=null;FGL.length=0;
     add(1e6,()=>{wg.save();wg.translate(ap.x,ap.y-4);wg.rotate(ang);wg.globalAlpha=on?1:.55+.25*Math.sin(now/300);wg.fillStyle=on?'#ffbf3c':'#f4f1e8';
      wg.beginPath();wg.moveTo(7,0);wg.lineTo(-1,-5);wg.lineTo(-1,-2);wg.lineTo(-6,-2);wg.lineTo(-6,2);wg.lineTo(-1,2);wg.lineTo(-1,5);wg.closePath();wg.fill();
      wg.strokeStyle='rgba(8,20,14,.8)';wg.lineWidth=1;wg.stroke();wg.restore();wg.globalAlpha=1})}
-   if(going){add(q.y,()=>drawPlayer(wg,q.x,q.y,bat,{legs:'run',arms:'run',frame:Math.floor(now/70)+k,skin:runSkin(b),helmet:true,pants:batPants,flip:nb.x<bb.x}));return}
+   const ro={skin:runSkin(b),helmet:true,pants:batPants},go=gaitO(gait('r'+b.name,lerp(bb.x,nb.x,Lf),lerp(bb.y,nb.y,Lf),now));
+   if(going){add(q.y,()=>drawRun(wg,q.x,q.y,bat,{...ro,arms:'run',...go,vx:nb.x-bb.x,vy:bb.y-nb.y}));return}
    S.runHit.push({x:q.x,y:q.y-9,who:b,k:k+1});
-   const off=Lf>0?0:7,back=ph==='call'&&Lf>0,shuf=!back&&Lf>0&&leadMoving(k+1,ph,now);add(q.y,()=>drawPlayer(wg,q.x+off,q.y,bat,{legs:back?'run':shuf?'shuffle':(live||Lf>0)?'ready':'stand',arms:back?'run':'down',frame:Math.floor(now/(shuf?150:110))+k,skin:runSkin(b),helmet:true,pants:batPants,flip:back}))});
+   const off=Lf>0?0:7,back=ph==='call'&&Lf>0,shuf=!back&&Lf>0&&leadMoving(k+1,ph,now);const cr=q12(easeTo('b'+k,live?1.5:Lf>0?1:.1,now,8)/2)*2,su=Math.floor((now/420+k*.3)%1*12)/12,bn=q12(.5+.5*Math.sin(now/190+k*2));
+   add(q.y,()=>back?drawRun(wg,q.x+off,q.y,bat,{...ro,arms:'run',sp:.5,ph:go.ph,vx:bb.x-nb.x,vy:nb.y-bb.y}):shuf?drawFig(wg,q.x+off,q.y,bat,ro,shufPose(su),'S'+su):drawFig(wg,q.x+off,q.y+(cr>.8?bn*.8:0),bat,ro,cr<=1?rigMix(FPOSE.stand,FPOSE.set,cr):rigMix(FPOSE.set,FPOSE.low,cr-1),'L'+cr))});
  }
  // batter
  const cb=curBatter(),hand=effHand(cb);
@@ -294,14 +313,15 @@ function render(now){BALL_DRAWN=null;FGL.length=0;
  if(flipping){const fs=play.flip||FLIPS[0],uu=Math.min(1,(t-wt)/fs.dur),sd=hand==='R'?1:-1;
   const fx=bx.x+sd*(4+uu*fs.d),fy=bx.y-12-Math.sin(Math.PI*uu)*fs.h+uu*12,spin=uu*Math.PI*2*fs.spins;
   const fa=fs.heli&&uu<1?0:(hand==='R'?0:Math.PI)+spin,ls=fs.heli&&uu<1?Math.cos(spin):1;
-  add(uu<1?1e6:bx.y+1,()=>drawBatFree(wg,fx,fy,fa,cb.bat||'#d9b07a',ls))}
+  add(uu<1?1e6:bx.y+1,()=>batFree(wg,fx,fy,fa,cb.bat||'#d9b07a',ls))}
  const sdB=batKey()===S.you?1:-1,deckP=toPx(sdB*38,-6);
  if(ph!=='title'&&ph!=='over'){
   if(!S.walkUp||S.walkUp.who!==cb){S.walkUp={who:cb,at:(S.walkUp?now+(S.koWalk?650:0):now-2000)};S.stance={vert:Math.random()<.55,ph:Math.random()*6}}
   const keepBat=inPlay&&play.res&&play.res.steal;// a pickoff or a steal: the batter stays put in the box
   const waitUp=inPlay&&ph==='result'&&!play.foul&&!keepBat&&S.mode!=='bp';if(waitUp)S.walkUp.at=now;
   const od=waitUp?cb:TEAMS[batKey()].lineup[((S.orderOf[batKey()]||0)+1)%9],wu=waitUp?1:(now-S.walkUp.at)/900;
-  if(od&&(od!==cb||waitUp)&&wu>=1&&S.mode!=='bp'){const sw=Math.sin(now/520+1.3);add(deckP.y,()=>{drawPlayer(wg,deckP.x,deckP.y,bat,{legs:'stand',arms:'bat',skin:runSkin(od),helmet:true,pants:batPants,flip:sdB<0});drawBat(wg,deckP.x,deckP.y,(sdB>0?125:55)*RAD+sw*.9,sdB>0?'R':'L',od.bat)})}
+  if(od&&(od!==cb||waitUp)&&wu>=1&&S.mode!=='bp'){add(deckP.y,()=>{const st=hitStyle(od),cy=(now+hash(od.name)%2000)%3600,T=cy>2300?(cy-2300)*.55-60:null,ld=cy>1700?ease(clamp((cy-1700)/500,0,1)):0,ho=effHand(od),P=hitPose(st,now,1,T>=0&&T!=null?1:ld,T!=null&&T>=0?clamp(T/45,0,1):0,T!=null&&T>=0?T:null),B=T!=null&&T>=0?hitBat(T):{A:-112-ld*28+Math.sin(now/300)*7*(1-ld),ls:.62};
+   drawHitter(wg,deckP.x,deckP.y,bat,{skin:runSkin(od),helmet:true,pants:batPants,flip:ho==='L'},P,B.A,B.ls,od.bat||'#d9b07a')})}
  }
  if(S.hbpFx&&now-S.hbpFx.at<800&&ph!=='title'){const f=S.hbpFx,e=(now-f.at)/800,sd=f.hand==='R'?-1:1;
   // hit by pitch: a jolt away from the plate, a hunched wince, then shaking it off
@@ -309,52 +329,39 @@ function render(now){BALL_DRAWN=null;FGL.length=0;
   add(st.y,()=>{drawPlayer(wg,st.x+jolt+shake,st.y+(e<.6?2:0),f.T,{legs:e<.6?'ready':'stand',arms:e<.5?'set':'down',skin:skinOf(f.who.name),helmet:true,pants:f.pants,flip:sd>0});})}
  if(S.koWalk){const kw=S.koWalk,u=(now-kw.at)/1700;if(u>=1||ph==='title')S.koWalk=null;else{
    const st=toPx(kw.hand==='R'?-3.2:3.2,0),D=toPx(kw.sd*84,14),k=ease(clamp(u*1.15-.1,0,1)),x=lerp(st.x,D.x,k),y=lerp(st.y,D.y,k);
-   add(y,()=>{drawPlayer(wg,x,y,kw.T,{legs:k>0&&k<1?'run':'stand',arms:'down',frame:Math.floor(now/190),skin:skinOf(kw.who.name),helmet:true,pants:kw.pants,flip:D.x<st.x});drawBat(wg,x,y,(D.x<st.x?235:-55)*RAD,D.x<st.x?'L':'R',kw.who.bat,.8)})}}
+   add(y,()=>{drawCarry(wg,x,y,kw.T,{frame:now/190,skin:skinOf(kw.who.name),helmet:true,pants:kw.pants,flip:D.x<st.x},kw.who.bat||'#d9b07a')})}}
  // walk-off: the home dugout empties and mobs the plate, jumping as they arrive
  if(S.celebr&&(ph==='over'||ph==='play'||ph==='result')){const ce=S.celebr,T=TEAMS[ce.k];
   for(const m of ce.mob){const u=clamp((now-ce.at-m.d)/m.dur,0,1);if(now-ce.at<m.d)continue;const k=ease(u);
    const x=lerp(m.sx,m.tx,k),y=lerp(m.sy,m.ty,k);const hop=u>=1?Math.abs(Math.sin((now-ce.at)/170+m.ph))*(5+m.hj):0;
-   add(y,()=>drawPlayer(wg,x,y-hop,T,{legs:u<1?'run':hop>2?'stand':'ready',arms:u<1?'run':(Math.sin((now-ce.at)/260+m.ph)>0?'cheer':'punch'),frame:Math.floor(now/150+m.ph),skin:m.sk,helmet:m.helmet,pants:m.pants,flip:u<1?m.tx<m.sx:Math.sin(now/600+m.ph)>0}))}}
+   add(y,()=>drawPlayer(wg,x,y-hop,T,{legs:u<1?'run':hop>2?'stand':'ready',arms:u<1?'run':(Math.sin((now-ce.at)/260+m.ph)>0?'cheer':'punch'),frame:now/150+m.ph,skin:m.sk,helmet:m.helmet,pants:m.pants,flip:u<1?m.tx<m.sx:Math.sin(now/600+m.ph)>0}))}}
  const walking=S.mode!=='bp'&&S.walkUp&&S.walkUp.who===cb&&now-S.walkUp.at<900&&ph!=='pitch'&&!inPlay;
  if(walking){const k=ease(clamp((now-S.walkUp.at)/900,0,1)),wx=lerp(deckP.x,bx.x,k),wy=lerp(deckP.y,bx.y,k);
-  add(wy,()=>{drawPlayer(wg,wx,wy,bat,{legs:'run',arms:'down',frame:Math.floor(now/170),skin:runSkin(cb),helmet:true,pants:batPants,flip:wx>bx.x});drawBat(wg,wx,wy,(hand==='R'?120:60)*RAD,hand,cb.bat,.8)})}
+  add(wy,()=>{drawCarry(wg,wx,wy,bat,{frame:now/150,skin:runSkin(cb),helmet:true,pants:batPants,flip:deckP.x>bx.x},cb.bat||'#d9b07a')})}
  const batterVisible=!walking&&(!inPlay||play.foul||play.bp||(play.res&&play.res.steal)||t<(hrPlay?wt+.6:.6));
  if(batterVisible){
   add(bx.y,()=>{
-   const sq=S.swing&&S.swing.bunt&&(ph==='pitch'||ph==='call'||(inPlay&&t<.6));
-   const sw=S.swing,st=S.stance||{vert:false,ph:0};
-   // the swing, as a righty sees it (a lefty is the mirror image): bat up over the back shoulder in the stance, drops
-   // into the slot behind him, whips through the zone (pointing at the plate at contact), then finishes high over the
-   // front shoulder. Angles are on screen, going around counter-clockwise; ls is how much of the bat's length shows
-   // (short = standing up toward the camera).
-   const mir=a=>hand==='R'?a:180-a;
-   let A=-112,ls=.6,legsB=flipping?'stand':'ready',armsB='bat',dx=0,ghost=null;
-   const pre=ph==='ready'||ph==='windup'||ph==='choose';
-   if(pre&&!flipping){const kk=ph==='windup'?S.pt/S.pitch.wind:0,bob=Math.sin(now/300+st.ph);
-    legsB=(ph==='windup'&&kk>.55)?'ready':(bob>-.1?'ready':'stand');
-    // waggle, then a small load (hands back, bat tipping toward the catcher) as the pitcher comes set
-    const load=ph==='windup'?clamp((kk-.5)/.4,0,1):0;A=-112-load*28+Math.sin(now/260+st.ph)*7*(1-load);ls=st.vert?.5:.6+load*.08}
-   else if(sw&&!sq&&(ph==='pitch'||ph==='call'||inPlay)){
-    const T=now-sw.at,pose=T=>{
-     if(T<0)return{A:-140,ls:.66};
-     if(T<50){const u=T/50,e=u*u;return{A:-140-e*92,ls:lerp(.66,1,u)}}           // drop into the slot
-     if(T<95){const u=(T-50)/45,e=u*u*(3-2*u);return{A:-232-e*128,ls:1}}       // whip through the zone
-     if(T<175){const u=(T-95)/80,e=1-(1-u)*(1-u);return{A:-360-e*148,ls:lerp(1,.58,e)}}// follow-through, up over the front shoulder
-     if(T<480)return{A:-508,ls:.58};
-     const u=clamp((T-480)/260,0,1),e=u*u*(3-2*u);return{A:lerp(-508,-472,e),ls:.58}};// relax the finish
-    const P0=pose(T);A=P0.A;ls=P0.ls;
-    legsB=T<12?'ready':T<95?'stride':'follow';dx=T<12?0:T<95?1:2;
-    // motion blur through the fast part of the swing
-    if(T>30&&T<150)ghost=[pose(T-10),pose(T-20),pose(T-30)]}
-   else if(ph==='pitch'&&!sw){A=-140+Math.sin(now/200)*3;ls=.66;legsB='ready'}
-   const sd=hand==='R'?1:-1,X=bx.x+dx*sd;
-   drawPlayer(wg,X,bx.y,bat,{legs:legsB,arms:flipping?(play.res.hr?(play.flip?play.flip.arms:'punch'):'down'):sq?'bunt':armsB,skin:runSkin(cb),helmet:true,flip:hand==='L'});
-   if(flipping){}
-   else if(sq)drawBat(wg,X,bx.y,(hand==='R'?-8:188)*RAD,hand,cb.bat,1);
-   else{if(ghost){wg.save();[.32,.18,.08].forEach((al,k)=>{wg.globalAlpha=al;drawBat(wg,X,bx.y,mir(ghost[k].A)*RAD,hand,cb.bat,ghost[k].ls)});wg.restore()}
-    drawBat(wg,X,bx.y,mir(A)*RAD,hand,cb.bat,ls)}
+   const sw=S.swing,st=S.stance||{vert:false,ph:0},hs=hitStyle(cb),col=cb.bat||'#d9b07a',ho={skin:runSkin(cb),helmet:true,pants:batPants,flip:hand==='L'},sd=hand==='R'?1:-1;
+   if(flipping){drawPlayer(wg,bx.x,bx.y,bat,{legs:'stand',arms:play.res.hr?(play.flip?play.flip.arms:'punch'):'down',skin:ho.skin,helmet:true,flip:ho.flip});return}
+   const sq=sw&&sw.bunt&&(ph==='pitch'||ph==='call'||(inPlay&&t<.6)),el=ph==='pitch'&&S.pitch&&S.pitch.releaseAt?(now-S.pitch.releaseAt)/S.pitch.travel:0;
+   // hands and weight go back as the pitcher lifts, the front foot comes down as the pitch does, and he settles back after a take
+   let load=0,str=0;const T=sw&&!sq&&(ph==='pitch'||ph==='call'||inPlay)?now-sw.at:null;
+   if(ph==='windup')load=ease(clamp((S.pt/S.pitch.wind-.5)/.45,0,1));
+   else if(ph==='pitch'){load=1;str=ease(clamp((el-.12)/.5,0,1))}
+   else if(ph==='call'&&!sw){const k=1-ease(clamp(S.pt/420,0,1));load=k;str=k}
+   else if(T!=null)load=str=1;
+   if(T!=null){load=1;str=Math.max(str,clamp(T/45,0,1))}
+   let P=hitPose(hs,now,st.ph,load,str,T,sw&&sw.miss),B=T!=null?hitBat(T):{A:-112-load*28+Math.sin(now/260+st.ph)*7*hs.wag*(1-load),ls:lerp(st.vert?.5:.6,.66,load)},ghost=null;
+   if(T>30&&T<150)ghost=[8,16,24,32].map((d,k)=>{const b=hitBat(T-d);return{h:hitPose(hs,now,st.ph,1,1,T-d).hands,A:b.A,ls:b.ls,a:[.36,.24,.14,.07][k]}});
+   if(sq){const k=ease(clamp((now-sw.at)/130,0,1));P=buntPose(k,P,now);B={A:lerp(-140,-8,k),ls:lerp(.66,1,k)}}
+   // a ball in play: he finishes, lets go of the bat and breaks out of the box into his first strides
+   const go=inPlay&&!play.foul&&!play.bp&&!hrPlay&&!(play.res&&play.res.steal)?clamp((t-.3)/.3,0,1):0;
+   if(go>0){const e=ease(go),h0=toPx(0,0),X=lerp(bx.x,h0.x+2,e*e),R1=runPose((t*2.1)%1,.75,'s',true,'run'),C0=[bx.x+sd*(P.hands[0]*1.3+3),bx.y+P.hands[1]*1.2-4],C1=[bx.x+8,bx.y+3],Q=rigMix(P,R1,clamp(go*2,0,1));if(go<.45){Q.bk=false;Q.look=1}
+    batFree(wg,lerp(C0[0],C1[0],e),lerp(C0[1],C1[1],e*e),(sd>0?-1:1)*(1-e)*2.4,col,1);
+    if(go<.4&&hand==='L')rigDraw(wg,X,bx.y,bat,ho,Q);else rigDraw(wg,X,bx.y,bat,{...ho,flip:false},hand==='L'?R1:Q);return}
+   drawHitter(wg,bx.x,bx.y,bat,ho,P,B.A,B.ls,col,ghost,sq&&now-sw.at>40);
   });
- }else if(!hrPlay){wg.fillStyle=cb.bat||'#d9b07a';wg.fillRect(Math.round(bx.x)+3,Math.round(bx.y)+3,11,1);wg.fillStyle='#5a3820';wg.fillRect(Math.round(bx.x)+3,Math.round(bx.y)+3,3,1)}
+ }else if(!hrPlay&&!S.koWalk){if(!(play&&play.res&&play.res.steal))batFree(wg,bx.x+8,bx.y+3,0,cb.bat||'#d9b07a',1)}
  // bullpens: relievers playing catch
  if(!bpv)[[1,TEAMS[S.you],'#eeeae0',0],[-1,TEAMS[S.opp],'#a9b0b5',1600]].forEach(([sd,T,pants,phs])=>{
   const pm=penSpot(sd,32),pc=penSpot(sd,38.2);const m=toPx(pm.x,pm.y),k=toPx(pc.x,pc.y);
@@ -393,6 +400,7 @@ function render(now){BALL_DRAWN=null;FGL.length=0;
   const inGlove=dv&&!play.bobble&&t>=dv.t-.03&&t<=dv.t+.95&&(!sg||sg.hold===dv.i||(!sg.thr&&sg.hold==null&&t>=sg.t1-.03));
   if(inGlove){const f=fpos(play,dv.i,t),fq=toPx(f.x,f.y),lf=t<dv.t?4:0;q={x:fq.x+dv.dir*15,y:fq.y-6-lf};hh=0}
   else if(sg&&sg.hold!=null&&t>=sg.t0&&t<=sg.t1){const G=FGL[sg.hold];if(G){q={x:G.x,y:G.y+1};hh=0}else{const f=fpos(play,sg.hold,t),fq=toPx(f.x,f.y);q={x:fq.x+4,y:fq.y-9};hh=0}}
+  else if(TREL&&sg&&sg===TREL.sg&&t>=sg.t0&&t<sg.t0+.13){const d=drawnBall(q,hh),e=(t-sg.t0)/.13;q={x:lerp(TREL.x,d.x,e),y:lerp(TREL.y,d.y,e)};hh=0}/* a throw leaves from his hand */
   else if(sg&&sg.air&&!play.foul&&!(play.res&&play.res.hr)&&t>=sg.t0&&t<=sg.t1){/* the last stretch of a throw or a catchable fly bends into the receiver's glove */
    const rc=rcvOf(play,sg,t);const u=(t-sg.t0)/Math.max(.01,sg.t1-sg.t0);
    if(rc!=null&&FGL[rc]){const e=ease(clamp((u-.72)/.28,0,1));if(e>0){const d=drawnBall(q,hh);q={x:lerp(d.x,FGL[rc].x,e),y:lerp(d.y,FGL[rc].y+1,e)};hh=0}}}
@@ -458,7 +466,7 @@ function render(now){BALL_DRAWN=null;FGL.length=0;
 
 // ---- the ball finds the glove ----
 // FGL[i]: where fielder i's glove is drawn this frame (screen px). A throw or catchable ball ends in it, and a held ball sits in it.
-const FGL=[];
+const FGL=[];let TREL=null;
 // who's receiving this ball: the fielder standing where it's going, at the moment it gets there
 function rcvOf(play,sg,t){if(sg.rcv!==undefined)return sg.rcv;let best=null,bd=9;
  for(let i=0;i<9;i++){const p=fpos(play,i,sg.t1),d=dist(p,sg.to);if(d<bd){bd=d;best=i}}return sg.rcv=best}

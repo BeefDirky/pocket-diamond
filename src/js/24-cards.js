@@ -41,11 +41,11 @@ function cardArt(c,tk){const key=c.id+(tk?'@'+tk:'');if(ART[key])return ART[key]
  const v=hash(c.id)%3;
  if(c.pit){
   const o={legs:v===2?'kick':'stride',arms:v===2?'set':(p.slot==='side'?'relside':'release'),skin:sk,pants:'#eeeae0',flip:flipL,glove:true};
-  drawPlayer(g,16,36,T,o);
- }else if(p.spd>=80&&v!==0){drawPlayer(g,16,36,T,{legs:'run',arms:'run',frame:1,skin:sk,pants:'#eeeae0',helmet:true,flip:flipL})}
- else if(p.pow>=80&&v===2){drawPlayer(g,16,36,T,{legs:'stand',arms:'punch',skin:sk,pants:'#eeeae0',helmet:true,flip:flipL});drawBatFree(g,flipL?8:24,20,flipL?2.4:.7,p.bat||'#d9b07a',1)}
- else if(p.def>=82&&v===1){drawPlayer(g,16,36,T,{legs:'ready',arms:'catch',skin:sk,pants:'#eeeae0',flip:flipL,glove:true})}
- else{drawPlayer(g,16,36,T,{legs:'stride',arms:'bat',skin:sk,pants:'#eeeae0',helmet:true,flip:flipL});const h=p.hand==='L'?'L':'R';drawBat(g,16,36,(h==='R'?-40:220)*RAD,h,p.bat||'#d9b07a')}
+  drawPlayerRaw(g,16,36,T,o);
+ }else if(p.spd>=80&&v!==0){drawPlayerRaw(g,16,36,T,{legs:'run',arms:'run',frame:1,skin:sk,pants:'#eeeae0',helmet:true,flip:flipL})}
+ else if(p.pow>=80&&v===2){drawPlayerRaw(g,16,36,T,{legs:'stand',arms:'punch',skin:sk,pants:'#eeeae0',helmet:true,flip:flipL});drawBatFree(g,flipL?8:24,20,flipL?2.4:.7,p.bat||'#d9b07a',1)}
+ else if(p.def>=82&&v===1){drawPlayerRaw(g,16,36,T,{legs:'ready',arms:'catch',skin:sk,pants:'#eeeae0',flip:flipL,glove:true})}
+ else{drawPlayerRaw(g,16,36,T,{legs:'stride',arms:'bat',skin:sk,pants:'#eeeae0',helmet:true,flip:flipL});const h=p.hand==='L'?'L':'R';drawBat(g,16,36,(h==='R'?-40:220)*RAD,h,p.bat||'#d9b07a')}
  g.restore();
  // motion dust
  g.fillStyle='rgba(244,241,232,.5)';for(let k=0;k<5;k++)g.fillRect(8+Math.floor(rr()*48),66+Math.floor(rr()*10),2,1);

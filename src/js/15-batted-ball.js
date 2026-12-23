@@ -74,7 +74,7 @@ function ambient(play){
   go(2,B1);go(4,B3);
   if(!play.fk[5])go(5,B2);else go(3,B2);
   go(3,{x:lerp(POS[3].x,bp.x,.25),y:lerp(POS[3].y,bp.y,.25)});
-  go(1,on?{x:0,y:-1}:{x:30,y:14},.9,.1);
+  go(1,on?{x:0,y:-1}:{x:36,y:14},.9,on?.1:.6);
   go(0,!air&&bp.x>15?{x:34,y:52}:{x:lerp(0,bp.x,.2),y:lerp(58,bp.y,.2)},.9);
   go(8,{x:96,y:44},.9);go(7,{x:0,y:178},.9);go(6,{x:-92,y:52},.85,.15);
  }
