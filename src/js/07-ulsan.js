@@ -179,7 +179,8 @@ function buildField(){H_NIGHT=false;
  }
  // seat fans on a grid over seat pixels
  FANS=[];
- if(ST.bowl){// the bowl parks: a fan on (nearly) every seat, sitting on the row's centre line, one per 5px cell so they pack like a real crowd
+ if(ST.bowl==='halla')FANS=[];
+ else if(ST.bowl){// the bowl parks: a fan on (nearly) every seat, sitting on the row's centre line, one per 5px cell so they pack like a real crowd
   for(let cy=0;cy<H-5;cy+=5)for(let cx=0;cx<W-5;cx+=5){let px=-1,py=-1;for(const[ox,oy]of[[2,2],[1,2],[3,2],[2,1],[2,3],[1,1],[3,3],[1,3],[3,1],[0,2],[4,2],[2,0],[2,4]]){const i=(cy+oy)*W+cx+ox;if(seatMask[i]===5){px=cx+ox;py=cy+oy;break}}
    if(px<0)continue;const ang=Math.atan2(px-HX,HY-py)/RAD,bh=Math.abs(ang)>128;if(rng()>(bh?.95:.8))continue;const j=(py*W+px)*4;FANS.push({x:px,y:py,bg:`rgb(${d[j]},${d[j+1]},${d[j+2]})`,ang,sm:1})}}
  else for(let py=5;py<H-5;py+=8)for(let px=5;px<W-5;px+=8){

@@ -63,6 +63,7 @@ function buildSigns(){
   TOWERS.push({x:tx*K,y:ty*K,kx:tx,ky:ty,a});
  });
  // (the city mural billboard was retired; the neighborhood outside the park carries the city now)
+ if(ST.bowl==='halla')pxCrisp(c);
  return c;
 }
 

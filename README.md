@@ -44,3 +44,7 @@ every 2 s, so dropped messages heal; a player only counts as gone after 12 s of 
 ## Clubs
 
 Seoul Supers · Busan Seagulls · Suwon Wizards · Daejeon Bears · Gwangju Cats · Changwon Rexes · Incheon Cosmos · Daegu Kings · Ulsan Whales · Jeju Tangerines
+
+## Credits
+
+Pixel lettering at Halla Field: a glyph subset of [Galmuri](https://github.com/quiple/galmuri) by Lee Minseo (quiple), SIL Open Font License 1.1.

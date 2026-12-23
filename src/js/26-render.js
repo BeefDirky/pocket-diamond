@@ -114,7 +114,7 @@ function drawDugoutCrew(g,now){
    out.push({p:at(lx,2),hop,legs,arms,frame:now/230+j,sp:.3,flip:vel*sd<0,skin:skinFor(5+j)})}
   out.sort((u,v)=>u.p.y-v.p.y).forEach(o=>drawPlayer(g,o.p.x,o.p.y-o.hop,T,{legs:o.legs,arms:o.arms,frame:o.frame,sp:.35,skin:o.skin,pants,flip:o.flip}));
  })}
-function drawFlags(g,now){
+function drawFlags(g,now){if(ST&&ST.bowl==='halla')return;/* (they fly on its scoreboard) */
  const xs=[298,320,342,364,596,618,640,662];
  const dj=ST&&ST.bowl==='bread';/* Bread Bowl Park: the league's flags fly along the standing decks behind the bullpens, five a side (the cave and the boards stand where the usual row goes) */
  ORDER.forEach((k,n)=>{const T=TEAMS[k];let x=xs[n],y=3;if(dj){const p=oXY((n<5?-1:1)*(30.6+(n%5)*2.9),23.5);x=Math.round(p.x/K);y=Math.round(p.y/K)-14}
@@ -151,7 +151,7 @@ const FLIPS=[{n:'spin',h:32,d:24,spins:3,dur:1.1,arms:'punch'},{n:'helicopter',h
 const SHOE='#1b1b1e',GLOVE='#7a4a24',BELT='#2a2a2e',GEAR='#2f3036';
 const KMAP=['1001','1010','1100','1010','1001'];
 function spawnFlash(n){if(S.mode==='bp'&&S.phase!=='title')return;if(S.night)n=n>=10?n*4:Math.ceil(n*.5);for(let k=0;k<n&&FANS.length;k++){const f=FANS[(Math.random()*FANS.length)|0];S.flashes.push({x:f.x+((Math.random()*5)|0)-2,y:f.y-4,t:performance.now()})}}
-function drawCrowdLife(g,now){
+function drawCrowdLife(g,now){if(ST.bowl==='halla'&&HA_CR)return haCrowdLife(g,now);
  const cheer=now<S.cheerUntil;
  // fans popping up out of their seats
  for(const f of S.fidg)g.drawImage(CROWD_B,f.x-5,f.y-11,10,15,f.x-5,f.y-11,10,15);
@@ -200,7 +200,7 @@ function updateLife(dt,now){
  const cheer=now<S.cheerUntil;
  const rate=(cheer?.04:.005)*dt*(S.night?(cheer?2.5:.6):1);let n=rate;while(n>0){if(Math.random()<Math.min(1,n))spawnFlash(1);n-=1}
  S.flashes=S.flashes.filter(f=>now-f.t<160);
- if(Math.random()<dt/(cheer?25:180)){const f=FANS[(Math.random()*FANS.length)|0];S.fidg.push({x:f.x,y:f.y,until:now+rand(500,2400)})}
+ if(Math.random()<dt/(cheer?25:180)){const f=FANS[(Math.random()*FANS.length)|0];S.fidg.push({x:f.x,y:f.y,f,until:now+rand(500,2400)})}
  S.fidg=S.fidg.filter(f=>now<f.until);
  // beach ball wanders between nearby fans
  if(!S.bb){const f=FANS[(Math.random()*FANS.length)|0];S.bb={x:f.x,y:f.y,tx:f.x,ty:f.y,ph:0}}

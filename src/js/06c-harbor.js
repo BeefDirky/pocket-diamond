@@ -36,7 +36,7 @@ const H_THEMES={
   pal:{pad1:'#14244e',pad2:'#182b5c',pad3:'#f4ead8',pad4:'#d0202e',seam:'#0a1230',wallY:'#d0202e',led1:'#ff5a5a',led2:'#fff0e0',led3:'#3b5cae',ledD:'#0c1430',
    fTop:'#c9d0d8',fTop2:'#bcc4ce',mull:'#1c2a4a',glass:'#2c4468',glass2:'#243a5a',glassN:'#ffc46a',glassN2:'#ffb04a',fEdge:'#1a2238',par:'#39425a',gate:'#16203a',gateN:'#ffd08a',
    roof:'#d0d5dc',roof2:'#c3c9d2',rib:'#8a94a2',roofEdge:'#eef1f5',gutter:'#2a3040',conc:'#262c3c',rail:'#d6dae2',railD:'#3a4258',wallCap:'#b9c0cc',wallCap2:'#7c8494'}},
- halla:{dk:{L:[[52,0],[60,20],[78,62],[108,106],[148,146],[180,166]],R:[[48,0],[56,22],[76,66],[110,108],[148,148],[180,166]]},roof:[72,70,181],gates:[-140,140,-104,104],halla:true,roofIn:.58,facT:1.5,
+ halla:{dk:{L:[[52,0],[60,20],[78,62],[108,106],[148,146],[180,166]],R:[[48,0],[56,22],[76,66],[110,108],[148,148],[180,166]]},roof:[72,70,999],gates:[-140,140,-104,104],halla:true,roofIn:.58,facT:1.5,
   seats:[['#e87a1c','#d76c15'],['#f29a30','#e28b24'],['#d9641a','#c85a15']],seatU:[[47,122,58],[40,106,50]],cheer:1,
   pal:{pad1:'#363538',pad2:'#403f42',pad3:'#fff4e0',pad4:'#f28a1e',seam:'#19181b',wallY:'#ff9a24',led1:'#ffa534',led2:'#fff0d0',led3:'#3f9a4a',ledD:'#2a1a08',
    fTop:'#4d4b50',fTop2:'#454348',mull:'#19181b',glass:'#2c3436',glass2:'#343e40',glassN:'#ffbe62',glassN2:'#ffae48',fEdge:'#19181b',par:'#6d5429',gate:'#1c1b1e',gateN:'#ffd48a',
@@ -177,14 +177,15 @@ function hBowl(x,y,wx,wy,d,D,phi,lo){const ha=Math.atan2(x,y)/RAD,rh=Math.hypot(
  const RI=Math.min(fac,D*hRoofIn(phi)),up=clamp((D-40)/40,0,1),L1=lerp(RI,Math.min(RI,D*.44),up),C1=L1+7*up,U0=C1+1.6*up;
  // stairs run straight up the bowl, square to the rows: spaced along the row direction (not fanned out from home plate)
  const AL=hAlong(x,y),step=27,sStep=upper=>(((AL.s+(upper?step/2:0))%step)+step)%step;
- const seat=(d0,upper)=>{const t=(d-d0)/2.4,row=Math.floor(t),fr=t-row,m=sStep(upper),dm=Math.abs(m-step/2);
+ const hs=TH.halla?haSub(x,y,d,AL):1,seat=(d0,upper)=>{const t=(d-d0)/(TH.halla?HA_ROW/hs:2.4),row=Math.floor(t),fr=t-row,m=sStep(upper),dm=Math.abs(m-step/2);
   if(dm<1.3)return upper?hMul(HB.rail,.82):HB.rail;// stairs
   if(dm<1.9)return upper?[20,26,34]:[30,38,48];// their edges
+  if(TH.halla){H_SEAT=true;H_ROWF=fr;return haSeatCol(x,y,upper,fr,AL)}
   if(fr>.76)return upper?[22,28,36]:[34,42,52];H_SEAT=true;H_ROWF=fr;return hSeat(ha,row,upper,TH.sym?(AL.piece===2?1:AL.piece)*100+Math.floor(Math.abs(AL.s)/(step*3)):AL.piece*100+Math.floor((AL.s+(upper?step/2:0))/(step*3)))};// a mirrored park picks each section's colour from its distance off the centre line
  let c;
  const roofPx=k=>{if(k<.8)return HB.gutter;if(k<1.8)return HB.roofEdge;if(d>fac-1.4)return HB.gutter;const m=((sF%10)+10)%10;if(m<1)return HB.rib;return (Math.floor(sF/10)&1)?HB.roof:HB.roof2};
  if(d<L1){c=seat(lo,false);if(D>70&&d>L1-9)c=hMul(c,.5+.3*clamp((L1-d)/9,0,1))}// the upper deck's overhang shades the back rows
- else if(d<C1){const p=vPerson(wx,wy,12);if(p)return hMul(p,.6);if(H_NIGHT&&!TH.halla&&((Math.floor(sF/9)+Math.floor(d))&7)===0){H_EMIS=true;return HB.concLit}return (n&3)?HB.conc:hMul(HB.conc,.85)}
+ else if(d<C1){const p=TH.halla?null:vPerson(wx,wy,12);if(p)return hMul(p,.6);if(H_NIGHT&&!TH.halla&&((Math.floor(sF/9)+Math.floor(d))&7)===0){H_EMIS=true;return HB.concLit}if(TH.halla)return haConc(d-L1,C1-L1,haAlong(phi,x,y));return (n&3)?HB.conc:hMul(HB.conc,.85)}
  else if(d<U0){const m=((sF%6)+6)%6;H_EMIS=H_NIGHT;if((d<C1+.4||d>U0-.3)&&!TH.halla)return HB.ledD;return m<2?HB.led1:m<4?HB.led2:HB.led3}
  else if(d<RI){c=seat(U0,true);if(RI<fac&&d>RI-13)c=hMul(c,.42+.36*clamp((RI-d)/13,0,1))}// the roof's shadow on the top rows
  else{const k=d-RI;if(TH.steel)return sRoof(k,fac-RI,phi,sF,()=>seat(U0,true));if(TH.brick)return bRoof(k,fac-RI,phi,sF,()=>seat(U0,true));if(TH.orbit)return oRoof(k,fac-RI,phi,sF);if(TH.mudung)return mRoof(k,fac-RI,phi,sF,()=>seat(U0,true));if(TH.bread)return djRoof(k,fac-RI,phi,sF,()=>seat(U0,true));if(TH.halla)return haRoof(k,fac-RI,phi,haAlong(phi,x,y),()=>seat(U0,true));
@@ -374,15 +375,16 @@ function hCafe(g,x,y,ang,sc){g.save();g.translate(x,y);g.rotate(ang);if(sc)g.sca
  for(let k=0;k<w;k+=4){g.fillStyle=(k/4)&1?'#f4f6fa':'#2f6fd0';g.fillRect(-w/2+k,h/2-7,4,6)}g.fillStyle='rgba(0,0,0,.18)';g.fillRect(-w/2,h/2-1,w,1);// the striped awning over the counter
  g.restore()}
 function hDecor(g){
+ if(H_THEME==='halla'){haDecor(g);return}
  if(H_THEME==='harbor')for(const p of hSpots()){if(p.kind==='cafe')hCafe(g,p.x,p.y,p.ang,p.sc);else hParasol(g,p.x,p.y,p.col,p.sc)}
  // the wall: club and sponsor boards painted on the pads, distances at the poles, the gaps and dead centre
  const wallAt=th=>fenceDist(th)-4.6;// the middle of the padded face, just inside the fence
  g.save();g.textAlign='center';g.textBaseline='middle';
  const paint=(th,txt,col,font)=>{const p=hW(th,wallAt(th));g.save();g.translate(p.x,p.y);g.rotate(th*RAD);g.font=font;g.fillStyle='rgba(0,0,0,.35)';g.fillText(txt,1,1);g.fillStyle=col;g.fillText(txt,0,0);g.restore()};
- const ADS=H_THEME==='fortress'?F_ADS:H_THEME==='steel'?S_ADS:H_THEME==='brick'?B_ADS:H_THEME==='orbit'?O_ADS:H_THEME==='mudung'?M_ADS:H_THEME==='bread'?D_ADS:H_THEME==='halla'?HA_ADS:H_ADS;[-36,-30,-15,-8,8,15,30,36].forEach((th,i)=>{const[t,c]=ADS[i%ADS.length];paint(th,t,c,/[A-Z]/.test(t)?'bold 12px "Pixelify Sans", monospace':'14px Jua, sans-serif')});
- [[-42.5,DIMS[0]],[-22,DIMS[1]],[0,DIMS[2]],[22,DIMS[3]],[42.5,DIMS[4]]].forEach(([th,v])=>paint(th,v+'',H_THEME==='fortress'?'#ffd23f':H_THEME==='steel'?'#e2b93a':H_THEME==='brick'?'#ffcc48':H_THEME==='orbit'?'#f4f1f8':H_THEME==='mudung'?'#ffd23f':H_THEME==='bread'?'#f4ead8':H_THEME==='halla'?'#ffd23f':'#ffffff','bold 15px "Pixelify Sans", monospace'));
+ const ADS=H_THEME==='fortress'?F_ADS:H_THEME==='steel'?S_ADS:H_THEME==='brick'?B_ADS:H_THEME==='orbit'?O_ADS:H_THEME==='mudung'?M_ADS:H_THEME==='bread'?D_ADS:H_ADS;[-36,-30,-15,-8,8,15,30,36].forEach((th,i)=>{const[t,c]=ADS[i%ADS.length];paint(th,t,c,/[A-Z]/.test(t)?'bold 12px "Pixelify Sans", monospace':'14px Jua, sans-serif')});
+ [[-42.5,DIMS[0]],[-22,DIMS[1]],[0,DIMS[2]],[22,DIMS[3]],[42.5,DIMS[4]]].forEach(([th,v])=>paint(th,v+'',H_THEME==='fortress'?'#ffd23f':H_THEME==='steel'?'#e2b93a':H_THEME==='brick'?'#ffcc48':H_THEME==='orbit'?'#f4f1f8':H_THEME==='mudung'?'#ffd23f':H_THEME==='bread'?'#f4ead8':'#ffffff','bold 15px "Pixelify Sans", monospace'));
  g.restore();
- if(H_THEME!=='harbor'){(H_THEME==='steel'?sDecor:H_THEME==='brick'?bDecor:H_THEME==='orbit'?oDecor:H_THEME==='mudung'?mDecor:H_THEME==='bread'?djDecor:H_THEME==='halla'?haDecor:fDecor)(g);return}
+ if(H_THEME!=='harbor'){(H_THEME==='steel'?sDecor:H_THEME==='brick'?bDecor:H_THEME==='orbit'?oDecor:H_THEME==='mudung'?mDecor:H_THEME==='bread'?djDecor:fDecor)(g);return}
  // benches facing the water round the cove, and lamp posts
  for(let a=-180;a<180;a+=5.5){const ar=a*RAD,R=hCoveR(H_COVE_C.x+Math.sin(ar),H_COVE_C.y+Math.cos(ar))+15.5,x=H_COVE_C.x+Math.sin(ar)*R,y=H_COVE_C.y+Math.cos(ar)*R;if(!hEastLand(x,y))continue;
   const p={x:HX+x/FT,y:HY-y/FT};g.save();g.translate(p.x,p.y);g.rotate(-ar+Math.PI/2);g.fillStyle='rgba(0,0,0,.25)';g.fillRect(-6,1,13,4);g.fillStyle='#8a5a32';g.fillRect(-7,-2,14,3);g.fillStyle='#a8743f';g.fillRect(-7,-2,14,1);g.restore()}

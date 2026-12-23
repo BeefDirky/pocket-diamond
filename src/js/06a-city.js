@@ -31,7 +31,7 @@ function insidePoly(P,x,y){let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++
 // far enough to see the neighborhood. Copying it into a fresh canvas that's never read keeps it on the card.
 function gpuCopy(src){const c=document.createElement('canvas');c.width=src.width;c.height=src.height;c.getContext('2d').drawImage(src,0,0);return c}
 function outsideFor(){const key=S.you+(S.night?'n':'d')+(S.mode==='bp'&&S.phase!=='title'?'e':'')+(STADIUMS[S.you]?STADIUMS[S.you].dims.join(','):'');
- if(OUT_KEY!==key){PARK_OUTLINE=parkOutline();const hit=OUT_CACHE.get(key);if(hit){OUT_CV=hit[0];OUT_FEATHER=hit[1]}else{OUT_CV=gpuCopy(buildOutside(S.you,!!S.night,S.mode==='bp'&&S.phase!=='title'));OUT_FEATHER=ST.bowl?null:buildFeather(OUT_CV);/* the bowl parks paint both layers from one function, so they meet with no fade */OUT_CACHE.set(key,[OUT_CV,OUT_FEATHER]);if(OUT_CACHE.size>2)OUT_CACHE.delete(OUT_CACHE.keys().next().value)}OUT_KEY=key}return OUT_CV}
+ if(OUT_KEY!==key){PARK_OUTLINE=parkOutline();const hit=OUT_CACHE.get(key);if(hit){OUT_CV=hit[0];OUT_FEATHER=hit[1]}else{OUT_CV=gpuCopy(buildOutside(S.you,!!S.night,S.mode==='bp'&&S.phase!=='title'));OUT_FEATHER=ST.bowl?null:buildFeather(OUT_CV);if(ST.bowl==='halla')haStripsFor();/* the bowl parks paint both layers from one function, so they meet with no fade */OUT_CACHE.set(key,[OUT_CV,OUT_FEATHER]);if(OUT_CACHE.size>2)OUT_CACHE.delete(OUT_CACHE.keys().next().value)}OUT_KEY=key}return OUT_CV}
 // the last two neighborhoods built (a day/night switch or a quick back-and-forth costs nothing the second time)
 const OUT_CACHE=new Map();
 // the park buffer's straight edges would show as a seam where the extended stands begin: this overlay fades the
@@ -45,6 +45,7 @@ function buildFeather(src){const e=EXT_M,c=document.createElement('canvas');c.wi
  g.globalCompositeOperation='destination-in';g.beginPath();PARK_OUTLINE.forEach((q,i)=>g[i?'lineTo':'moveTo']((q.x+e.mx)/2,(q.y+e.my)/2));g.closePath();g.fill();
  return c}
 function buildOutside(k,night,empty){// empty: batting practice, nobody in the seats
+ if(STADIUMS[k].bowl==='halla')return haOutside(k,night);
 H_CITYN.apt=H_CITYN.school=H_CITYN.park=H_CITYN.com=0;
  const e=EXT_M,CW=Math.round((W+2*e.mx)/2),CH=Math.round((H+2*e.my)/2),c=document.createElement('canvas');c.width=CW;c.height=CH;const g=c.getContext('2d');
  const rr=mulberry32(hash(k+'-outside')),R=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
@@ -192,14 +193,14 @@ if(STADIUMS[k].bowl){H_NIGHT=night;// the sea, the shipyard shore and the pier, 
  
   // the crowd: same grid and density as the park, same club colors, drawn at this layer's half scale
   const home=TEAMS[k],away=TEAMS[S.opp]||home,misc=['#e8d7c3','#f1ecdc','#6c7a86','#a8c6d8','#2b2b30','#c9a0dc','#7fbf6a','#d98c8c','#f4d58d'].map(hexRGB);
-  const hj=hexRGB(home.jersey),hf=home.fan?hexRGB(home.fan):null,hc=hexRGB(home.cap),aj=hexRGB(away.fan||away.jersey),ac=hexRGB(away.cap),sks=SKINS.map(hexRGB),hairs=['#2a1d14','#4a3020','#7a5230','#1a1a1a','#8a8a8a'].map(hexRGB),shadeC=c=>c.map(v=>v*.78|0);
+  const hj=hexRGB(home.jersey),hc=hexRGB(home.cap),aj=hexRGB(away.fan||away.jersey),ac=hexRGB(away.cap),sks=SKINS.map(hexRGB),hairs=['#2a1d14','#4a3020','#7a5230','#1a1a1a','#8a8a8a'].map(hexRGB),shadeC=c=>c.map(v=>v*.78|0);
   const px4=(x,y,c)=>{if(x<0||y<0||x>=CW||y>=CH)return;const i=y*CW+x;if(md[i*4+3]<128)return;put(i,c)};
   const g0x=((5+e.mx)/2)%4,g0y=((5+e.my)/2)%4;
   const cells=[];if(!empty&&ST.bowl){for(let cy=2;cy<CH-4;cy+=3)for(let cx=2;cx<CW-4;cx+=3){for(const[ox,oy]of[[1,1],[0,1],[2,1],[1,0],[1,2],[0,0],[2,2]]){const i=(cy+oy)*CW+cx+ox;if(seatM[i]===5){cells.push([cx+ox,cy+oy]);break}}}}
   else if(!empty)for(let py=g0y|0;py<CH-2;py+=4)for(let px=g0x|0;px<CW-2;px+=4){const i=py*CW+px;if(seatM[i]&&seatM[i-1]&&seatM[i+1])cells.push([px,py])}
   for(const[px,py]of cells){const i=py*CW+px;if(px>bx0+4&&px<bx1-4&&py>by0+4&&py<by1-4)continue;const bh=Math.abs(Math.atan2(wX(px)-HX,HY-wY(py))/RAD)>128;if(!bh&&rr()>(ST.bowl?.8:.88))continue;// full rows behind the plate
    const wx=wX(px),wy=wY(py),ang=Math.atan2(wx-HX,HY-wy)/RAD,awaySide=ang<-50&&ang>-135,pr=rr(),pH=awaySide?.28:.6,pA=awaySide?.45:.1;
-   let sh,cap=null;if(pr<pH){sh=hf&&rr()<.68?hf:hj;if(rr()<.5)cap=hc}else if(pr<pH+pA){sh=aj;if(rr()<.5)cap=ac}else sh=misc[(rr()*misc.length)|0];
+   let sh,cap=null;if(pr<pH){sh=hj;if(rr()<.5)cap=hc}else if(pr<pH+pA){sh=aj;if(rr()<.5)cap=ac}else sh=misc[(rr()*misc.length)|0];
    const sk=sks[(rr()*sks.length)|0];
    px4(px-1,py,sh);px4(px,py,sh);px4(px+1,py,sh);px4(px-1,py+1,shadeC(sh));px4(px,py+1,shadeC(sh));px4(px+1,py+1,shadeC(sh));
    px4(px,py-1,sk);px4(px,py-2,cap||hairs[(rr()*hairs.length)|0]);if(rr()<.5)px4(px-1,py-1,sk)}
@@ -213,10 +214,10 @@ if(STADIUMS[k].bowl){H_NIGHT=night;// the sea, the shipyard shore and the pier, 
   if(ST.bowl){{const L=document.createElement('canvas');L.width=CW;L.height=CH;const lg=L.getContext('2d');lg.setTransform(.5,0,0,.5,e.mx/2,e.my/2);hDecor(lg);
     if(night){const M=document.createElement('canvas');M.width=CW;M.height=CH;M.getContext('2d').drawImage(L,0,0);lg.setTransform(1,0,0,1,0,0);lg.globalCompositeOperation='multiply';lg.fillStyle='#5a6494';lg.fillRect(0,0,CW,CH);lg.globalCompositeOperation='destination-in';lg.drawImage(M,0,0)}g.drawImage(L,0,0)}
    // the shore's buildings, ships and the gate, drawn by day and then lit like the rest of this layer
-   const L=document.createElement('canvas');L.width=CW;L.height=CH;const lg=L.getContext('2d');(ST.harbor?drawHarbor:ST.bowl==='steel'?drawSteel:ST.bowl==='brick'?drawBrick:ST.bowl==='orbit'?drawOrbit:ST.bowl==='mudung'?drawMudung:ST.bowl==='bread'?drawBread:ST.bowl==='halla'?drawHalla:drawFortress)(lg,k,false,CW,CH,cx,cy,OL,e);
+   const L=document.createElement('canvas');L.width=CW;L.height=CH;const lg=L.getContext('2d');(ST.harbor?drawHarbor:ST.bowl==='steel'?drawSteel:ST.bowl==='brick'?drawBrick:ST.bowl==='orbit'?drawOrbit:ST.bowl==='mudung'?drawMudung:ST.bowl==='bread'?drawBread:drawFortress)(lg,k,false,CW,CH,cx,cy,OL,e);
    if(night){const M=document.createElement('canvas');M.width=CW;M.height=CH;M.getContext('2d').drawImage(L,0,0);lg.globalCompositeOperation='multiply';lg.fillStyle='#5a6494';lg.fillRect(0,0,CW,CH);lg.globalCompositeOperation='destination-in';lg.drawImage(M,0,0)}
    g.drawImage(L,0,0);if(night&&ST.harbor)drawHarborGlow(g,cx,cy,OL);
    // the lit windows and lamps keep their own colour at night: draw the night version and lay over just its warm light
-   if(night&&!ST.harbor){const N=document.createElement('canvas');N.width=CW;N.height=CH;const ng=N.getContext('2d');(ST.bowl==='steel'?drawSteel:ST.bowl==='brick'?drawBrick:ST.bowl==='orbit'?drawOrbit:ST.bowl==='mudung'?drawMudung:ST.bowl==='bread'?drawBread:ST.bowl==='halla'?drawHalla:drawFortress)(ng,k,true,CW,CH,cx,cy,OL,e);
+   if(night&&!ST.harbor){const N=document.createElement('canvas');N.width=CW;N.height=CH;const ng=N.getContext('2d');(ST.bowl==='steel'?drawSteel:ST.bowl==='brick'?drawBrick:ST.bowl==='orbit'?drawOrbit:ST.bowl==='mudung'?drawMudung:ST.bowl==='bread'?drawBread:drawFortress)(ng,k,true,CW,CH,cx,cy,OL,e);
     const id=ng.getImageData(0,0,CW,CH),dd=id.data;for(let i=0;i<dd.length;i+=4){if(!(dd[i+3]>200&&dd[i]>190&&dd[i+1]>120&&dd[i+2]<170&&dd[i]-dd[i+2]>70))dd[i+3]=0}ng.putImageData(id,0,0);g.drawImage(N,0,0)}}
 return c}
