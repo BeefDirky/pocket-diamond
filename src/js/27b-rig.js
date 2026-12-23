@@ -69,9 +69,9 @@ function batAt(g,hx,hy,ang,col,ls,rim){const m=g.getTransform();if(m.a!==1||m.d!
  if(!c){if(BSPR.size>500)BSPR.clear();c=document.createElement('canvas');c.width=c.height=56;batRaw(c.getContext('2d'),28,28,a*3*RAD,col,l/16,rim);BSPR.set(key,c)}
  g.drawImage(c,Math.round(hx)-28,Math.round(hy)-28)}
 function batRaw(g,hx,hy,ang,col,ls,rim){col=col||'#d9b07a';const L=Math.max(6,Math.round(17*(ls==null?1:ls))),cx=Math.cos(ang),cy=Math.sin(ang)*.85,lt=rshade(col,.3),dk=rshade(col,-.28);
- const at=(k,fn)=>{const f=k/L,w=f<.3?1:f<.5?2:3;fn(Math.round(hx+cx*k-w/2),Math.round(hy+cy*k-w/2),w,f)};
+ const at=(k,fn)=>{const f=k/L,w=f<.42?1:2;fn(Math.round(hx+cx*k-w/2),Math.round(hy+cy*k-w/2),w,f)};
  if(rim!==0)for(let k=-2;k<=L;k++)at(k,(X,Y,w)=>{g.fillStyle=INK;g.fillRect(X-1,Y,w+2,w);g.fillRect(X,Y-1,w,w+2)});
- for(let k=-2;k<=L;k++)at(k,(X,Y,w,f)=>{g.fillStyle=f<.28?'#3a3029':col;g.fillRect(X,Y,w,w);if(w>2&&rim!==0){g.fillStyle=lt;g.fillRect(X,Y,1,1);g.fillStyle=dk;g.fillRect(X+w-1,Y+w-1,1,1)}})}
+ for(let k=-2;k<=L;k++)at(k,(X,Y,w,f)=>{g.fillStyle=f<.28?'#3a3029':col;g.fillRect(X,Y,w,w);if(w>1&&rim!==0){g.fillStyle=lt;g.fillRect(X,Y,1,1);g.fillStyle=dk;g.fillRect(X+w-1,Y+w-1,1,1)}})}
 function batFree(g,cx,cy,ang,col,ls){const s=ls==null?1:ls,a=s<0?ang+Math.PI:ang,m=Math.max(.35,Math.abs(s));batAt(g,cx-Math.cos(a)*8*m,cy-Math.sin(a)*7*m,a,col,m)}
 /* a finished pose is painted once and stamped after that */
 const RSPR=new Map();
