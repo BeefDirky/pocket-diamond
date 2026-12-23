@@ -55,7 +55,7 @@ H_CITYN.apt=H_CITYN.school=H_CITYN.park=H_CITYN.com=0;
  R(0,0,CW,CH,col.ground);
  const OL=PARK_OUTLINE.map(q=>({x:cx(q.x),y:cy(q.y),open:q.open}));
  const near=(x,y,pad)=>{if(insidePoly(OL,x,y))return true;for(let a=0;a<6.28;a+=.8)if(insidePoly(OL,x+Math.cos(a)*pad,y+Math.sin(a)*pad))return true;return false};
- if(STADIUMS[k].village)drawVillage(g,k,night,CW,CH,cx,cy,OL,rr,e);else{
+ {
  // water band along the top: the Han River for Seoul, the sea for the coastal clubs
  const wTop=cy(-660),wBot=cy(-420),hasWater=(seoul||coast)&&!STADIUMS[k].bowl;
  const inWater=(y,h)=>hasWater&&y+h>wTop-14&&y<wBot+14;
@@ -169,8 +169,7 @@ if(STADIUMS[k].bowl){H_NIGHT=night;// the sea, the shipyard shore and the pier, 
    if(ST.bowl){col=harborCol(wx,wy);if(!col)col=H_SHADE?[140,139,134]:[200,198,192];if(H_SEAT&&!empty)seatM[i]=H_ROWF>.14&&H_ROWF<.56?5:1;if(H_EMIS)EMIS[i]=1;put(i,col);continue}
    if(y>0){if(ST.feature==='ocean'&&ath<33&&r>fdh+26)feat='sea';
     else if(ST.feature==='trees'&&ath<17&&r>fdh+8)feat='trees';
-    else if(ST.feature==='whale'&&!ST.harbor&&ath<36&&r>fdh+14)feat='sea';
-    else if(ST.feature==='orchard'&&ath<36&&r>fdh+11)feat=ST.openTop&&ath<ST.openTop?'country':'orchard'}
+    else if(ST.feature==='whale'&&!ST.harbor&&ath<36&&r>fdh+14)feat='sea';}
    const j4=i*4,onRing=imd[j4]>200&&imd[j4+3]>128,inOld=imd[j4+3]>128&&!onRing;
    if(!feat&&onRing&&A[i]&&md[j4+3]>128){put(i,C.conc);continue}
    if(!feat&&!inOld&&!onRing&&A[i]){// the new top deck: same rows and aisles, a darker shade of the lower bowl's color
@@ -180,9 +179,6 @@ if(STADIUMS[k].bowl){H_NIGHT=night;// the sea, the shipyard shore and the pier, 
    if(feat==='sea'){const w=Math.sin(x*.11+Math.sin(y*.05)*2.2)+Math.sin(y*.23+x*.02);col=w>1.35?C.wave:w<-1.1?C.sea2:C.sea}
    else if(feat==='trees'){const n=Math.sin(x*.21)*Math.cos(y*.19)+Math.sin(x*.07+y*.11)+Math.sin(x*.5+y*.45)*.35;col=n>.75?C.tr1:n>-.1?C.tr2:C.tr3;if(n>1.2)col=C.trHi}
    else if(feat==='harbor'){col=harborCol(wx,wy)||C.sea;if(H_SEAT&&!empty)seatM[i]=1}
-   else if(feat==='country'){col=r*(ST.openTop-ath)*RAD<3.5?C.conc:villageCol(wx,wy)}
-   else if(feat==='orchard'){const q=Math.round(wy),p2=Math.round(wx),cy2=Math.floor(q/22),cx2=Math.floor((p2+(cy2&1)*11)/22),lx=(p2+(cy2&1)*11)-cx2*22-11,ly=q-cy2*22-11,d2=lx*lx+ly*ly;
-    if(d2<64){col=d2<20&&lx<0&&ly<0?C.orT2:C.orT;if(((lx*7+ly*13+cx2*5+cy2*3)&15)===0)col=C.orF}else col=(q>>1)&1?C.orG:C.orG2}
    else if(!A[i]){const dOut=DI[i]/3*2/K,fair=ath<=45&&y>=0,wallT=fair&&r>200?ST.wallFt*2:6;
     col=dOut<wallT?(dOut<1.5?C.pad2:C.pad):(fair&&r>fdh-14)||(!fair&&dOut<wallT+12)?C.tr:(PARK_MOW(x,y,r)?C.g1:C.g2)}
    else{const dO=A[i]/3*2/K;
@@ -223,11 +219,4 @@ if(STADIUMS[k].bowl){H_NIGHT=night;// the sea, the shipyard shore and the pier, 
    // the lit windows and lamps keep their own colour at night: draw the night version and lay over just its warm light
    if(night&&!ST.harbor){const N=document.createElement('canvas');N.width=CW;N.height=CH;const ng=N.getContext('2d');(ST.bowl==='steel'?drawSteel:ST.bowl==='brick'?drawBrick:ST.bowl==='orbit'?drawOrbit:ST.bowl==='mudung'?drawMudung:ST.bowl==='bread'?drawBread:ST.bowl==='halla'?drawHalla:drawFortress)(ng,k,true,CW,CH,cx,cy,OL,e);
     const id=ng.getImageData(0,0,CW,CH),dd=id.data;for(let i=0;i<dd.length;i+=4){if(!(dd[i+3]>200&&dd[i]>190&&dd[i+1]>120&&dd[i+2]<170&&dd[i]-dd[i+2]>70))dd[i+3]=0}ng.putImageData(id,0,0);g.drawImage(N,0,0)}}
-  if(ST.village){// the town's buildings, lit like everything else on this layer
-   const L=document.createElement('canvas');L.width=CW;L.height=CH;const lg=L.getContext('2d');lg.setTransform(.5,0,0,.5,e.mx/2,e.my/2);const glows=[];vTownDraw(lg,night?glows:null);
-   const M=document.createElement('canvas');M.width=CW;M.height=CH;M.getContext('2d').drawImage(L,0,0);lg.setTransform(1,0,0,1,0,0);
-   lg.globalCompositeOperation='multiply';lg.fillStyle=night?'#5a6494':'#fff7ea';lg.fillRect(0,0,CW,CH);lg.globalCompositeOperation='destination-in';lg.drawImage(M,0,0);g.drawImage(L,0,0);
-   if(night){g.save();g.globalCompositeOperation='lighter';for(const[wx,wy]of glows){const x=(wx+e.mx)/2,y=(wy+e.my)/2;const gr=g.createRadialGradient(x,y,0,x,y,7);gr.addColorStop(0,'rgba(255,214,150,.45)');gr.addColorStop(1,'rgba(255,214,150,0)');g.fillStyle=gr;g.fillRect(x-7,y-7,14,14);g.fillStyle='rgba(255,230,170,.9)';g.fillRect(Math.round(x)-1,Math.round(y),2,1)}
-    // streetlights along the town roads
-    g.restore()}}
 return c}

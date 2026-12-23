@@ -69,7 +69,7 @@ function buildField(){H_NIGHT=false;
  const rng=mulberry32(11);
  const hex=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
  const C={g1:hex(ST.grass[0]),g2:hex(ST.grass[1]),g3:hex(ST.grass[2]),d1:hex('#c48c56'),d2:hex('#b8804a'),d3:hex('#cc9763'),mL:hex('#ad7643'),tr:hex('#a26a3c'),trk2:hex('#956135'),
-  conc:hex('#3a4650'),seat:hex('#2d4f6e'),seat2:hex('#28465f'),aisle:hex('#4a5560'),pad:hex(ST.pad),pad2:hex(ST.pad2),sea:hex('#1d5f8f'),sea2:hex('#174f78'),wave:hex('#7fbfe3'),wh1:hex('#4c6378'),dugA:hex('#6b737b'),dugB:hex('#646c74'),dugE:hex('#3c434a'),wh2:hex('#3b4f62'),whB:hex('#c9d6df'),orG:hex('#6b7f3a'),orG2:hex('#62763a'),orT:hex('#2f7a3a'),orT2:hex('#3c8f44'),orF:hex('#ff9a1f'),bas:hex('#38383d'),bas2:hex('#2a2a2e'),lawn1:hex('#5aa94c'),lawn2:hex('#52a145'),deck:hex('#9a7350'),deck2:hex('#86623f'),table:hex('#e8e1cf'),pool:hex('#45b8e0'),poolHi:hex('#9be0f5'),tile:hex('#e8e4da'),tile2:hex('#d6d1c4'),st1:hex('#8a8f94'),st2:hex('#7a7f85'),mortar:hex('#5a5e62'),tr1:hex('#2f6b2f'),tr2:hex('#245a27'),tr3:hex('#1c4a20'),trHi:hex('#3f8040'),hy1:hex('#e0b52a'),hy2:hex('#c9a227'),hyE:hex('#2b2b30'),chalk:hex('#f3eee0'),pole:hex('#ffd23f')};
+  conc:hex('#3a4650'),seat:hex('#2d4f6e'),seat2:hex('#28465f'),aisle:hex('#4a5560'),pad:hex(ST.pad),pad2:hex(ST.pad2),sea:hex('#1d5f8f'),sea2:hex('#174f78'),wave:hex('#7fbfe3'),wh1:hex('#4c6378'),dugA:hex('#6b737b'),dugB:hex('#646c74'),dugE:hex('#3c434a'),wh2:hex('#3b4f62'),whB:hex('#c9d6df'),lawn1:hex('#5aa94c'),lawn2:hex('#52a145'),deck:hex('#9a7350'),deck2:hex('#86623f'),table:hex('#e8e1cf'),pool:hex('#45b8e0'),poolHi:hex('#9be0f5'),tile:hex('#e8e4da'),tile2:hex('#d6d1c4'),st1:hex('#8a8f94'),st2:hex('#7a7f85'),mortar:hex('#5a5e62'),tr1:hex('#2f6b2f'),tr2:hex('#245a27'),tr3:hex('#1c4a20'),trHi:hex('#3f8040'),hy1:hex('#e0b52a'),hy2:hex('#c9a227'),hyE:hex('#2b2b30'),chalk:hex('#f3eee0'),pole:hex('#ffd23f')};
  const inside=new Uint8Array(W*H),fairBig=new Uint8Array(W*H);
  const put=(px,py,col)=>{if(px<0||py<0||px>=W||py>=H)return;const i=(py*W+px)*4;d[i]=col[0];d[i+1]=col[1];d[i+2]=col[2];d[i+3]=255};
  // pass 1: in-park mask
@@ -118,7 +118,6 @@ function buildField(){H_NIGHT=false;
    else if(ST.feature==='trees'&&ath<17&&r>fdh+8)feat='trees';
    else if(ST.feature==='honey'&&ath<34&&r>fdh+3&&r<fdh+60)feat='honey';
    else if(ST.feature==='whale'&&!ST.harbor&&ath<36&&r>fdh+14)feat='whale';
-   else if(ST.feature==='orchard'&&ath<36&&r>fdh+4&&!inPen)feat='orchard';
   }
   if(feat==='ocean'){const w=Math.sin(x*.11+Math.sin(y*.05)*2.2)+Math.sin(y*.23+x*.02);col=w>1.35?C.wave:w<-1.1?C.sea2:C.sea}
   else if(feat==='lawn'){col=(((px>>4)+(py>>4))&1)?C.lawn1:C.lawn2;seatMask[i]=2}
@@ -130,10 +129,6 @@ function buildField(){H_NIGHT=false;
   else if(feat==='whale'){const w=Math.sin(x*.11+Math.sin(y*.05)*2.2)+Math.sin(y*.23+x*.02);col=w>1.35?C.wave:w<-1.1?C.sea2:C.sea;
    const wx=WHALE.x,wy=WHALE.y,dx=x-wx,dy=y-wy,e=(dx/30)**2+(dy/(9-Math.max(0,dx)*.12))**2;
    if(e<1)col=dy<-3&&e>.35?C.whB:C.wh1;else{const tx=x-(wx+30),ty=y-wy;if(tx>0&&tx<12&&Math.abs(ty)<tx*.85&&Math.abs(ty)>tx*.25)col=C.wh2}}
-  else if(feat==='orchard'&&ST.openTop&&r>=fdh+11&&ath<ST.openTop){col=r*(ST.openTop-ath)*RAD<3.5?C.conc:villageCol(px+.5,py+.5)}
-  else if(feat==='orchard'){if(r<fdh+11){const rw=Math.floor(py/6),off=(rw&1)*5;col=(py%6===0||(px+off)%10===0)?C.bas2:C.bas}
-   else{const cy=Math.floor(py/22),cx=Math.floor((px+(cy&1)*11)/22),lx=(px+(cy&1)*11)-cx*22-11,ly=py-cy*22-11,d2=lx*lx+ly*ly;
-    if(d2<64){col=d2<20&&lx<0&&ly<0?C.orT2:C.orT;if(((lx*7+ly*13+cx*5+cy*3)&15)===0||((lx*3-ly*11+cx)&31)===1)col=C.orF}else col=(py>>1)&1?C.orG:C.orG2}}
   else if(feat==='honey'){const rw=Math.floor(py/9),off=(rw&1)*6,lx=(px+off)%12,ly=py%9;if(lx<1||ly<1)col=C.hyE;else{col=((((px+off)/12|0)+rw)%3===0)?C.hy1:C.hy2;seatMask[i]=1}}
   else if(dug){col=dug===2?C.dugE:(((px>>2)+(py>>2))&1?C.dugA:C.dugB)}
   else if(inPen){
@@ -238,7 +233,6 @@ function buildField(){H_NIGHT=false;
  for(const sd of[1,-1]){const pm=penSpot(sd,32),pc=penSpot(sd,38.2);const m=P(pm.x,pm.y),k=P(pc.x,pc.y);
   g.fillStyle='#c48c56';g.beginPath();g.arc(m.x,m.y,15,0,Math.PI*2);g.fill();g.beginPath();g.arc(k.x,k.y,10,0,Math.PI*2);g.fill();
   g.fillStyle='#f3eee0';g.fillRect(Math.round(m.x)-3,Math.round(m.y),6,2);g.fillRect(Math.round(k.x)-2,Math.round(k.y)+3,5,3);}
- if(ST.village)vTownDraw(g,null);// the buildings behind the open outfield
  if(ST.bowl)hDecor(g);H_NIGHT=false;
  if(lit){FIELD_EM=document.createElement('canvas');FIELD_EM.width=W;FIELD_EM.height=H;FIELD_EM.getContext('2d').putImageData(EMI,0,0)}
  return c;
