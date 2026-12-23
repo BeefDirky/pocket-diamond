@@ -83,7 +83,7 @@ const jk=p=>p?Math.round(p[0]*4)*400+Math.round(p[1]*4):'';
 function rigAuto(g,X,Y,T,o,P){rigStamp(g,X,Y,T,o,'A'+jk(P.pel)+'.'+jk(P.ch)+'.'+jk(P.hd)+'.'+jk(P.ft[0])+'.'+jk(P.ft[1])+'.'+jk(P.hn[0])+'.'+jk(P.hn[1])+'.'+Math.round(P.sw*12)+(P.kn?'k'+jk(P.kn[0])+'.'+jk(P.kn[1]):'')+(P.el?'e'+jk(P.el[0])+'.'+jk(P.el[1]):'')+'|'+P.gl+P.ball+(P.bk?1:0)+Math.sign(Math.round(P.look||0))+(P.ay?1:0)+(P.eb||'')+(P.ao||'')+(P.hs||'')+(P.ss||'')+(o.noShadow?1:0),()=>P)}
 // ---- running: one stride is ph 0→1. sp: 0 walk, .5 jog, 1 sprint. view: 's' across the screen, 'f' toward the camera, 'b' away
 function runPose(ph,sp,view,bk,arms){
- const ft=[],hn=[],kn=[],el=[],TAU=Math.PI*2,st=lerp(2.3,4.3,sp),duty=lerp(.6,.36,sp),lift=lerp(1.4,4.6,sp),bob=Math.abs(Math.sin(ph*TAU))*lerp(.3,1,sp),py=-6.4-bob+sp*.3,lean=view==='s'?lerp(.2,2,sp):0;
+ const ft=[],hn=[],kn=[],el=[],TAU=Math.PI*2,st=lerp(2.3,4.3,sp),duty=lerp(.6,.36,sp),lift=lerp(1.4,4.6,sp),bob=Math.abs(Math.sin(ph*TAU))*lerp(.3,1,sp),py=-6.4-bob+sp*.3,lean=view==='s'?lerp(.1,.7,sp):0;
  const down=arms==='down';
  for(const i of[0,1]){let p=(ph+i*.5)%1;
   let fx,fy;if(p<duty){const u=p/duty;fx=lerp(st*.85,-st,u);fy=0}else{const u=(p-duty)/(1-duty),e=u*u*(3-2*u);fx=lerp(-st,st*.85,e);fy=-Math.sin(Math.PI*Math.pow(u,.75))*lift*(1-.25*u)}
@@ -94,7 +94,7 @@ function runPose(ph,sp,view,bk,arms){
    else{const th=a*A,ex=sx+Math.sin(th)*2.9,ey=sy+Math.cos(th)*2.7,fo=th+lerp(.7,1.55,sp);el[i]=[ex,ey];hn[i]=[ex+Math.sin(fo)*2.8,ey+Math.cos(fo)*2.8]}}
   else{const sg=i?1:-1,z=view==='f'?1:-1;ft[i]=[sg*1.75,Math.min(.6,fy*.95+z*fx*.24)];kn[i]=[sg*2.1,Math.min(ft[i][1]-2.6,lerp(py+2.9,py+2,clamp(q,0,1)))];const a=-q,sy=-11-bob;
    hn[i]=down?[sg*3.7,sy+4.6+a*.5]:[sg*(3.6-clamp(a,0,1)*1.9*sp),sy+3.4-a*lerp(1,2.6,sp)];el[i]=down?null:[sg*4.2,sy+2.6]}}
- return{pel:[lean*.15,py],ch:[lean,-12-bob+sp*.5],sw:view==='s'?.74:1,ss:view==='s'?.15:1,hw:view==='s'?.5:1.5,hd:[lean*.35,0],ft,hn,kb:[-1,-1],kn:view==='s'?null:kn,el:view==='s'&&down?null:el,eb:view==='s'?[1,1]:[1,-1],
+ return{pel:[lean*.15,py],ch:[lean,-12-bob+sp*.5],sw:view==='s'?.74:1,ss:view==='s'?.15:1,hw:view==='s'?.5:1.5,hd:[view==='s'?-.9-lean*.4:0,-.15],ft,hn,kb:[-1,-1],kn:view==='s'?null:kn,el:view==='s'&&down?null:el,eb:view==='s'?[1,1]:[1,-1],
   look:view==='s'?1:0,bk,ao:view==='s'?[0,1]:bk?[0,0]:[1,1],toe:view==='s'?.5:null}}
 function drawRun(g,X,Y,T,o){const vx=o.vx,vy=o.vy;let view='s',bk=false,fl=!!o.flip;
  if(vx!=null){const ax=Math.abs(vx),ay=Math.abs(vy);bk=vy<-ax*.35;view=ax<ay*.45?(vy<0?'b':'f'):'s';fl=view==='s'?vx<0:false}
