@@ -11,18 +11,20 @@ const HEADS={
  f:{ax:9,brim:9,m:['......kkkkkkk','....kkccccccckk','...kccccccccccck','..kccccccccccccck','..kccccccccccccck','.kccccccccccccccck','.kccccccccccccccck','.kccccccccccccccck','.kccccccccccccccck','.kkkkkkkkkkkkkkkkk','..ksskssksssksssk','..ksskssksssksssk','..kksssssssssssk','...kksssssssskk','....kkkkkkkkkk']},
  b:{ax:9,brim:10,m:['......kkkkkkk','....kkccccccckk','...kccccccccccck','..kccccccccccccck','..kccccccccccccck','.kccccccccccccccck','.kccccccccccccccck','.kccccccccccccccck','.kccccccccccccccck','.kcccccchhhcccccck','..kcccckkkkkccccck','..kshhhhhhhhhhhsk','..kkhhhhhhhhhhkk','...kksssssssskk','....kkkkkkkkkk']}};
 HEADS.f.m[10]=HEADS.f.m[11]='..kssskssskssssk';
+/* the field players are a touch slimmer than the cards: two columns come out of every head */
+for(const[v,a,b]of[['q',6,11],['f',4,12],['b',4,12]])HEADS[v].m=HEADS[v].m.map(r=>[...r].filter((c,i)=>i!==a&&i!==b).join(''));
 const HDC=new Map(),SHD=new Map(),rshade=(c,k)=>{const q=c+k;let v=SHD.get(q);if(v===undefined){v=shade(c,k);SHD.set(q,v)}return v};
 function headArt(T,sk,view,flip,helmet,mask){const key=T.cap+T.brim+T.jersey+sk+view+(flip?1:0)+(helmet?1:0)+(mask?1:0);let c=HDC.get(key);if(c)return c;if(HDC.size>300)HDC.clear();
  const H=HEADS[view],W=22;c=document.createElement('canvas');c.width=W;c.height=16;const g=c.getContext('2d'),pal={k:INK,c:T.cap,s:sk,h:'#2a2018'},put=(col,x,y,w,h)=>{g.fillStyle=col;g.fillRect(flip?W-x-w:x,y,w,h)};
  H.m.forEach((r,y)=>{for(let x=0;x<r.length;x++)if(r[x]!=='.')put(pal[r[x]],x+1,y,1,1)});
  const dk=shade(T.cap,-.22),lt=shade(T.cap,.22);
- if(view!=='b'){for(let y=6;y<9;y++)put(dk,3,y,1,1);put(dk,4,8,3,1);if(view==='q')put(T.brim===T.cap?dk:T.brim,11,8,8,1);else put(T.brim===T.cap?dk:T.brim,5,8,10,1)}
+ if(view!=='b'){for(let y=6;y<9;y++)put(dk,3,y,1,1);put(dk,4,8,2,1);if(view==='q')put(T.brim===T.cap?dk:T.brim,9,8,8,1);else put(T.brim===T.cap?dk:T.brim,4,8,9,1)}
  put(shade(sk,-.15),view==='q'?5:4,12,view==='b'?0:2,1);
- if(helmet){put('rgba(255,255,255,.75)',view==='q'?12:11,2,2,1);put('rgba(255,255,255,.45)',view==='q'?14:13,3,1,1);
-  if(view==='q'){put(INK,3,10,5,3);put(T.cap,4,9,3,3);put(dk,4,11,3,1)}else if(view==='f'){put(T.cap,3,10,1,2);put(T.cap,16,10,1,2)}}
- if(mask){put(GEAR,4,12,12,1);put(GEAR,4,10,1,3);put(GEAR,15,10,1,3);put(GEAR,9,12,2,2)}
+ if(helmet){put('rgba(255,255,255,.75)',view==='q'?10:9,2,2,1);put('rgba(255,255,255,.45)',view==='q'?12:11,3,1,1);
+  if(view==='q'){put(INK,3,10,4,3);put(T.cap,4,9,2,3);put(dk,4,11,2,1)}else if(view==='f'){put(T.cap,3,10,1,2);put(T.cap,14,10,1,2)}}
+ if(mask){put(GEAR,4,12,10,1);put(GEAR,4,10,1,3);put(GEAR,13,10,1,3);put(GEAR,8,12,2,2)}
  const k=ORDER.find(x=>TEAMS[x]===T),mk=k&&CAP_MARKS[k];
- if(mk&&view!=='b'){const mw=Math.max(...mk.m.map(r=>r.length)),mh=mk.m.length;let gx=Math.round((view==='q'?11.6:10)-mw/2),gy=Math.max(2,Math.round(5.2-mh/2));if(flip)gx=W-gx-mw;
+ if(mk&&view!=='b'){const mw=Math.max(...mk.m.map(r=>r.length)),mh=mk.m.length;let gx=Math.round((view==='q'?9.9:9)-mw/2),gy=Math.max(2,Math.round(5.2-mh/2));if(flip)gx=W-gx-mw;
   mk.m.forEach((r,y)=>{for(let x=0;x<r.length;x++)if(r[x]!=='.'){g.fillStyle=mk.p[r[x]];g.fillRect(gx+x,gy+y,1,1)}})}
  HDC.set(key,c);return c}
 const handPx=(X,Y,h,flip)=>{const p=rigPt(h);return{x:Math.round(X)+(flip?-1:1)*p[0],y:Math.round(Y)+p[1]}};
@@ -35,11 +37,11 @@ function rigDraw(g,X,Y,T,o,P){
  const line=(a,b,w,h,cb)=>{const n=Math.max(1,Math.ceil(Math.max(Math.abs(b[0]-a[0]),Math.abs(b[1]-a[1]))));for(let k=0;k<=n;k++)cb(Math.round(a[0]+(b[0]-a[0])*k/n-w/2),Math.round(a[1]+(b[1]-a[1])*k/n-h/2),k/n)};
  const limb=(pts,w,cols)=>{for(let k=1;k<pts.length;k++)line(pts[k-1],pts[k],w,w,(X0,Y0)=>{R(INK,X0-1,Y0,w+2,w);R(INK,X0,Y0-1,w,w+2)});for(let k=1;k<pts.length;k++)line(pts[k-1],pts[k],w,w,(X0,Y0)=>R(cols[k-1],X0,Y0,w,w))};
  const box=(c,cx,cy,w,h)=>{const X0=Math.round(cx-w/2),Y0=Math.round(cy-h/2);R(INK,X0-1,Y0,w+2,h);R(INK,X0,Y0-1,w,h+2);R(c,X0,Y0,w,h);return[X0,Y0]};
- const kb=P.kb||[-1,-1],eb=P.eb||[1,1],ao=P.ao||[0,1],sw=P.sw,hw=P.hw==null?1.6:P.hw,[px,py]=P.pel,[cx,cy]=P.ch;
- if(!o.noShadow){const mx=Math.round((P.ay?(px+cx)/2:(P.ft[0][0]+P.ft[1][0])/2)*1.3);g.fillStyle='rgba(6,18,10,.3)';g.fillRect(x+f*mx-8,y,17,2);g.fillRect(x+f*mx-6,y+2,13,1)}
+ const kb=P.kb||[-1,-1],eb=P.eb||[1,1],ao=P.ao||[0,1],sw=P.sw,hw=P.hw==null?1.4:P.hw,[px,py]=P.pel,[cx,cy]=P.ch;
+ if(!o.noShadow){const mx=Math.round((P.ay?(px+cx)/2:(P.ft[0][0]+P.ft[1][0])/2)*1.3);g.fillStyle='rgba(6,18,10,.3)';g.fillRect(x+f*mx-7,y,15,2);g.fillRect(x+f*mx-5,y+2,11,1)}
  const leg=i=>{const h=[px+(i?hw:-hw)*(P.hs||1),py+1.2],a=P.ft[i],k=P.kn&&P.kn[i]||rigIK(h,[a[0],a[1]-1.8],2.25,kb[i]),c=i?U:UD,A=rigPt(a),toe=P.toe==null?(i?.5:-.5):P.toe;
   limb([rigPt(h),rigPt(k),[A[0],A[1]-2.5]],3,[c,o.gear?GEAR:c]);const q=box(i?tr:trD,A[0]+toe,A[1]-1,4,2);if(!o.gear)R(rshade(tr,-.35),q[0],q[1]+1,4,1)};
- const arm=i=>{const s=[cx+(i?3.1:-3.1)*sw*(P.ss||1),cy+2.2],h=P.hn[i],e=P.el&&P.el[i]||rigIK(s,h,2.7,eb[i]),H=rigPt(h),E=rigPt(e),S0=rigPt(s);
+ const arm=i=>{const s=[cx+(i?2.7:-2.7)*sw*(P.ss||1),cy+2.2],h=P.hn[i],e=P.el&&P.el[i]||rigIK(s,h,2.7,eb[i]),H=rigPt(h),E=rigPt(e),S0=rigPt(s);
   limb([S0,E,H],2,[i?tr:trD,sk]);
   if(o.glove&&P.gl===i){const q=box(GLOVE,H[0],H[1],5,5);R('#c8935a',q[0]+1,q[1],3,1);R(rshade(GLOVE,-.35),q[0]+1,q[1]+2,3,2)}
   else box(i?sk:rshade(sk,-.12),H[0],H[1],2,2);
@@ -47,7 +49,7 @@ function rigDraw(g,X,Y,T,o,P){
  for(const i of[0,1])if(!ao[i])arm(i);
  leg(0);leg(1);
  // torso: from the shoulders to the hips, however he leans
- const C=rigPt([cx,cy+1.6]),D=rigPt([px,py+.2]),dx=D[0]-C[0],dy=D[1]-C[1],L=Math.hypot(dx,dy)||1,ax=Math.abs(dy)/L,ay=Math.abs(dx)/L,tw=Math.max(3,Math.round((8.4*sw)*ax+2*ay)),th=Math.max(2,Math.round(6*ay+2*ax));
+ const C=rigPt([cx,cy+1.6]),D=rigPt([px,py+.2]),dx=D[0]-C[0],dy=D[1]-C[1],L=Math.hypot(dx,dy)||1,ax=Math.abs(dy)/L,ay=Math.abs(dx)/L,tw=Math.max(3,Math.round((7.2*sw)*ax+2*ay)),th=Math.max(2,Math.round(6*ay+2*ax));
  line(C,D,tw,th,(X0,Y0)=>{R(INK,X0-1,Y0,tw+2,th);R(INK,X0,Y0-1,tw,th+2)});
  line(C,D,tw,th,(X0,Y0,k)=>R(k>.86?U:B,X0,Y0,tw,th));
  if(ay<.75){const M=(k,ox,w,h,c)=>{const X0=Math.round(C[0]+dx*k+ox-w/2),Y0=Math.round(C[1]+dy*k-1);R(c,X0,Y0,w,h)},lk=(P.look||0)*1.6;
@@ -56,7 +58,7 @@ function rigDraw(g,X,Y,T,o,P){
   else if(P.bk){M(.25,-1.5,2,3,tr);M(.25,1.5,2,3,tr)}
   else if(T!==UMP){M(.05,lk,3,1,tr);M(.32,lk,1,3,tr)}}
  // head
- const Hc=rigPt([cx+P.hd[0],cy]),lo=P.look||0,view=P.bk?'b':Math.abs(lo)<.4?'f':'q',hf=view==='q'?(lo<0?f>0:f<0):f<0,hx=x+f*Math.round(Hc[0]),hy=y+Math.round(Hc[1]+P.hd[1]*1.2)+(P.hy||0)+2,drawHead=()=>g.drawImage(headArt(T,sk,view,hf,o.helmet,o.gear&&!P.bk),hf?hx-11:hx-10,hy-15);
+ const Hc=rigPt([cx+P.hd[0],cy]),lo=P.look||0,view=P.bk?'b':Math.abs(lo)<.4?'f':'q',hf=view==='q'?(lo<0?f>0:f<0):f<0,hx=x+f*Math.round(Hc[0]),hy=y+Math.round(Hc[1]+P.hd[1]*1.2)+(P.hy||0)+2,drawHead=()=>g.drawImage(headArt(T,sk,view,hf,o.helmet,o.gear&&!P.bk),hf?hx-12:hx-9,hy-15);
  drawHead();
  for(const i of[0,1])if(ao[i])arm(i);
 }
