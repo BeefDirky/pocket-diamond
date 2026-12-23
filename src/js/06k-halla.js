@@ -43,21 +43,16 @@ function haFacade(k,T,sF){const SEC=26,m=((sF%SEC)+SEC)%SEC,v=k-1.6,H=T-3,P=m<4.
   if(H_NIGHT)return (vHash(Math.floor(sF/7.13),band)&7)===0?hMul(HA.winN,.4):fl<3.4?HA.winNH:HA.winN;return fl<3.6?HA.win2:HA.win}
  if(fl>fh-.9)return HA.bL;
  const row=Math.floor(fl/2.3),st=vHash(Math.floor((sF+(row&1)*2.2)/4.4),row+band*9);return st%9===0?HA.moss:st%3===0?HA.b3:st%3===1?HA.b1:HA.b2}
-// a seat: a coloured back with a lit top edge, its cushion, then the dark step behind; a gap between one seat and the next
-const HA_SC=[['#f28a1e','#ffb050','#c4650e'],['#fff1d6','#ffffff','#d2bf9c'],['#2f8a3c','#55b04e','#1f5e2a']].map(r=>r.map(hRGB));
+// seats: the section's colour, a dark step behind each row, a thin gap every seat
 let HA_SUB=1;function haSub(x,y,d,AL){if(AL.piece!==4)return HA_SUB=1;const l=Math.hypot(x,y-H_CC.y)||1;return HA_SUB=(hFieldD(x+x/l*2,y+(y-H_CC.y)/l*2)-d)/2<.72?2:1}
-function haSeatCol(x,y,upper,fr,AL){const pad=upper?HA_SC[2]:AL.piece===4||Math.floor(Math.abs(AL.s)/54)%4===3?HA_SC[1]:HA_SC[0],m=((AL.piece===4?Math.atan2(x,y)*Math.hypot(x,y)/FT:AL.s/FT)%12+12)%12;if(fr>.86)return [27,31,36];if(m<1.1)return pad[2];return fr<.14?pad[2]:fr<.62?pad[0]:fr<.74?pad[1]:pad[2]}
-// the concourse between the decks: warm flagstones in shade, a lamp-lit counter now and then along the back
-const HA_CC=['#5f5148','#54463e','#3a302b','#f2b04a','#8a5a30','#2f8a3c','#f28a1e'].map(hRGB);
-function haConc(v,w,s){const m=((s%46)+46)%46;if(v<.5)return HA.bJ;if(v>w-2.6){if(m<17){const e=v-(w-2.6);if(m<.5||m>16.5||e<.4)return HA.bJ;if(e<1.2){H_EMIS=H_NIGHT;return HA_CC[3]}return Math.floor(m/2.2)&1?HA_CC[Math.floor(s/46)&1?5:6]:[255,241,214]}return v>w-.5?HA.bJ:HA_CC[2]}
- const r=Math.floor(v/2.1),o=(r&1)*1.7;return (((s+o)%3.4)+3.4)%3.4<.4||((v%2.1)+2.1)%2.1<.4?HA_CC[2]:(Math.floor((s+o)/3.4)+r)&1?HA_CC[0]:HA_CC[1]}
+function haSeatCol(c,x,y,fr,AL){if(fr>.8)return [32,34,40];const m=((AL.piece===4?Math.atan2(x,y)*Math.hypot(x,y)/FT:AL.s/FT)%12+12)%12;return m<2?hMul(c,.76):fr>.62?hMul(c,1.12):c}
 // ---- the roofs: a run of rounded thatch humps, netted down with straw rope and hung with stones against the island wind ----
 function haRoof(k,Rd,phi,sF,gapSeat){const half=HA_AL.S[360],SEG=half/(Math.round(half/58-.5)+.5),G=1.8,sm=((sF%SEG)+SEG)%SEG,s0=sF-sm,e=Math.min(sm-G,SEG-G-sm),v=Math.min(k,Rd-k),rad=Math.min(12,Rd*.45);
  const out=e<0||(e<rad&&v<rad&&(rad-e)*(rad-e)+(rad-v)*(rad-v)>rad*rad);
- if(sF<0?s0+SEG>HA_AL.a:s0<HA_AL.b)return k>Rd-2?HA.b2:gapSeat();// no roof out at the ends of the stands
+ if(sF<0?s0+SEG>HA_AL.a:s0<HA_AL.b)return k>Rd-2?HA.b2:gapSeat();
  if(out){if(k>Rd*.62)return HA.b2;const gs=hMul(gapSeat(),k<Rd*.4?.42:.3);H_SEAT=false;return gs}
  const ed=e<rad&&v<rad?rad-Math.hypot(rad-e,rad-v):Math.min(e,v);
- if(ed<.55)return HA.bJ;
+ if(ed<.6)return HA.tDD;
  if(ed<1.9)return (((sF+k)%4.6)+4.6)%4.6<2?(ed<1.1?HA.bL:HA.bD):HA.tD;// the weight stones hung along the eaves
  const t=k/Rd,hump=Math.sin(Math.PI*clamp(t,0,1)),u=((sm-G)/(SEG-2*G)-.5)*2;// u runs along the roof, t across it
  let L=.34+.5*hump-.22*Math.pow(Math.abs(u),2.4)+(Math.sin(phi*RAD)*u-0)*.1+((phi<0?t:1-t)-.5)*-.16;
@@ -73,11 +68,11 @@ function haCan(wx,wy,cs,r0,sd,jit,per){const i0=Math.floor(wx/cs),j0=Math.floor(
 // a tangerine tree in the fields: dark leaves, lit upper left, dotted with fruit
 function haGyulRaw(wx,wy){if(!haCan(wx,wy,18,8.8,301,.2,HA_TP/18))return 0;const k=vHash(Math.floor(wx/3)+HT.h%997,Math.floor(wy/3));if(k%13===0&&HT.d<.8)return HT.l>.5?2:1;
  return HT.d>.86?3:HT.l<-.55?4:HT.l<-.05?5:HT.l>.6?3:6}
-function haForestRaw(wx,wy){if(!haCan(wx,wy,18,11,501,.5,HA_TP/18))return 0;const h=(HT.h>>>14)%90,n=((vHash(Math.floor(wx/2)+h,Math.floor(wy/2))&7)/7-.5)*.5,l=HT.l+n;return 1+(HT.d>.89?0:l<-.62?(h%3?2:3):l<.34?(h%7===0?2:1):4)+(HT.l<.15&&HT.d<.8?5:0)+10*(1+Math.floor(h/10))}
+function haForestRaw(wx,wy){if(!haCan(wx,wy,15,8.4,501,.5,HA_TP/15))return 0;const h=(HT.h>>>14)%90;return 1+(HT.d>.88?0:HT.l<-.5?(h%5?2:3):HT.l<.3?(h%7===0?2:1):4)+(HT.l<.15&&HT.d<.8?5:0)+10*(1+Math.floor(h/10))}
 // both are painted once into a tile that repeats every 540 px, then read back by position
 const HA_TP=540;let HA_TG=null,HA_TF=null;
-function haTiles(){const N=HA_TP;HA_TG=new Uint8Array(N*N);HA_TF=new Uint8Array(N*N);for(let j=0;j<N;j++)for(let i=0;i<N;i++){HA_TG[j*N+i]=haGyulRaw(i+.5,j+.5);HA_TF[j*N+i]=haForestRaw(i+.5,j+.5)}}
-const haTI=(wx,wy)=>{const N=HA_TP,i=((Math.floor(wx)%N)+N)%N,j=((Math.floor(wy)%N)+N)%N;return j*N+i};
+function haTiles(){const N=HA_TP/2;HA_TG=new Uint8Array(N*N);HA_TF=new Uint8Array(N*N);for(let j=0;j<N;j++)for(let i=0;i<N;i++){HA_TG[j*N+i]=haGyulRaw(i*2+1,j*2+1);HA_TF[j*N+i]=haForestRaw(i*2+1,j*2+1)}}
+const haTI=(wx,wy)=>{const N=HA_TP/2,i=((Math.floor(wx/2)%N)+N)%N,j=((Math.floor(wy/2)%N)+N)%N;return j*N+i};
 function haGyul(wx,wy){if(!HA_TG)haTiles();const v=HA_TG[haTI(wx,wy)];return v===0?null:v===1?HA.o1:v===2?HA.o2:v===3?HA.l2:v===4?HA.l4:v===5?HA.l3:HA.l1}
 function haForest(wx,wy,snow){if(!HA_TF)haTiles();const v=HA_TF[haTI(wx,wy)];if(!v)return HA.fG;const g=Math.floor((v-1)/10)-1,b=(v-1)%10,s=b%5;if(snow>0&&b>=5&&g<snow*9)return s===2||s===3?HA.sn:HA.sn2;return s===0?HA.fG:s===2?HA.f3:s===3?HA.f4:s===1?HA.f2:HA.f1}
 // ---- the land: stone-walled fields on a gently warped lattice, each split at random; HP is the one under this point ----
@@ -164,19 +159,19 @@ function haRock(x,y,wx,wy,t){// hexagonal basalt columns, their tops at differen
 // ---- inside the ring, past the wall. a: ft beyond the wall's back edge, s: ft along it ----
 function haPave(s,a){const row=Math.floor(a/2.6),off=(row&1)*2.4,fu=(((s+off)%4.8)+4.8)%4.8;if((((a%2.6)+2.6)%2.6)<.3||fu<.3)return HA.pvJ;return vHash(Math.floor((s+off)/4.8),row)%3===0?HA.pv2:HA.pv}
 function haDeck(s,a,wx,wy,pc){if((((a%1.5)+1.5)%1.5)<.28)return HA.dkJ;return (Math.floor(a/1.5)+Math.floor(s/9))&1?HA.dk:HA.dk2}
-const HA_TER={a0:13,h:22.5,n:4},HA_STP=['#b9b3ac','#8b8580','#ded8cf'].map(hRGB);
+const HA_TER={a0:13,h:22.5,n:4},HA_STP=['#b9b3ac','#6a6660'].map(hRGB);
 function haOrch(a,s,wx,wy){// the orchard: four terraces, each behind a dry stone wall, with steps climbing through
  if(a<1.6)return a<.6?HA.bL:HA.wood;
  if(a<HA_TER.a0-2)return haDeck(s,a,wx,wy,17);
  if(a<HA_TER.a0){return a<HA_TER.a0-1.4?HA.dkJ:HA.gr2}
  const t=a-HA_TER.a0,k=Math.floor(t/HA_TER.h),v=t-k*HA_TER.h,sm=((s+k*31)%88+88)%88;
  if(k>=HA_TER.n)return haPave(s,a);
- if(sm<6.4){if(v<5.6){const sv=(v%1.4)/1.4;return sm<.5||sm>5.9?HA.bJ:v<.4?HA.bJ:sv<.3?HA_STP[2]:sv<.75?HA_STP[0]:HA_STP[1]}return vHash(Math.floor(wx/3),Math.floor(wy/3))%5===0?HA.pth2:HA.pth}
+ if(sm<6){return v<6?HA_STP[Math.floor(v/1.5)&1]:vHash(Math.floor(wx/3),Math.floor(wy/3))%5===0?HA.pth2:HA.pth}
  if(v<3.6)return v<.5?HA.bJ:haStoneCol(s,v,1.55);
  if(v<4.6)return HA.bH;// the wall's lit top
  if(v<5.6)return HA.bD;
  const n=vHash(Math.floor(wx/3),Math.floor(wy/3)),r=((v-5.6)%8.4+8.4)%8.4;
- if(sm<8.2||sm>86)return n&1?HA.gr2:HA.gr;
+ if(sm<7.4||sm>86)return n&1?HA.gr2:HA.gr;
  if(r>5.6&&r<7.6)return n%5===0?HA.soil2:HA.soil;return n%7===0?HA.gr3:n&1?HA.gr2:HA.gr}
 function haTea(a,s,wx,wy){// tea hedges following the hill: the dark batter's eye in front, brighter rows climbing away
  if(a<9)return vHash(Math.floor(wx/4),Math.floor(wy/4))%4===0?HA.tea1:HA.l2;if(a<11)return haStoneCol(s,a-9,1);

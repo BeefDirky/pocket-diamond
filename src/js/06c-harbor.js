@@ -180,12 +180,12 @@ function hBowl(x,y,wx,wy,d,D,phi,lo){const ha=Math.atan2(x,y)/RAD,rh=Math.hypot(
  const hs=TH.halla?haSub(x,y,d,AL):1,seat=(d0,upper)=>{const t=(d-d0)/(TH.halla?HA_ROW/hs:2.4),row=Math.floor(t),fr=t-row,m=sStep(upper),dm=Math.abs(m-step/2);
   if(dm<1.3)return upper?hMul(HB.rail,.82):HB.rail;// stairs
   if(dm<1.9)return upper?[20,26,34]:[30,38,48];// their edges
-  if(TH.halla){H_SEAT=true;H_ROWF=fr;return haSeatCol(x,y,upper,fr,AL)}
+  if(TH.halla){H_SEAT=true;H_ROWF=fr;return haSeatCol(hSeat(ha,row,upper,TH.sym?(AL.piece===2?1:AL.piece)*100+Math.floor(Math.abs(AL.s)/(step*3)):AL.piece*100+Math.floor((AL.s+(upper?step/2:0))/(step*3))),x,y,fr,AL)}
   if(fr>.76)return upper?[22,28,36]:[34,42,52];H_SEAT=true;H_ROWF=fr;return hSeat(ha,row,upper,TH.sym?(AL.piece===2?1:AL.piece)*100+Math.floor(Math.abs(AL.s)/(step*3)):AL.piece*100+Math.floor((AL.s+(upper?step/2:0))/(step*3)))};// a mirrored park picks each section's colour from its distance off the centre line
  let c;
  const roofPx=k=>{if(k<.8)return HB.gutter;if(k<1.8)return HB.roofEdge;if(d>fac-1.4)return HB.gutter;const m=((sF%10)+10)%10;if(m<1)return HB.rib;return (Math.floor(sF/10)&1)?HB.roof:HB.roof2};
  if(d<L1){c=seat(lo,false);if(D>70&&d>L1-9)c=hMul(c,.5+.3*clamp((L1-d)/9,0,1))}// the upper deck's overhang shades the back rows
- else if(d<C1){const p=TH.halla?null:vPerson(wx,wy,12);if(p)return hMul(p,.6);if(H_NIGHT&&!TH.halla&&((Math.floor(sF/9)+Math.floor(d))&7)===0){H_EMIS=true;return HB.concLit}if(TH.halla)return haConc(d-L1,C1-L1,haAlong(phi,x,y));return (n&3)?HB.conc:hMul(HB.conc,.85)}
+ else if(d<C1){const p=TH.halla?null:vPerson(wx,wy,12);if(p)return hMul(p,.6);if(H_NIGHT&&!TH.halla&&((Math.floor(sF/9)+Math.floor(d))&7)===0){H_EMIS=true;return HB.concLit}return (n&3)?HB.conc:hMul(HB.conc,.85)}
  else if(d<U0){const m=((sF%6)+6)%6;H_EMIS=H_NIGHT;if((d<C1+.4||d>U0-.3)&&!TH.halla)return HB.ledD;return m<2?HB.led1:m<4?HB.led2:HB.led3}
  else if(d<RI){c=seat(U0,true);if(RI<fac&&d>RI-13)c=hMul(c,.42+.36*clamp((RI-d)/13,0,1))}// the roof's shadow on the top rows
  else{const k=d-RI;if(TH.steel)return sRoof(k,fac-RI,phi,sF,()=>seat(U0,true));if(TH.brick)return bRoof(k,fac-RI,phi,sF,()=>seat(U0,true));if(TH.orbit)return oRoof(k,fac-RI,phi,sF);if(TH.mudung)return mRoof(k,fac-RI,phi,sF,()=>seat(U0,true));if(TH.bread)return djRoof(k,fac-RI,phi,sF,()=>seat(U0,true));if(TH.halla)return haRoof(k,fac-RI,phi,haAlong(phi,x,y),()=>seat(U0,true));

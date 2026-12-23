@@ -451,7 +451,7 @@ function render(now){BALL_DRAWN=null;FGL.length=0;
  // the usual close-up never reaches past the outer wall: skip the neighborhood and the clip entirely (cheap on phones)
  if(OUT&&inside&&PARK_OUTLINE&&[[vx0,vy0],[vx0+vw,vy0],[vx0,vy0+vh],[vx0+vw,vy0+vh]].every(([x,y])=>insidePoly(PARK_OUTLINE,x,y)))OUT=null;
  if(OUT)ctx.drawImage(OUT,(vx0+e.mx)/2,(vy0+e.my)/2,vw/2,vh/2,0,0,cv.width,cv.height);else if(!inside){ctx.fillStyle='#1b232a';ctx.fillRect(0,0,cv.width,cv.height)}
- if(ST.bowl==='halla'&&!inside)drawHallaStrips(ctx,vx0,vy0,vw,vh,scale,now);
+ if(ST.bowl==='halla'&&!inside)drawHallaCrowd(ctx,vx0,vy0,vw,vh,now);
  const ix0=Math.max(0,vx0),iy0=Math.max(0,vy0),ix1=Math.min(W,vx0+vw),iy1=Math.min(H,vy0+vh);
  if(ix1>ix0&&iy1>iy0){const dx=(ix0-vx0)*scale,dy=(iy0-vy0)*scale,dw=(ix1-ix0)*scale,dh=(iy1-iy0)*scale;
   if(OUT&&PARK_OUTLINE){// the stands end at the stadium's outer wall; the neighborhood shows past it

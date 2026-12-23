@@ -66,6 +66,7 @@ function buildField(){H_NIGHT=false;
  const g=c.getContext('2d');const img=g.createImageData(W,H),d=img.data;
  // at night the bowl parks' lit windows, gates and light ribbons go on a layer of their own, laid over the darkened park
  const lit=!!(ST.bowl&&S.night),EMI=lit?g.createImageData(W,H):null,EM=lit?EMI.data:null;FIELD_EM=null;
+ const RW=ST.bowl==='halla'?haRaw(lit):null,WL=RW?new Uint8Array(W*H):null;// Halla Field is painted on a coarser grid, in blocks of two; only the dugouts keep the fine one
  const rng=mulberry32(11);
  const hex=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
  const C={g1:hex(ST.grass[0]),g2:hex(ST.grass[1]),g3:hex(ST.grass[2]),d1:hex('#c48c56'),d2:hex('#b8804a'),d3:hex('#cc9763'),mL:hex('#ad7643'),tr:hex('#a26a3c'),trk2:hex('#956135'),
@@ -125,12 +126,13 @@ function buildField(){H_NIGHT=false;
   else if(feat==='pool'){if(r<fdh+9||r>fdh+49)col=((px>>2)+(py>>2))&1?C.tile:C.tile2;else{const w=Math.sin(x*.42+y*.31)+Math.sin(y*.53-x*.19);col=w>1.35?C.poolHi:C.pool;seatMask[i]=4}}
   else if(feat==='fort'){const rw=Math.floor(py/7),off=(rw&1)*7;col=(py%7===0||(px+off)%14===0)?C.mortar:(((px+off)/14|0)+rw)%3===0?C.st2:C.st1;if(r<fdh+13&&((px>>3)&1))col=C.st2}
   else if(feat==='trees'){const n=Math.sin(x*.21)*Math.cos(y*.19)+Math.sin(x*.07+y*.11)+Math.sin(x*.5+y*.45)*.35;col=n>.75?C.tr1:n>-.1?C.tr2:C.tr3;if(n>1.2)col=C.trHi}
-  else if(feat==='harbor'){if(HSEA&&HSEA[(py>>3)*HSW+(px>>3)])col=hSeaCol(x,y,px+.5,py+.5);else{H_NIGHT=lit;const hc=harborCol(px+.5,py+.5);if(lit&&H_EMIS&&hc){const q=i*4;EM[q]=hc[0];EM[q+1]=hc[1];EM[q+2]=hc[2];EM[q+3]=255}col=hc||(ST.bowl==='mudung'?(S.night?[40,38,38]:[201,193,178]):ST.bowl==='bread'?(S.night?[36,40,50]:[196,198,202]):ST.bowl==='orbit'?(S.night?[30,34,44]:[150,156,166]):ST.bowl==='brick'?((HY-py)*FT>120?fTrees(px+.5,py+.5):S.night?[44,46,54]:[214,210,200]):ST.bowl==='steel'?(S.night?[44,46,54]:[214,210,200]):[200,198,192]);if(H_SEAT)seatMask[i]=H_ROWF>.16&&H_ROWF<.52?5:1}}
+  else if(feat==='harbor'){if(HSEA&&HSEA[(py>>3)*HSW+(px>>3)])col=hSeaCol(x,y,px+.5,py+.5);else if(RW){const ri=haRawAt(RW,px,py),q=i*4;if(ri<0||!RW.d[ri+3])col=[158,154,148];else{col=[RW.d[ri],RW.d[ri+1],RW.d[ri+2]];if(lit&&RW.d[ri+3]===2){EM[q]=col[0];EM[q+1]=col[1];EM[q+2]=col[2];EM[q+3]=255}}WL[i]=1}
+   else{H_NIGHT=lit;const hc=harborCol(px+.5,py+.5);if(lit&&H_EMIS&&hc){const q=i*4;EM[q]=hc[0];EM[q+1]=hc[1];EM[q+2]=hc[2];EM[q+3]=255}col=hc||(ST.bowl==='mudung'?(S.night?[40,38,38]:[201,193,178]):ST.bowl==='bread'?(S.night?[36,40,50]:[196,198,202]):ST.bowl==='orbit'?(S.night?[30,34,44]:[150,156,166]):ST.bowl==='brick'?((HY-py)*FT>120?fTrees(px+.5,py+.5):S.night?[44,46,54]:[214,210,200]):ST.bowl==='steel'?(S.night?[44,46,54]:[214,210,200]):[200,198,192]);if(H_SEAT)seatMask[i]=H_ROWF>.16&&H_ROWF<.52?5:1}}
   else if(feat==='whale'){const w=Math.sin(x*.11+Math.sin(y*.05)*2.2)+Math.sin(y*.23+x*.02);col=w>1.35?C.wave:w<-1.1?C.sea2:C.sea;
    const wx=WHALE.x,wy=WHALE.y,dx=x-wx,dy=y-wy,e=(dx/30)**2+(dy/(9-Math.max(0,dx)*.12))**2;
    if(e<1)col=dy<-3&&e>.35?C.whB:C.wh1;else{const tx=x-(wx+30),ty=y-wy;if(tx>0&&tx<12&&Math.abs(ty)<tx*.85&&Math.abs(ty)>tx*.25)col=C.wh2}}
   else if(feat==='honey'){const rw=Math.floor(py/9),off=(rw&1)*6,lx=(px+off)%12,ly=py%9;if(lx<1||ly<1)col=C.hyE;else{col=((((px+off)/12|0)+rw)%3===0)?C.hy1:C.hy2;seatMask[i]=1}}
-  else if(dug){col=dug===2?C.dugE:(((px>>2)+(py>>2))&1?C.dugA:C.dugB)}
+  else if(dug){if(RW)WL[i]=2;col=dug===2?C.dugE:(((px>>2)+(py>>2))&1?C.dugA:C.dugB)}
   else if(inPen){
    const edge=r<fdh+1.6||r>fdh+16.4||r*Math.min(ath-29,41-ath)*RAD<1.6;
    if(edge)col=C.pad;else{const k=(Math.floor((x+y)/12)+Math.floor((x-y)/12))&1;col=k?C.g1:C.g2}
@@ -155,7 +157,7 @@ function buildField(){H_NIGHT=false;
    if(ST.bowl&&dOut<0)col=hMul(HB.pad1,.8);
    else if(dOut<wallT&&ST.bowl&&(fair||dOut<wallT)){// the Whales' padded wall: royal and navy panels with seams, a yellow line along the top, a lit lip
     const sF=r*th*RAD,m=((sF%18)+18)%18,id=Math.floor(sF/18);
-    col=dOut<1.4?HB.wallY:dOut<2.4?HB.wallCap:m<.9?HB.seam:dOut>wallT-2.5?hMul((id&1)?HB.pad2:HB.pad1,.72):(id&1)?HB.pad2:HB.pad1}
+    if(RW)WL[i]=1;col=dOut<1.4?HB.wallY:dOut<2.4?HB.wallCap:m<.9?HB.seam:dOut>wallT-2.5?hMul((id&1)?HB.pad2:HB.pad1,.72):(id&1)?HB.pad2:HB.pad1}
    else if(dOut<wallT)col=dOut<1.5?C.pad2:C.pad;
    else if((fair&&r>fenceDist(th)-14-8*0)||(!fair&&dOut<wallT+(ST.bowl?14/FT/K-wallT+wallT:12)))col=rng()<.2?C.trk2:C.tr;
    else{
@@ -177,6 +179,7 @@ function buildField(){H_NIGHT=false;
   }
   if(col!=='skip')put(px,py,col);
  }
+ if(RW)for(let y=0;y<H;y+=2)for(let x=0;x<W;x+=2){const i=y*W+x,o=[i,i+1,i+W,i+W+1],w=o.find(q=>WL[q]===1),f=w===undefined?i:w;if(o.some(q=>WL[q]===2)&&w===undefined)continue;for(const q of o)if(q!==f){d[q*4]=d[f*4];d[q*4+1]=d[f*4+1];d[q*4+2]=d[f*4+2];d[q*4+3]=255}}
  // seat fans on a grid over seat pixels
  FANS=[];
  if(ST.bowl==='halla')FANS=[];
