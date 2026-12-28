@@ -31,6 +31,8 @@ function buildSigns(){
  (ST.bowl==='bread'?[[52,201],[908,201],[104,872],[856,872]]:ST.bowl==='halla'?[[CX-392,58],[CX+392,58],[104,872],[856,872]]:ST.bowl==='mudung'?[[CX-215,52],[CX+215,52],[104,872],[856,872]]:ST.bowl==='orbit'?[[CX-200,40],[CX+200,40],[104,872],[856,872]]:ST.bowl==='brick'?[[CX-190,64],[CX+200,64],[104,872],[856,872]]:ST.bowl==='steel'?[[CX-150,58],[CX+150,58],[104,872],[856,872]]:ST.bowl==='fortress'?[[CX-215,92],[CX+205,96],[104,872],[856,872]]:ST.harbor?[[CX-175,70],[CX+175,70],[104,872],[856,872]]:[[44,222],[916,222],[104,872],[856,872]]).forEach(([tx,ty])=>{
   const bx=CX+(tx-CX)/(1+LEAN),by=CY+(ty-CY)/(1+LEAN);      // ground footprint
   const ox=tx-bx,oy=ty-by,ol=Math.hypot(ox,oy),ux=ox/ol,uy=oy/ol,nx=-uy,ny=ux;
+  const a=Math.atan2(HY/K-ty,HX/K-tx);
+  if(ST.bowl==='halla')haTower(g,bx,by,tx,ty,a,night);else{
   // cast shadow (sun from the upper left by day, faint spill by night)
   const sh=night?.1:.26,sx=bx+70,sy=by+44;
   g.fillStyle=`rgba(0,0,0,${sh})`;g.beginPath();g.moveTo(bx-3,by);g.lineTo(bx+3,by);g.lineTo(sx+2,sy);g.lineTo(sx-2,sy);g.closePath();g.fill();
@@ -46,7 +48,6 @@ function buildSigns(){
    const ax=lerp(bx,tx,a),ay=lerp(by,ty,a),cx2=lerp(bx,tx,b2),cy2=lerp(by,ty,b2);
    g.moveTo(ax-nx*wa,ay-ny*wa);g.lineTo(cx2+nx*wb,cy2+ny*wb);g.moveTo(ax+nx*wa,ay+ny*wa);g.lineTo(cx2-nx*wb,cy2-ny*wb)}g.stroke();
   // lamp bank: back plate offset outward (depth), side faces, then the lamp face pointed at home plate
-  const a=Math.atan2(HY/K-ty,HX/K-tx);
   g.save();g.translate(tx,ty);g.rotate(a+Math.PI/2);
   const dx=0,dy=7;                       // depth toward the back (outward)
   g.fillStyle='#14181d';g.fillRect(-26+dx,-10+dy,52,20);
@@ -57,7 +58,7 @@ function buildSigns(){
    if(night){g.fillStyle=(r+k)%2?'#fffdf0':'#fff3c4';g.fillRect(lx,ly,6.5,4.4);g.fillStyle='rgba(255,255,255,.9)';g.fillRect(lx+1,ly+.8,2.5,1.4)}
    else{g.fillStyle=(r+k)%2?'#b9c3cb':'#a5b0b9';g.fillRect(lx,ly,6.5,4.4);g.fillStyle='rgba(255,255,255,.55)';g.fillRect(lx+.6,ly+.5,2,1)}}
   g.fillStyle='#8b96a0';g.fillRect(-27,-13,54,2);g.fillStyle='#59636d';for(let k=-24;k<=24;k+=6)g.fillRect(k,-13,1,2);   // catwalk rail
-  g.restore();
+  g.restore()}
   if(night){const gr=g.createRadialGradient(tx,ty,4,tx,ty,64);gr.addColorStop(0,'rgba(255,246,210,.45)');gr.addColorStop(1,'rgba(255,246,210,0)');g.fillStyle=gr;g.fillRect(tx-64,ty-64,128,128)}
   if(FIELD_EM){const q=FIELD_EM.getContext('2d');q.save();q.scale(K,K);q.globalCompositeOperation='destination-out';q.lineWidth=13;q.beginPath();q.moveTo(bx,by);q.lineTo(tx,ty);q.stroke();q.translate(tx,ty);q.rotate(a+Math.PI/2);q.fillRect(-28,-14,56,32);q.restore()}// a tower stands in front of the lit windows behind it
   TOWERS.push({x:tx*K,y:ty*K,kx:tx,ky:ty,a});

@@ -156,7 +156,7 @@ function buildField(){H_NIGHT=false;
     const sd=x>=0?1:-1,al=(sd*x+y)/Math.SQRT2,pe=(sd*x-y)/Math.SQRT2;if(pe>=0&&al>-5){const e1=40-pe,e2=fenceDist(sd*45)-al;dOut=Math.min(e1,e2)/FT/K;wallT=e2<e1?ST.wallFt*2:6;if(e2<0&&e1>0)dOut=-1}}// the end wall lines up with the outfield wall at the pole// the bowl parks measure the wall straight from the fence line, so its top line runs clean
    if(ST.bowl&&dOut<0)col=hMul(HB.pad1,.8);
    else if(dOut<wallT&&ST.bowl&&(fair||dOut<wallT)){// the Whales' padded wall: royal and navy panels with seams, a yellow line along the top, a lit lip
-    const sF=r*th*RAD,m=((sF%18)+18)%18,id=Math.floor(sF/18);
+    let sF=r*th*RAD,m=((sF%18)+18)%18,id=Math.floor(sF/18);if(RW){const k=haPanel(ath);id=k;m=(ath-HA_PANEL[k])*RAD*r}// Halla Field: one panel to a sign
     if(RW)WL[i]=1;col=dOut<1.4?HB.wallY:dOut<2.4?HB.wallCap:m<.9?HB.seam:dOut>wallT-2.5?hMul((id&1)?HB.pad2:HB.pad1,.72):(id&1)?HB.pad2:HB.pad1}
    else if(dOut<wallT)col=dOut<1.5?C.pad2:C.pad;
    else if((fair&&r>fenceDist(th)-14-8*0)||(!fair&&dOut<wallT+(ST.bowl?14/FT/K-wallT+wallT:12)))col=rng()<.2?C.trk2:C.tr;
@@ -200,7 +200,8 @@ function buildField(){H_NIGHT=false;
   for(let r=40;r<2400;r++){const x=HX+sn*r,y=HY-cs*r;const dd=dAt(x,y);if(dd===null)break;if(dd>=7&&dd<=9){RAIL.push({x,y,ang:a});break}}}
  for(let a=-125;a<=125;a+=10){const sn=Math.sin(a*RAD),cs=Math.cos(a*RAD);let r0=null,r1=null;
   for(let r=40;r<2400;r++){const x=HX+sn*r,y=HY-cs*r;const dd=dAt(x,y);if(dd===null)break;if(r0===null&&dd>5)r0=r;if(r0!==null&&dd>=108){r1=r;break}}
-  if(Math.abs(a)>=27&&Math.abs(a)<=43)continue;if(ST.bowl==='bread'&&Math.abs(a)<46)continue;if(r0!==null&&r1!==null&&r1-r0>40)AISLES.push({a,r0:r0+4,r1:r1-4})}
+  if(Math.abs(a)>=27&&Math.abs(a)<=43)continue;if((ST.bowl==='bread'||ST.bowl==='halla')&&Math.abs(a)<46)continue;if(ST.bowl==='halla'&&r0!==null){const c=DUGC[a<0?-1:1],A=(a<0?-45:45)*RAD,on=r=>{const dx=(HX+sn*r)/K-c.x,dy=(HY-cs*r)/K-c.y;return Math.abs(dx*Math.cos(A)-dy*Math.sin(A))<98&&Math.abs(dx*Math.sin(A)+dy*Math.cos(A))<44};while(r0<r1&&(on(r0)||on(r0+16)))r0+=4}// never on a dugout roof
+  if(r0!==null&&r1!==null&&r1-r0>40)AISLES.push({a,r0:r0+4,r1:r1-4})}
  // foul lines (2px) + poles
  for(const s of[1,-1]){
   for(let i=0;i<W;i++){

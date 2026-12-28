@@ -29,7 +29,7 @@ function haFanSpr(L,view,flip,up){const key=[L.shirt,L.skin,L.hair,L.hat,L.hat==
 // every taken seat over the whole bowl, found by walking each row round the field; positions sit on the coarse grid
 let HA_FANS=null,HA_FANS_K=null,HA_WALK=[];
 function haSeats(){if(HA_FANS&&HA_FANS_K===DIMS)return HA_FANS;HA_FANS_K=DIMS;const out=[],late=[],TH=H_THEMES.halla,U0=(De,phi)=>{const T=(De>100?12+10*clamp((De-100)/50,0,1):De>40?12:2.5)*TH.facT,fac=De-T,RI=Math.min(fac,De*hRoofIn(phi)),up=clamp((De-40)/40,0,1),L1=lerp(RI,Math.min(RI,De*.44),up);return L1+8.6*up};
- const dug=(x,y)=>{for(const sd of[-1,1]){const p=oXY(sd*44.4,-1);if(Math.abs(x-p.x-sd*6)<22&&y>p.y-38&&y<p.y+22)return true}for(const sd of[1,-1]){const c=dugoutFrame(sd),dx=x/K-c.x,dy=y/K-c.y,a=sd*45*RAD,lx=dx*Math.cos(a)-dy*Math.sin(a),ly=dx*Math.sin(a)+dy*Math.cos(a);if(Math.abs(lx)<91&&ly>-24&&ly<31)return true}return false},night=H_NIGHT;H_NIGHT=false;
+ const dug=(x,y)=>{if(Math.abs(Math.abs(x-HX)-376*K/1.12)<30&&y>1086&&y<1148)return true;/* (the light towers' feet) */for(const sd of[-1,1]){const p=oXY(sd*44.4,-1);if(Math.abs(x-p.x-sd*6)<22&&y>p.y-38&&y<p.y+22)return true}for(const sd of[1,-1]){const c=dugoutFrame(sd),dx=x/K-c.x,dy=y/K-c.y,a=sd*45*RAD,lx=dx*Math.cos(a)-dy*Math.sin(a),ly=dx*Math.sin(a)+dy*Math.cos(a);if(Math.abs(lx)<91&&ly>-24&&ly<31)return true}return false},night=H_NIGHT;H_NIGHT=false;
  HA_WALK=[];{let acc=0,pv=null;for(let phi=-180;phi<180;phi+=.5){const De=hD(phi);if(De<60){pv=null;continue}const s=Math.sin(phi*RAD),c=Math.cos(phi*RAD),Ro=hRout(phi);let t=Ro-De*.5;for(let q=0;q<8;q++){const x=H_CC.x+s*t,y=H_CC.y+c*t,d=hFieldD(x,y),D2=d+(Ro-t);t+=clamp(U0(D2,phi)-5.4-d,-40,40)}const x=H_CC.x+s*t,y=H_CC.y+c*t;if(pv)acc+=Math.hypot(x-pv[0],y-pv[1]);pv=[x,y];if(acc>17){acc=0;HA_WALK.push([Math.round(HX+x/FT),Math.round(HY-y/FT)])}}}
  for(const upper of[false,true])for(let k=0;k<30;k++)for(const kf of[.5,.25,.75]){let t=200,px=null,ax=0,ay=0;const miss=()=>{px=null;ax=ay=1e9};miss();for(let phi=-180;phi<180;phi+=.15){const D=hD(phi);if(D<24){miss();continue}const s=Math.sin(phi*RAD),c=Math.cos(phi*RAD),Ro=hRout(phi);let x,y,ok=true;
    for(let q=0;q<(px?2:9);q++){x=H_CC.x+s*t;y=H_CC.y+c*t;const d=hFieldD(x,y),De=d+(Ro-t),lo=y>0&&Math.abs(x)<=y?7:3,want=upper?U0(De,phi)+(k+kf)*HA_ROW:lo+(k+kf)*HA_ROW;t+=clamp((want-d)*1.02,-60,60);if(t<20||t>Ro){ok=false;break}}
@@ -49,9 +49,9 @@ function haLooks(L){const k=S.opp,rnd=mulberry32(hash('jeju'+k)),away=TEAMS[k],H
 function haStand(L,v,fl){return pxSpr('sd'+[L.shirt,L.skin,L.hair,L.hat,L.cap,L.brim,L.long?1:0,L.gl?1:0,v,fl?1:0].join(),12,15,g=>{g.fillStyle='rgba(8,10,12,.3)';g.fillRect(3,12,8,2);g.drawImage(haFanSpr(L,v,fl,false),0,8,11,8,0,2,11,8);const P=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};P(2,9,7,1,INK);P(3,9,5,1,L.shirt);P(2,10,7,3,INK);P(3,10,2,3,'#3a4660');P(6,10,2,3,'#3a4660')})}
 // people about the park: on the decks, in the market, along the walks and the concourse, and in the pool
 let HA_FK=null,HA_FK_K=null;
-function haFolk(put){if(!HA_FK||HA_FK_K!==DIMS){HA_FK_K=DIMS;const L=[],rnd=mulberry32(90210),add=(th,a,sw)=>{const p=oXY(th,a);if(mClear(p,9)||a>95)L.push({x:p.x,y:p.y,sw})};
-  for(let th=-41;th<-11;th+=1.7)if(rnd()<.62&&(th<-35.5||th>-26))add(th+rnd()*.5,4.4+rnd()*5);for(let th=10.3;th<25;th+=2.7)if(rnd()<.6)add(th,4.4);
-  for(let i=0;i<26;i++)add(27.4+rnd()*15,8+rnd()*72);for(let th=-38;th<38;th+=2.6)if(rnd()<.5)add(th+rnd(),B_LIM()-9.4);
+function haFolk(put){if(!HA_FK||HA_FK_K!==DIMS){HA_FK_K=DIMS;const L=[],rnd=mulberry32(90210),add=(th,a,sw)=>{const p=oXY(th,a);if((haOpen(p,9)||a>95)&&!L.some(q=>Math.abs(q.x-p.x)<22&&Math.abs(q.y-p.y)<20))L.push({x:p.x,y:p.y,sw})};
+  for(let th=-41;th<-11;th+=1.7)if(rnd()<.62&&(th<-35.5||th>-26))add(th+rnd()*.5,4.4+rnd()*5);for(const th of[15.2,18.4,22])add(th,3.6);
+  for(const[x,y]of HA_MKT.folk)L.push({x,y});for(let th=-38;th<38;th+=2.6)if(rnd()<.5)add(th+rnd(),B_LIM()-9.4);
   for(const[u,a]of[[-30,31],[-13,21],[5,33],[24,21],[-46,29],[9,24]])add(HA_POOL.th+u/425/RAD,a,1);
   haSeats();for(const q of HA_WALK)if(rnd()<.55)L.push({x:q[0],y:q[1]+9});
   HA_FK=L;haLooks(L.map(q=>Object.assign(q,{ang:0})));L.forEach((q,i)=>{q.v=i%3===0?'b':i%3===1?'f':'q';q.fl=!!(i&2);q.L.it=null;if(q.sw){q.v='f';q.L.hat=q.L.hat===2?2:0;q.L.shirt=q.L.skin}})}

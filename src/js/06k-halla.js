@@ -166,12 +166,12 @@ function haOrch(a,s,wx,wy){// the orchard: four terraces, each behind a dry ston
  if(a<HA_TER.a0){return a<HA_TER.a0-1.4?HA.dkJ:HA.gr2}
  const t=a-HA_TER.a0,k=Math.floor(t/HA_TER.h),v=t-k*HA_TER.h,sm=((s+k*31)%88+88)%88;
  if(k>=HA_TER.n)return haPave(s,a);
- if(sm<6){return v<6?HA_STP[Math.floor(v/1.5)&1]:vHash(Math.floor(wx/3),Math.floor(wy/3))%5===0?HA.pth2:HA.pth}
+ if(sm<6&&s<-96){return v<6?HA_STP[Math.floor(v/1.5)&1]:vHash(Math.floor(wx/3),Math.floor(wy/3))%5===0?HA.pth2:HA.pth}
  if(v<3.6)return v<.5?HA.bJ:haStoneCol(s,v,1.55);
  if(v<4.6)return HA.bH;// the wall's lit top
  if(v<5.6)return HA.bD;
  const n=vHash(Math.floor(wx/3),Math.floor(wy/3)),r=((v-5.6)%8.4+8.4)%8.4;
- if(sm<7.4||sm>86)return n&1?HA.gr2:HA.gr;
+ if((sm<7.4||sm>86)&&s<-96)return n&1?HA.gr2:HA.gr;
  if(r>5.6&&r<7.6)return n%5===0?HA.soil2:HA.soil;return n%7===0?HA.gr3:n&1?HA.gr2:HA.gr}
 function haTea(a,s,wx,wy){// tea hedges following the hill: the dark batter's eye in front, brighter rows climbing away
  if(a<9)return vHash(Math.floor(wx/4),Math.floor(wy/4))%4===0?HA.tea1:HA.l2;if(a<11)return haStoneCol(s,a-9,1);
@@ -184,6 +184,7 @@ const HA_FALL=[[-17,3.4],[9,5.6],[25,2.4]];
 const HA_CMAP=()=>HA_CM||(HA_CM=new Map([[MC.sT,HA.b3],[MC.sT2,HA.b1],[MC.sTH,HA.bH],[MC.sF,HA.b2],[MC.sF2,HA.bD],[MC.sS,HA.bJ],[MC.sS2,HA.bJ],[MC.sR,HA.bJ],[MC.sR2,HA.bD],[MC.sAcc,HA.moss]]));let HA_CM=null;
 function haSpring(a,s,th,wx,wy){const u=haPU(th),E=haPoolE(u,a),n=vHash(Math.floor(wx/3),Math.floor(wy/3));
  for(const[fu,fw]of HA_FALL){const f=Math.abs(u-fu-(a>60?2.5*Math.sin(a*.13):0));if(a>42&&a<62&&f<fw){return vHash(Math.floor(u*2.2),Math.floor(a/5))%3===0?HA.foam2:f>fw-.6?HA.foam2:HA.foam}
+  if(a>=94&&a<101&&f<fw*.8+4-Math.abs(a-97)*.7)return a<96.5&&f<fw*.6?HA.foam2:haStoneCol(u,a,2.2);// the rocks it springs from
   if(a>=62&&a<98&&f<fw*.8+1.4)return f>fw*.8+.5?HA.bL:(n%6===0?HA.w3:HA.w2);// the stream that feeds it
   if(a>37&&a<=44&&Math.hypot(u-fu,(a-43)*1.6)<fw*1.7)return n%3===0?HA.foam2:HA.foam}
  if(E>0){const dd=E*17;if(dd<1.2)return HA.foam2;const w=Math.sin(u*.25+Math.sin(a*.3)*1.5)+Math.sin(a*.55-u*.08);if(w>1.55)return HA.w3;return dd<3.5?HA.w3:dd<7?HA.w2:(n&1)&&dd<9?HA.w2:dd<14?HA.w1:HA.w0}
@@ -192,7 +193,7 @@ function haSpring(a,s,th,wx,wy){const u=haPU(th),E=haPoolE(u,a),n=vHash(Math.flo
  if(a>=42&&a<61){const c=mCols(u,a,42,61.6,611,3);return HA_CMAP().get(c)||HA.b2}
  if(a>=61){const q=haForest(wx,wy,0);return q===HA.fG?(n&1?HA.gr2:HA.fG):q}
  return haDeck(u,a,wx,wy,14)}
-function haMarket(a,s,wx,wy){if(a<4)return haDeck(s,a,wx,wy,24);if(a<4.8)return HA.wood;if(a>50&&a<52)return haStoneCol(s,a-50,1);return haPave(s,a)}
+function haMarket(a,s,wx,wy){if(a<4)return haDeck(s,a,wx,wy,24);if(a<4.8)return HA.wood;return haPave(s,a)}
 function haRingD(x,y){if(!HA_RR||HA_RR_K!==DIMS){bInOL(0,0);HA_RR_K=DIMS;let A=new Float32Array(360);for(let i=0;i<360;i++){let m=0;for(let q=-14;q<=14;q++)m=Math.max(m,B_OR[(i+q+360)%360]*Math.cos(q*RAD*.3));A[i]=m}for(let p=0;p<5;p++){const B=new Float32Array(360);for(let i=0;i<360;i++){let t=0;for(let q=-6;q<=6;q++)t+=A[(i+q+360)%360];B[i]=t/13}A=B}for(let i=0;i<360;i++)A[i]=Math.max(A[i],B_OR[i]+2);for(let p=0;p<3;p++){const B=new Float32Array(360);for(let i=0;i<360;i++){let t=0;for(let q=-3;q<=3;q++)t+=A[(i+q+360)%360];B[i]=t/7+.6}A=B}HA_RR=A}
  const phi=Math.atan2(x-H_CC.x,y-H_CC.y)/RAD,f=phi+180,i=Math.floor(f)%360,j=(i+1)%360;return Math.hypot(x-H_CC.x,y-H_CC.y)-(HA_RR[i]+(HA_RR[j]-HA_RR[i])*(f-Math.floor(f)))}
 let HA_RR=null,HA_RR_K=null;
@@ -225,7 +226,7 @@ function hallaCol(x,y,wx,wy,r,th,ath,q,s,n,fair){
  if(!fair||q<0)return y>0?haPave(s,r):HA.pv;
  const a=q-hPenOff(th)-H_WALLW;if(a<0)return null;
  if(a>B_LIM()-7){if(a>B_LIM()-1.6)return HA.bD;return haPave(s,a)}
- const phi=Math.atan2(x-H_CC.x,y-H_CC.y)/RAD,E=haEnds(),ed=(phi<0?phi-E[0]:E[1]-phi)*RAD*Math.hypot(x-H_CC.x,y-H_CC.y);if(ed<4)return ed<.8?HA.bJ:ed<3?haStoneCol(a,ed,1.6):HA.bH;// a stone wall closes each end
+ const phi=Math.atan2(x-H_CC.x,y-H_CC.y)/RAD,E=haEnds(),ed=(phi<0?phi-E[0]:E[1]-phi)*RAD*Math.hypot(x-H_CC.x,y-H_CC.y);if(ed<0)return haPave(s,a);if(ed<4)return ed<.8?HA.bJ:ed<3?haStoneCol(a,ed,1.6):HA.bH;// a stone wall closes each end
  const step=(u)=>u<1.1||u>7?haStoneCol(a,u<1.1?u+.5:u-6.5,1.6):((((a%2.2)+2.2)%2.2)<.55?HA.pvJ:HA.pv),W8=8.2/((r||1)*RAD);
  if(th<-9){if(th>-9-W8)return step((-9-th)/W8*8.2);return haOrch(a,s,wx,wy)}
  if(th<6.6)return haTea(a,s,wx,wy);if(th<6.6+W8)return step((th-6.6)/W8*8.2);
@@ -239,16 +240,17 @@ function haFree(x,y,pad){if(y<haRoadY(x)+7+pad)return false;if(haRingD(x,y)<31+p
 let HA_NL=null,HA_NL_K='';
 function drawHallaLights(c,vx0,vy0,scale,now){if(!ST||ST.bowl!=='halla'||S.phase==='title')return;
  c.save();c.setTransform(scale,0,0,scale,-vx0*scale,-vy0*scale);const night=!!S.night,cw=c.canvas.width/scale,ch=c.canvas.height/scale,seen=(x,y,r)=>x>vx0-r&&x<vx0+cw+r&&y>vy0-r&&y<vy0+ch+r;
- const pc=oXY(HA_POOL.th,35);if(seen(pc.x,pc.y,190)){const W1=night?'#b8d4e0':'#ffffff',W3=night?'#7fa8b8':'#c8f2ee';
-  for(const[fu,fw]of HA_FALL){const th=HA_POOL.th+fu/425/RAD,A=oXY(th,61),B=oXY(th,42),n=Math.round(fw*3);for(let i=0;i<n;i++){const t=((now/620+i*.37)%1),o=(i/(n-1)-.5)*fw*2/FT*.9;c.fillStyle=i&1?W1:W3;c.fillRect(Math.round(lerp(A.x,B.x,t)+o*Math.cos(th*RAD)),Math.round(lerp(A.y,B.y,t)+o*Math.sin(th*RAD)),2,6)}
-   for(let i=0;i<4;i++){const t=(now/900+i/4)%1;c.globalAlpha=(1-t)*.8;c.fillStyle=W1;const r=3+t*fw*4;c.fillRect(Math.round(B.x-r),Math.round(B.y+2+t*8),3,2);c.fillRect(Math.round(B.x+r),Math.round(B.y+3+t*8),3,2)}c.globalAlpha=1}
-  for(let i=0;i<16;i++){const h=vHash(i,707),ph=(now/1400+(h%100)/100)%1;if(ph>.45)continue;const p=oXY(HA_POOL.th+((h>>>7)%96-48)/425/RAD,16+((h>>>14)%20));c.globalAlpha=Math.sin(ph/.45*Math.PI)*.8;c.fillStyle=W1;c.fillRect(p.x,p.y,5,1);c.globalAlpha=1}}
+ const pc=oXY(HA_POOL.th,35);if(seen(pc.x,pc.y,190)){const W1=night?'#b8d4e0':'#ffffff',W3=night?'#7fa8b8':'#c8f2ee',E2=v=>Math.round(v/2)*2;
+  for(const[fu,fw]of HA_FALL){const th=HA_POOL.th+fu/425/RAD,A=oXY(th,61),B=oXY(th,42),n=Math.round(fw*3);for(let i=0;i<n;i++){const t=((now/620+i*.37)%1),o=(i/(n-1)-.5)*fw*2/FT*.9;c.fillStyle=i&1?W1:W3;c.fillRect(E2(lerp(A.x,B.x,t)+o*Math.cos(th*RAD)),E2(lerp(A.y,B.y,t)+o*Math.sin(th*RAD)),2,6)}
+   for(let i=0;i<4;i++){const t=(now/900+i/4)%1;c.globalAlpha=(1-t)*.8;c.fillStyle=W1;const r=3+t*fw*4;c.fillRect(E2(B.x-r),E2(B.y+2+t*8),4,2);c.fillRect(E2(B.x+r),E2(B.y+3+t*8),4,2)}c.globalAlpha=1}
+  for(let i=0;i<16;i++){const h=vHash(i,707),ph=(now/1400+(h%100)/100)%1;if(ph>.45)continue;const p=oXY(HA_POOL.th+((h>>>7)%96-48)/425/RAD,16+((h>>>14)%20));c.globalAlpha=Math.sin(ph/.45*Math.PI)*.8;c.fillStyle=W1;c.fillRect(E2(p.x),E2(p.y),6,2);c.globalAlpha=1}}
  if(night){const key=DIMS.join(',');if(!HA_NL||HA_NL_K!==key){HA_NL_K=key;const pts=[];for(let th=-45;th<=45;th+=1)pts.push(oXY(th,0));const x0=Math.min(...pts.map(p=>p.x))-320,y0=Math.min(...pts.map(p=>p.y))-330,x1=Math.max(...pts.map(p=>p.x))+320,y1=Math.max(...pts.map(p=>p.y))+80,cv=document.createElement('canvas'),S2=.5;cv.width=Math.ceil((x1-x0)*S2);cv.height=Math.ceil((y1-y0)*S2);const g=cv.getContext('2d');g.scale(S2,S2);g.translate(-x0,-y0);
    const glow=(p,r,col,a)=>{const gr=g.createRadialGradient(p.x,p.y,0,p.x,p.y,r);gr.addColorStop(0,`rgba(${col},${a})`);gr.addColorStop(1,`rgba(${col},0)`);g.fillStyle=gr;g.fillRect(p.x-r,p.y-r,r*2,r*2)},dot=p=>{g.fillStyle='rgba(255,236,180,.95)';g.fillRect(p.x-1,p.y-1,3,3)};
    for(let k=0;k<HA_TER.n;k++)for(let th=-43;th<-10;th+=3.1){const p=oXY(th+(k&1)*1.5,HA_TER.a0+k*HA_TER.h+4.8);if(!mClear(p,8))continue;glow(p,20,'255,186,92',.2);dot(p)}
    for(let th=-43;th<-10;th+=2.6){const p=oXY(th,7);glow(p,14,'255,196,104',.14)}
    for(let u=-52;u<=52;u+=8){const p=oXY(HA_POOL.th+u/425/RAD,27);glow(p,40,'40,190,206',.055)}for(const[fu,fw]of HA_FALL){const p=oXY(HA_POOL.th+fu/425/RAD,46);glow(p,22+fw*3,'140,225,240',.13)}
-   for(const a of[8,19,28,40,48])for(let th=27.4;th<44;th+=1.25){const p=oXY(th,a);if(!mClear(p,6))continue;glow(p,12,'255,192,96',.22);dot(p)}
+   const eave=(x,y,w,n)=>{for(let i=0;i<n;i++){const p={x:Math.round(x-w/2+w*i/(n-1)),y};glow(p,14,'255,196,104',.2);dot(p)}};// lanterns along the eaves in the market
+   for(const[x,y]of HA_MKT.stalls){glow({x,y:y-4},44,'255,186,92',.4);eave(x,y-21,32,4)}glow({x:1282,y:146},66,'255,186,92',.42);eave(1282,132,70,7);for(const[x,y]of HA_MKT.tables)glow({x,y:y-6},24,'255,196,104',.3)
    HA_NL={cv,x0,y0,x1,y1}}
   const L=HA_NL;c.globalCompositeOperation='lighter';c.drawImage(L.cv,L.x0,L.y0,L.x1-L.x0,L.y1-L.y0)}
  c.restore()}

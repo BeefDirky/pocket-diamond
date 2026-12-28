@@ -7,7 +7,8 @@ function haStones(g,x,y,w,h,sd){pxMap(g,x,y,w,h,(i,j)=>{const r=Math.floor(j/3),
 function haTree(v,r,plain){return pxSpr('gt'+v+'_'+r+(plain?'p':''),r*2+5,r*2+5,g=>{const C=r+1;pxMap(g,2,2,r*2+3,r*2+3,(i,j)=>Math.hypot(i-C,j-C)<r?'rgba(8,20,10,.3)':null);
  pxMap(g,0,0,r*2+3,r*2+3,(i,j)=>{const x=i-C,y=j-C,d=Math.hypot(x,y),a=Math.atan2(y,x),R=r*(1+.06*Math.sin(a*5+v*1.7));if(d>R)return null;if(d>R-1)return '#1c4a24';const L=-(x+y)/r*.7+((vHash(i+v*31,j+7)&3)-1.5)*.1;return L>.55?'#8ccb74':L>.12?'#48974a':L>-.45?'#2f7a38':'#1f5a2a'});
  if(plain)return;const F=r>4?[[[-3,-2],[1,-3],[0,1],[-4,2],[3,0]],[[-2,-4],[2,-2],[-3,0],[1,2],[-1,-1]],[[-4,-1],[0,-3],[2,1],[-2,2],[-1,-0]]][v%3]:[[-2,-2],[1,0],[-1,1]],m=v>2&&r>4?-1:1;for(const[a,b]of F){const x=C+(m<0?-a-1:a),y=C+b;g.fillStyle='#e87812';g.fillRect(x,y,2,2);g.fillStyle='#ffb84e';g.fillRect(x,y,1,1)}})}
-function haUmb(c1,c2){return pxSpr('um'+c1,9,9,g=>{pxMap(g,2,2,7,7,(i,j)=>Math.hypot(i-3,j-3)<3.6?'rgba(8,16,20,.28)':null);pxMap(g,0,0,7,7,(i,j)=>{const x=i-3,y=j-3;if(Math.hypot(x,y)>3.7)return null;if(!x&&!y)return '#3a2a1c';return (x*y>0)===(Math.abs(x)>Math.abs(y))?c1:c2})})}
+function haUmb(c1,c2){return pxSpr('um'+c1,15,15,g=>{g.fillStyle='rgba(8,16,20,.28)';g.fillRect(3,12,11,2);pxArt(g,['......k......','....kkakk....','..kkbaaabkk..','.kabbaaabbak.','kaabbaaabbaak','kaabbaaabbaak','kkkkkkpkkkkkk','......p......','......p......','...tttptttt..','...TTTTTTTT..','....T....T...'],{k:INK,a:c1,b:c2,p:'#5c3a20',t:'#d8a56a',T:'#8a5a30'},0,1)})}
+const haParasol=q=>(q&1)?haUmb('#f28a1e','#fff4e0'):haUmb('#2f8a3c','#fff4e0');
 function haFloat(){return pxSpr('fl',9,9,g=>{pxMap(g,1,2,8,7,(i,j)=>Math.hypot(i-3,j-3)<3.7?'rgba(6,60,80,.4)':null);pxMap(g,0,0,7,7,(i,j)=>{const x=i-3,y=j-3,d=Math.hypot(x,y);if(d>3.7)return null;if(d>2.6)return x+y<0?'#ffa534':'#e87812';return !x||!y?'#ffe2b0':'#ffb84e'})})}
 const HA_DOL=['....kkkkk....','..kkLLLLLkk..','.kLLLMMMMMMk.','kLMMMMMMMMMDk','kkkkkkkkkkkkk','..kMMMMMMMk..','.kMWWMMMWWMk.','.kMWkMMMkWMk.','.kMMMLLMMMDk.','.kMMMLLMDMDk.','..kMDDDDDDk..','.kkkMMMMMkkk.','kLMMkkkkkMMDk','kLMMMMMMMMMDk','kLMkkkMMMMMDk','kMMLLLkkkMMDk','kMMMMMLLLMDDk','kMMMMMMMMMDDk','.kMMMMMMMDDk.','.kDDDDDDDDDk.','.kkkkkkkkkkk.'];
 function haDolArt(){return pxSpr('dol',18,23,g=>{pxMap(g,4,18,13,4,(i,j)=>Math.hypot((i-6)/6.5,(j-2)/2)<1?'rgba(8,10,12,.3)':null);pxArt(g,HA_DOL,{k:'#19181b',L:'#8f8b8c',M:'#676468',D:'#48464a',W:'#b4b0ae'},0,0)})}
@@ -22,29 +23,34 @@ function haTangerine(r){return pxSpr('tg'+r,r*2+11,r*2+Math.round(r*.62)+4,(g,w)
  g.fillStyle='#5c3a20';g.fillRect(cx-1,ly-2,2,4)})}
 // ---- lettering on the outfield wall and the cloths over it: every letter upright, stepping along with the wall ----
 function haWallY(X,c){const dx=X+.5-HX;let y=HY-fenceDist(0)/FT;for(let k=0;k<5;k++){const r=fenceDist(Math.atan2(dx,HY-y)/RAD)/FT-c;y=HY-Math.sqrt(Math.max(1,r*r-dx*dx))}return y}
-const HA_WALLADS=[[-37,'귤 은행','#ffe2b0'],[-28.4,'TANGERINE AIR','#ffa53a'],[-15.4,'한라봉','#ffd23f'],[-8,'SAMDADO WATER','#9fe0e6'],[8,'흑돼지 식당','#ffe2b0'],[15.4,'HALLA MART','#ffa53a'],[28,'OLLE TOURS','#ffd23f'],[36.4,'해녀 횟집','#9fe0e6']];
+// one padded panel to a sign, the same on both sides of centre: where each begins, in degrees from centre
+const HA_PANEL=[0,2.5,12.2,20,24,33.8,41],HA_SIGNS=[[-37.2,'귤 은행','#ffe2b0'],[-28.8,'TANGERINE AIR','#ffa53a'],[-16.1,'한라봉','#ffd23f'],[-7.3,'SAMDADO WATER','#9fe0e6'],[7.3,'흑돼지 식당','#ffe2b0'],[16.1,'HALLA MART','#ffa53a'],[28.8,'OLLE TOURS','#ffd23f'],[36.9,'해녀횟집','#9fe0e6']];
+const haPanel=ath=>{let k=HA_PANEL.length-1;while(k&&ath<HA_PANEL[k])k--;return k};
 const haMid=(ax,c)=>Math.round((haWallY(ax*2-EXT_M.mx,c)+EXT_M.my)/2);
 function haWallArt(g){const put=(th,t,c)=>{const cx=aX(HX+Math.sin(th*RAD)*(fenceDist(th)/FT-12.4)),w=pxTextW(t,'s');pxText(g,t,cx-(w>>1),0,c,{f:'s',step:1,sh:'#19181b',dy:X=>haMid(X,12.4)-3})};
- for(const[th,t,c]of HA_WALLADS)put(th,t,c);[[-41.9,DIMS[0]],[-22,DIMS[1]],[0,DIMS[2]],[22,DIMS[3]],[41.9,DIMS[4]]].forEach(([th,v])=>put(th,String(v),'#ffd23f'))}
+ for(const[th,t,c]of HA_SIGNS)put(th,t,c);[-42.4,-22,0,22,42.4].forEach((th,i)=>put(th,String(DIMS[i]),'#ffd23f'))}
 function haCloth(g,cx,t,topAt,fg,h){const w=pxTextW(t,'s')+7,x0=cx-(w>>1);for(let i=0;i<w;i++){const X=x0+i,y=topAt(X);g.fillStyle='rgba(8,10,12,.3)';g.fillRect(X+1,y+h,1,1);g.fillStyle='#f4ead8';g.fillRect(X,y,1,h);g.fillStyle='#d8ccb4';g.fillRect(X,y+h-1,1,1)}pxText(g,t,x0+3,0,fg,{f:'s',step:1,dy:X=>topAt(X)+((h-7)>>1)})}
 function haBanners(g){const away=TEAMS[S.opp],E=EXT_M,rim=X=>Math.round((haWallY(X*2,-6)-20)/2),at=th=>Math.round((HX+Math.sin(th*RAD)*(fenceDist(th)/FT+16))/2),ac=away.jersey===away.cap?'#2a3038':away.cap;g.save();g.setTransform(2,0,0,2,0,0);
- haCloth(g,at(-24.2),`GO ${away.city}!`,rim,ac,10);haCloth(g,at(-15.4),'GYULI FAN CLUB',rim,'#e06a0c',10);haCloth(g,at(15.4),'한라산 홈런',rim,'#e06a0c',10);haCloth(g,at(23),"LET'S GO JEJU!",rim,'#e06a0c',10);
+ haCloth(g,at(-19.8),'GYULI FAN CLUB',rim,'#e06a0c',10);haCloth(g,at(19.8),"LET'S GO JEJU!",rim,'#e06a0c',10);
  for(const[sd,t,fg]of[[1,'귤 먹고 힘내!','#e06a0c'],[-1,`${away.kname} 화이팅!`,ac]]){const p=toPx(sd*(205+46)*Math.SQRT1_2,(205-46)*Math.SQRT1_2),cx=Math.round(p.x/2),y0=Math.round(p.y/2);haCloth(g,cx,t,X=>y0-sd*(X-cx)-7,fg,15)}g.restore()}
 // ---- what stands past the wall, nearest last: one picture, shared by the park and the layer around it ----
+const HA_FOOT=[-1,1].map(sd=>[HX+sd*392*K/1.12,(H/K*.53+(58-H/K*.53)/1.12)*K]);// where the outfield light towers stand
+const haOpen=(p,rad)=>mClear(p,rad)&&!(Math.abs(p.x-HX)<246&&p.y>-120&&p.y<176)&&!HA_FOOT.some(f=>Math.abs(p.x-f[0])<26&&Math.abs(p.y-f[1])<24);
 const HA_DW={x:430,y:290,w:880,h:450};let HA_DC=null,HA_DCK='';
+const HA_MKT={stalls:[[1168,264],[1186,208],[1252,208],[1208,152]],tables:[[1214,98],[1268,98],[1322,98]],folk:[[1200,262],[1219,212],[1244,154],[1240,104],[1295,104],[1258,62]]};// (world px)
 function haDecorCv(){const key=DIMS.join()+S.opp;if(HA_DC&&HA_DCK===key)return HA_DC;HA_DCK=key;const L=[],put=(p,s,ox,oy)=>L.push([p.y,s,aX(p.x)-(ox==null?s.width>>1:ox),aY(p.y)-(oy==null?s.height:oy)]);
- for(let k=0;k<HA_TER.n;k++)for(let r=0;r<2;r++){const a=HA_TER.a0+k*HA_TER.h+9.4+r*8.4,R=fenceDist(25)+H_WALLW+a;for(let s=-325;s<-56;s+=9.6){const th=(s+(r?4.8:0))/R/RAD;if(th>-11.2||th<-45)continue;const S2=th*RAD*fenceDist(th),sm=((S2+k*31)%88+88)%88;if(sm<9||sm>85)continue;const p=oXY(th,a);if(!mClear(p,13)||a>B_LIM()-13)continue;const h=vHash(Math.round(p.x),Math.round(p.y));if(h%13===0){put({x:p.x-7,y:p.y},haCrate(),4,3);put({x:p.x+7,y:p.y+4},haCrate(),4,3);continue}put(p,haTree(h%5,5),6,6)}}
+ for(let k=0;k<HA_TER.n;k++)for(let r=0;r<2;r++){const a=HA_TER.a0+k*HA_TER.h+9.4+r*8.4,R=fenceDist(25)+H_WALLW+a;for(let s=-325;s<-56;s+=9.6){const th=(s+(r?4.8:0))/R/RAD;if(th>-11.2||th<-45)continue;const S2=th*RAD*fenceDist(th),sm=((S2+k*31)%88+88)%88;if((sm<9||sm>85)&&S2<-93)continue;const p=oXY(th,a);if(!mClear(p,13)||a>B_LIM()-13||HA_FOOT.some(f=>Math.abs(p.x-f[0])<22&&Math.abs(p.y-f[1])<20))continue;const h=vHash(Math.round(p.x),Math.round(p.y));if(h%13===0&&haOpen(p,13)){put({x:p.x-7,y:p.y},haCrate(),4,3);put({x:p.x+7,y:p.y+4},haCrate(),4,3);continue}put(p,haTree(h%5,5),6,6)}}
  {const p=oXY(-19.6,58);if(mClear(p,20))put({x:p.x,y:p.y+16},haHut(23,19,1),11,19)}
  {const p=oXY(-31,8.2);put(p,haPost('귤밭 ORCHARD','#f28a1e'),null,16)}
  for(const[u,a,r]of[[-46,66,6],[-34,74,6],[-2,68,5],[36,66,6],[48,76,6],[-52,82,6],[17,80,6],[-24,88,5],[42,90,6],[1,90,5]]){const p=oXY(HA_POOL.th+u/425/RAD,a);if(mClear(p,14))put(p,haTree((r+a)%5,r,true),r+1,r+1)}
- for(const[u,a]of[[-38,25],[-22,18],[-4,29],[17,20],[34,27],[44,22]])put(oXY(HA_POOL.th+u/425/RAD,a),haFloat(),3,3);
- for(let th=9;th<25;th+=2.7){const p=oXY(th,8);if(mClear(p,9))put(p,(Math.round(th)&1)?haUmb('#f28a1e','#fff4e0'):haUmb('#2f7a3a','#fff4e0'),3,3)}
- haFolk(put);let q=0;for(const a of[16,37])for(let th=28.4;th<44;th+=4,q++){const p=oXY(th+(a>20?.5:0),a);if(mClear(p,14))put({x:p.x,y:p.y+14},haStallArt(q),9,19)}
- for(let th=27.6;th<44;th+=2.2){const p=oXY(th,26);if(mClear(p,8))put(p,(q++&1)?haUmb('#f28a1e','#fff4e0'):haUmb('#2f7a3a','#fff4e0'),3,3)}
- {const p=oXY(31.4,70);if(mClear(p,24))put({x:p.x,y:p.y+20},haHut(38,22,3),19,22)}
- for(let th=27.8;th<44;th+=2.1)for(const a of[86,97]){const p=oXY(th+(a>90?.9:0),a);if(mClear(p,10))put(p,haTree(Math.round(th)%5,5),6,6)}
+ for(const[u,a]of[[-38,25],[-22,18],[-4,29],[17,20],[34,27],[44,22]]){const p=oXY(HA_POOL.th+u/425/RAD,a);if(haOpen(p,0))put(p,haFloat(),3,3)}
+ for(let q=0;q<4;q++){const p=oXY([13.6,16.9,20.2,23.5][q],4.6);if(haOpen(p,6))put(p,haParasol(q),6,12)}
+ // the market: stalls and the hall in rows, tables beyond them
+ HA_MKT.stalls.forEach(([x,y],q)=>{if(mClear({x,y},8))put({x,y},haStallArt(q),9,19)});if(mClear({x:1282,y:150},10))put({x:1282,y:152},haHut(38,22,3),19,22);
+ HA_MKT.tables.forEach(([x,y],q)=>{if(mClear({x,y},8))put({x,y},haParasol(q),6,12)});
+ haFolk(put);
  for(const sd of[-1,1]){const p=oXY(sd*44.4,-1);put({x:p.x+sd*5,y:p.y+10},haDolArt(),6,21)}
- const c=document.createElement('canvas');c.width=HA_DW.w;c.height=HA_DW.h;const g=c.getContext('2d');g.translate(-HA_DW.x,-HA_DW.y);L.sort((a,b)=>a[0]-b[0]);for(const[,s,x,y]of L)g.drawImage(s,x,y);haWallArt(g);return HA_DC=c}
+ const c=document.createElement('canvas');c.width=HA_DW.w;c.height=HA_DW.h;const g=c.getContext('2d');g.translate(-HA_DW.x,-HA_DW.y);g.fillStyle='rgba(8,10,12,.3)';g.fillRect(aX(HAB.x)+HAB.w,aY(HAB.y)+122,5,13);L.sort((a,b)=>a[0]-b[0]);for(const[,s,x,y]of L)g.drawImage(s,x,y);haWallArt(g);return HA_DC=c}
 function haDecor(g){const c=haDecorCv(),X=EXT_M.mx/2-HA_DW.x,Y=EXT_M.my/2-HA_DW.y,h=HA_DW.h-Y;g.save();g.imageSmoothingEnabled=false;g.drawImage(c,X,Y,W/2,h,0,0,W,h*2);g.restore()}
 // ---- the bowl at the coarse grid: colours once per art pixel, read by the park layer and the layer around it alike ----
 let HA_RAW=null,HA_RAWK='';
@@ -59,6 +65,14 @@ function haOutside(k,night){const e=EXT_M,CW=Math.ceil((W+2*e.mx)/2),CH=Math.cei
    const wx=(i+.5)*2-e.mx,q=haLand((wx-HX)*FT,y,wx,wy);d[k4]=q[0]*lt[0];d[k4+1]=q[1]*lt[1];d[k4+2]=q[2]*lt[2]}}
  g.putImageData(im,0,0);const L=mk(),l=L.getContext('2d');l.drawImage(haDecorCv(),HA_DW.x,HA_DW.y);drawHalla(l,false,CH,cx,cy,OL);if(night){haDim(L);drawHalla(l,true,CH,cx,cy,OL)}g.drawImage(L,0,0);return c}
 function haDim(c){const g=c.getContext('2d'),m=document.createElement('canvas');m.width=c.width;m.height=c.height;m.getContext('2d').drawImage(c,0,0);g.globalCompositeOperation='multiply';g.fillStyle='#5a6494';g.fillRect(0,0,c.width,c.height);g.globalCompositeOperation='destination-in';g.drawImage(m,0,0);g.globalCompositeOperation='source-over';return c}
+// ---- the light towers: a lattice mast on a stone footing, the lamps turned to the infield (K units in) ----
+function haTower(g,bx,by,tx,ty,a,night){g.save();g.setTransform(2,0,0,2,0,0);const q=K/2,x0=bx*q,y0=by*q,x1=tx*q,y1=ty*q,L=Math.hypot(x1-x0,y1-y0),ux=(x1-x0)/L,uy=(y1-y0)/L,fx=Math.round(x0),fy=Math.round(y0);
+ g.fillStyle='rgba(8,10,12,.32)';g.fillRect(fx-7,fy+3,19,5);haStones(g,fx-10,fy-1,20,8,3);g.fillStyle='#8a868a';g.fillRect(fx-10,fy-2,20,1);haStones(g,fx-7,fy-6,14,5,5);g.fillStyle='#8a868a';g.fillRect(fx-7,fy-7,14,1);
+ const X=Math.floor(Math.min(x0,x1))-32,Y=Math.floor(Math.min(y0,y1))-32,w=Math.ceil(Math.abs(x1-x0))+64,h=Math.ceil(Math.abs(y1-y0))+64,ca=Math.cos(a+Math.PI/2),sa=Math.sin(a+Math.PI/2),M=night?['#20262c','#77838f','#434d57']:['#262c32','#a3aeb8','#5d6872'];
+ const tall=Math.abs(sa)>Math.abs(ca),sg=Math.sign(tall?sa:ca),tn=tall?ca/sa:sa/ca,hx=Math.round(x1),hy=Math.round(y1);// the lamp bank leans in whole-pixel steps, so every lamp stays a clean block
+ pxMap(g,X,Y,w,h,(i,j)=>{const px=X+i+.5,py=Y+j+.5,dx=X+i-hx,dy=Y+j-hy,u=(tall?dy:dx)*sg,v=tall?-(dx-Math.round(dy*tn))*sg:(dy-Math.round(dx*tn))*sg;
+  if(Math.abs(u)<20&&v>-9&&v<11){if(Math.abs(u)>18||v<-7||v>9)return '#14181d';if(v>6)return '#2b3138';const cu=(u+18)%5,cv=(v+7)%4;if(u===18||cu===0||cv===0)return '#3a424b';const k=(Math.floor((u+18)/5)+Math.floor((v+7)/4))&1,hi=cu===1&&cv===1;return night?(hi?'#ffffff':k?'#fffdf0':'#fff0bc'):hi?'#eef3f6':k?'#c3ccd3':'#a9b4bd'}
+  const t=(px-x0)*ux+(py-y0)*uy,s=-(px-x0)*uy+(py-y0)*ux,hw=lerp(4.2,2.6,t/L);if(t<1||t>L||Math.abs(s)>hw)return null;if(Math.abs(s)>hw-1)return M[0];const m=((t+s*1.4)%7+7)%7,m2=((t-s*1.4)%7+7)%7;return m<1.1||m2<1.1?M[0]:s*ux<0||(s<0&&ux===0)?M[1]:M[2]});g.restore()}
 // ---- the neighbourhood ----
 function drawHalla(g,night,CH,cx,cy,OL){const P=(xf,yf)=>({x:Math.round(cx(HX+xf/FT)),y:Math.round(cy(HY-yf/FT))}),R=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))},rr=mulberry32(6464),D=(s,x,y)=>g.drawImage(s,Math.round(x),Math.round(y)),gx=Math.round(cx(HX)),gy=Math.round(OL.reduce((m,q)=>q.y>m.y?q:m,OL[0]).y),PH=Math.round(cy(HY-(haRoadY(0)+6.4)/FT))-gy;
  for(const q of haPlots()){if(q.kd==='past'&&!haFree(q.x,q.y,Math.min(q.w,q.H)*.36))continue;const p=P(q.x,q.y),w=q.w/FT/2,h=q.H/FT/2;
@@ -97,16 +111,18 @@ function haFront(g,night,gx,gy,PH,R,D){const FY=gy+8,W2=70,FH=30,RT=FY-FH-34,win
  for(const sd of[-1,1])for(let i=0;i<3;i++)D(haPalmArt(),gx+sd*(54+i*44)-7,gy+PH-19);
  {const L=[],rnd=mulberry32(777);for(let i=0;i<34;i++){const near=rnd()<.55,x=gx+(near?(rnd()-.5)*76:(rnd()-.5)*250),y=gy+26+rnd()*(PH-46);if([74,120].some(o=>Math.abs(Math.abs(x-gx)-o)<20)&&y<gy+76)continue;L.push({x,y,ang:0})}haLooks(L);L.sort((a,b)=>a.y-b.y).forEach((f,i)=>{f.L.it=null;D(haStand(f.L,i%5<3?'b':i%5===3?'f':'q',!!(i&1)),f.x-5,f.y-13)})}}
 // ---- the scoreboard, on its own small canvases ----
-const HAB={x:HX-228,y:-128,w:228,h:128};const haSide=g=>{pxText(g,'제',190,54,'#fff4e0',{al:'c'});pxText(g,'주',190,67,'#fff4e0',{al:'c'});pxText(g,'귤',190,83,'#ffa534',{al:'c'})};
+const HAB={x:HX-228,y:-128,w:228,h:140};const haSide=g=>{pxText(g,'제',190,54,'#fff4e0',{al:'c'});pxText(g,'주',190,67,'#fff4e0',{al:'c'});pxText(g,'귤',190,83,'#ffa534',{al:'c'})};
 let HAB_F=null,HAB_FK='',HAB_S=null,HAB_U=null,HAB_SK='';
-function haBoardFrame(night){const k=night?'n':'d';if(HAB_F&&HAB_FK===k)return HAB_F;HAB_FK=k;const c=document.createElement('canvas');c.width=HAB.w;c.height=HAB.h;const g=c.getContext('2d'),R=(x,y,w,h,cc)=>{g.fillStyle=cc;g.fillRect(x,y,w,h)};
- R(10,122,216,5,'rgba(8,10,12,.3)');R(27,48,174,62,'#19181b');
- for(const x of[4,204]){haStones(g,x,34,20,90,x);R(x+16,34,4,90,'rgba(0,0,0,.32)');R(x,40,20,2,'#f28a1e');R(x,40,20,1,'#ffb84e');R(x-2,122,24,3,'#6a676c');g.drawImage(haThatch(28,15),x-4,22)}
+function haBoardFrame(night){const k=(night?'n':'d')+DIMS.join();if(HAB_F&&HAB_FK===k)return HAB_F;HAB_FK=k;const c=document.createElement('canvas');c.width=HAB.w;c.height=HAB.h;const g=c.getContext('2d'),R=(x,y,w,h,cc)=>{g.fillStyle=cc;g.fillRect(x,y,w,h)};
+ // one stone base from leg to leg, seated against the back of the outfield wall
+ haStones(g,20,108,188,32,7);R(20,108,188,4,'rgba(0,0,0,.5)');R(27,48,174,62,'#19181b');
+ for(const x of[4,204]){haStones(g,x,34,20,82,x);R(x+16,34,4,82,'rgba(0,0,0,.32)');R(x,40,20,2,'#f28a1e');R(x,40,20,1,'#ffb84e');g.drawImage(haThatch(28,15),x-4,22);
+  for(const[o,y,w,h]of[[2,112,24,12],[4,121,28,19]]){haStones(g,x-o,y,w,h,x+o);R(x-o,y,w,1,'#a39fa1');R(x-o,y+1,w,1,'#6a676c');R(x-o+w-4,y+2,4,h,'rgba(0,0,0,.3)');R(x-o,y-1,w,1,'#19181b')}}
+ for(let i=0;i<HAB.w;i++){const y=Math.floor((haWallY(HAB.x+i*2+1,-27)-HAB.y)/2);g.clearRect(i,y,1,40);R(i,y,1,1,'#19181b')}
  R(24,33,180,15,'#3a2412');R(24,33,180,1,'#8a5a30');R(24,47,180,1,'#24160a');for(let i=0;i<14;i++)R(30+(i*37)%166,36+((i*5)%4)*3,9,1,'#4c3019');
- R(26,50,176,58,'#3a2412');R(27,51,174,56,'#f28a1e');R(28,52,172,54,'#05070a');for(const x of[28,180]){R(x,52,20,46,'#f28a1e');R(x+1,53,18,44,'#05070a')}
- {const o=haTangerine(5);g.drawImage(o,38-(o.width>>1),66)}haSide(g);
+ R(26,50,176,58,'#3a2412');const lit=()=>{R(27,51,174,56,'#f28a1e');R(28,52,172,54,'#05070a');for(const x of[28,180]){R(x,52,20,46,'#f28a1e');R(x+1,53,18,44,'#05070a')}const o=haTangerine(5);g.drawImage(o,38-(o.width>>1),66);haSide(g)};lit();
  R(71,110,86,12,'#3a2412');R(71,110,86,1,'#f28a1e');
- if(night){const d=haDim(c),q=d.getContext('2d');q.globalAlpha=.55;q.globalCompositeOperation='source-atop';q.fillStyle='#a89a88';q.globalAlpha=.22;q.fillRect(0,0,c.width,c.height);q.globalAlpha=1;q.globalCompositeOperation='source-over';const o=haTangerine(5);g.drawImage(o,38-(o.width>>1),66);haSide(g)}
+ if(night){const d=haDim(c),q=d.getContext('2d');q.globalAlpha=.55;q.globalCompositeOperation='source-atop';q.fillStyle='#a89a88';q.globalAlpha=.22;q.fillRect(0,0,c.width,c.height);q.globalAlpha=1;q.globalCompositeOperation='source-over';lit()}
  pxText(g,'HALLA FIELD',114,35,night?'#ffe0a8':'#ffe9c8',{al:'c'});pxText(g,'JEJU TANGERINES',114,113,'#ffe9c8',{al:'c',f:'s'});return HAB_F=pxUp(c)}
 function haBoardScreen(now){const msg=S.jumbo&&now<S.jumbo.until?S.jumbo:null,fl=msg?Math.floor(now/180)%2:0,on=S.phase!=='title',st=[msg?[msg.text,msg.kr,msg.kBig,msg.look,fl]:0,on,S.target,S.runs,S.half,S.inning,S.outs,S.balls,S.strikes,S.ks,(S.kLook||[]).map(v=>v?1:0).join(''),S.opp,S.night?1:0].join('|');
  if(HAB_U&&HAB_SK===st)return HAB_U;HAB_SK=st;if(!HAB_S){HAB_S=document.createElement('canvas');HAB_S.width=130;HAB_S.height=54}const g=HAB_S.getContext('2d'),W3=130,R=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};R(0,0,W3,54,'#05080a');
@@ -116,7 +132,7 @@ function haBoardScreen(now){const msg=S.jumbo&&now<S.jumbo.until?S.jumbo:null,fl
   const t=(s,X,y,c,al)=>pxText(g,s,X,y,c,{f:'s',al});t(TEAMS[S.opp].name,x,6,'#f1ecdc');t(TEAMS[S.you].name,x,17,'#f1ecdc');t(on?String(S.target):'-',126,6,'#ffbf3c','r');t(on?String(S.runs):'-',126,17,'#ffbf3c','r');
   if(on){t(`${S.half==='top'?'TOP':'BOT'} ${S.inning}`,x,29,'#94b4a1');t(`${Math.min(S.outs,2)} OUT`,x+34,29,'#94b4a1');t(`${S.balls}-${S.strikes}`,126,29,'#94b4a1','r')}else t(S.night?'TONIGHT':'TODAY',x,29,'#94b4a1');
   for(let k=0;k<Math.min(S.ks,13);k++){const X=x+k*6,bk=!!(S.kLook&&S.kLook[k]);R(X,38,5,6,'#f4f1e8');KMAP.forEach((r,ry)=>{for(let rx=0;rx<4;rx++)if(r[rx]==='1')R(X+(bk?4-rx:rx),38+ry,1,1,'#c7262e')})}}
- for(let i=0;i<W3;i++){const t=i/W3,m=Math.max(0,1-Math.abs(t-.5)/.42),h=1+Math.round(6*Math.pow(m,1.7)-(Math.abs(t-.5)<.03?1:0)+1.4*Math.max(0,Math.sin(t*25))*(1-m));R(i,53-h,1,h,'#2f7a3a');if(m>.72)R(i,53-h,1,2,'#f3f7fb');R(i,53,1,1,'#1f9fb0')}R(16,46,4,4,'#ffa534');R(17,45,2,6,'#ffa534');R(15,47,6,2,'#ffa534');
+ R(16,46,5,1,'#ffc766');R(15,47,7,1,'#ffb84e');R(14,48,9,5,'#ffa534');for(let i=0;i<W3;i++){const t=i/W3,m=Math.max(0,1-Math.abs(t-.5)/.42),h=1+Math.round(6*Math.pow(m,1.7)-(Math.abs(t-.5)<.03?1:0)+1.4*Math.max(0,Math.sin(t*25))*(1-m));R(i,53-h,1,h,'#2f7a3a');if(m>.72)R(i,53-h,1,2,'#f3f7fb');R(i,53,1,1,'#1f9fb0')}
  return HAB_U=pxUp(HAB_S,HAB_U)}
 let HA_TU=null;
 function drawJumboHalla(g,now){const F=haBoardFrame(!!S.night),T=HA_TU||(HA_TU=pxUp(haTangerine(16)));g.save();g.scale(1/K,1/K);g.imageSmoothingEnabled=!!(S.view&&S.view.scale<1.6);g.imageSmoothingQuality='low';const X=HAB.x,Y=HAB.y;
