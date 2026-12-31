@@ -31,7 +31,7 @@ $('zoomCard').addEventListener('click',e=>{const b=e.target.closest('.lvUp');if(
  if(e.target.closest('.lvPanel')&&!e.target.closest('.lvClose'))return;$('zoomCard').hidden=true;ZOOM=null});
 // ---- the shop ----
 function shopRender(){if(!$('scrShop'))return;$('shopBal').innerHTML=`<i class="coinIc"></i>${coinFmt(WAL.coins)} COINS`;
- for(const b of document.querySelectorAll('.shopBuy')){const c=PACK_COST[b.dataset.set],d=c-WAL.coins;b.disabled=d>0;b.querySelector('b').hidden=d>0;b.querySelector('span').textContent=d>0?`NEED ${coinFmt(d)} MORE`:'BUY'}
+ for(const b of document.querySelectorAll('.shopBuy')){const c=PACK_COST[b.dataset.set],d=c-WAL.coins;b.disabled=d>0;b.querySelector('b').hidden=d>0;b.querySelector('span').textContent=d>0?`NEED ${coinFmt(d)}`:'BUY'}
  $('shopOwn').hidden=COL.packs<=0;$('shopOwnTxt').textContent=COL.packs===1?'You have 1 unopened pack.':`You have ${COL.packs} unopened packs.`;
  drawPack($('shopCvK'),'fa');drawPack($('shopCvB'),'bl');updatePackBadge()}
 function shopMsg(t){$('shopMsg').textContent=t;clearTimeout(shopMsg.t);shopMsg.t=setTimeout(()=>{$('shopMsg').textContent=''},3500)}

@@ -135,14 +135,14 @@ $('paBody').addEventListener('click',async e=>{const M=$('paMsg');
   try{await rpc('admin_restore_save',{p_user:AD.pl.user_id,p_history:+rs.dataset.restore});M.textContent='Done. Ask them to reload the game.';paPlayer()}catch(er){M.textContent='Could not restore: '+er.message}}});
 
 /* ---- the beta note (first time) and what's new (after an update) ---- */
-const WN_ID='2026-12-21',WN_ITEMS=[
- 'New pack openings: swipe the pack open, then flip through your cards',
- 'A team vs team intro before every game',
- 'Upgrade a pitcher’s stamina with duplicate cards',
- 'Your batting order is saved, and cards move by hold and drag on phones',
- 'Best-of-3 and best-of-5 games now count in your player stats',
- 'Seoul are now the Supers',
- 'Faster downloads, and lots of fixes'];
+const WN_ID='2026-12-30',WN_ITEMS=[
+ 'New players on the field, drawn like your cards',
+ 'New swings, pitching deliveries, running and fielding',
+ 'Halla Field, home of the Jeju Tangerines, is all new',
+ 'Walk-off hitters join the pile at home plate',
+ 'Numbers and small text are easier to read',
+ 'You can pause while the pitching meter is moving',
+ 'Lots of fixes'];
 function bnSeen(k){try{return localStorage.getItem(k)}catch(e){return'1'}}
 function bnSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 async function bnShow(){if(typeof window.claude!=='undefined')return;

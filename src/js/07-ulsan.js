@@ -66,7 +66,6 @@ function buildField(){H_NIGHT=false;
  const g=c.getContext('2d');const img=g.createImageData(W,H),d=img.data;
  // at night the bowl parks' lit windows, gates and light ribbons go on a layer of their own, laid over the darkened park
  const lit=!!(ST.bowl&&S.night),EMI=lit?g.createImageData(W,H):null,EM=lit?EMI.data:null;FIELD_EM=null;
- const RW=ST.bowl==='halla'?haRaw(lit):null,WL=RW?new Uint8Array(W*H):null;// Halla Field is painted on a coarser grid, in blocks of two; only the dugouts keep the fine one
  const rng=mulberry32(11);
  const hex=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
  const C={g1:hex(ST.grass[0]),g2:hex(ST.grass[1]),g3:hex(ST.grass[2]),d1:hex('#c48c56'),d2:hex('#b8804a'),d3:hex('#cc9763'),mL:hex('#ad7643'),tr:hex('#a26a3c'),trk2:hex('#956135'),
@@ -96,6 +95,7 @@ function buildField(){H_NIGHT=false;
  const DUGC={1:dugoutFrame(1),'-1':dugoutFrame(-1)};
  const mowK=(x,y,r)=>ST.mow==='wave'?Math.floor((y+Math.sin(x*.06)*7)/17)&1:ST.mow==='stripe'?Math.floor(y/18)&1:ST.mow==='arc'?Math.floor(r/22)&1:ST.mow==='diag'?Math.floor((x+y)/20)&1:(Math.floor((x+y)/26)+Math.floor((x-y)/26))&1;
  PARK_MOW=mowK;
+ const RW=ST.bowl==='halla'?haRaw(lit):null,WL=RW?new Uint8Array(W*H):null;// (after PARK_C and PARK_MOW: it reads both) Halla Field is painted on a coarser grid, in blocks of two; only the dugouts keep the fine one
  // the harbor park: find the 8px tiles that are open sea through and through (they need only the water colour)
  let HSEA=null;const HSW=Math.ceil(W/8);if(ST.harbor){const LW=Math.ceil(W/4)+1,LH=Math.ceil(H/4)+1,lat=new Uint8Array(LW*LH);
   for(let ly=0;ly<LH;ly++)for(let lx=0;lx<LW;lx++){harborCol(Math.min(W-1,lx*4)+.5,Math.min(H-1,ly*4)+.5);lat[ly*LW+lx]=H_KIND===1&&!H_SHADE?1:0}

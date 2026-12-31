@@ -159,7 +159,7 @@ function render(now){BALL_DRAWN=null;FGL.length=0;
  if(DECOR)wg.drawImage(DECOR,0,0);
  if(!bpv)drawDugoutCrew(wg,now);wg.save();wg.scale(K,K);drawFlags(wg,now);wg.restore();
  const ph=S.phase,play=S.play;
- const inPlay=!!play&&(ph==='play'||ph==='result');
+ const inPlay=!!play&&(ph==='play'||ph==='result'),mobbed=!!(S.celebr&&S.celebr.all);
  const t=play?(ph==='result'?play.end:play.t):0;
  const fld=TEAMS[fldKey()],bat=TEAMS[batKey()],fldPants=fldKey()===S.you?'#eeeae0':'#a9b0b5',batPants=batKey()===S.you?'#eeeae0':'#a9b0b5';
  const fr=Math.floor(now/85);
@@ -298,7 +298,7 @@ function render(now){BALL_DRAWN=null;FGL.length=0;
    // the dropped bat lies by the plate until the next hitter is in the box
    {const u=(now-W.at)/(W.hold+400);if(u<1){const st=toPx(W.hand==='R'?-6:6,3);add(st.y-1,()=>{wg.globalAlpha=u>.8?(1-u)*5:1;batFree(wg,st.x,st.y,(W.hand==='R'?-20:200)*RAD,W.bat||'#d9b07a',1);wg.globalAlpha=1})}else if(!live)S.bbWalk=null}
   }
-  S.bases.forEach((b,k)=>{if(!b||wjog.has(b))return;const bb=BASES[k+1],nb=BASES[(k+2)%4],going=S.steal&&S.steal[k+1]&&ph==='pitch'&&S.pitch&&S.pitch.releaseAt;
+  if(!mobbed)S.bases.forEach((b,k)=>{if(!b||wjog.has(b))return;const bb=BASES[k+1],nb=BASES[(k+2)%4],going=S.steal&&S.steal[k+1]&&ph==='pitch'&&S.pitch&&S.pitch.releaseAt;
    let Lf=leadNow(k+1,ph,now)/LEG;if(going){const sp=stealProg(k+1,now);Lf=Math.min(.97,sp.L+sp.run)}
    const q=toPx(lerp(bb.x,nb.x,Lf),lerp(bb.y,nb.y,Lf));
    if(canSteal(k+1)&&['ready','windup','choose'].includes(ph)){const on=S.steal&&S.steal[k+1],dx=nb.x-bb.x,dy=nb.y-bb.y,dl=Math.hypot(dx,dy),ux=dx/dl,uy=dy/dl,ap=toPx(q&&lerp(bb.x,nb.x,Lf)+ux*7,lerp(bb.y,nb.y,Lf)+uy*7);
@@ -321,7 +321,7 @@ function render(now){BALL_DRAWN=null;FGL.length=0;
   const fa=fs.heli&&uu<1?0:(hand==='R'?0:Math.PI)+spin,ls=fs.heli&&uu<1?Math.cos(spin):1;
   add(uu<1?1e6:bx.y+1,()=>batFree(wg,fx,fy,fa,cb.bat||'#d9b07a',ls))}
  const sdB=batKey()===S.you?1:-1,deckP=toPx(sdB*38,-6);
- if(ph!=='title'&&ph!=='over'){
+ if(ph!=='title'&&ph!=='over'&&!mobbed){
   if(!S.walkUp||S.walkUp.who!==cb){S.walkUp={who:cb,at:(S.walkUp?now+(S.koWalk?650:0):now-2000)};S.stance={vert:Math.random()<.55,ph:Math.random()*6}}
   const keepBat=inPlay&&play.res&&play.res.steal;// a pickoff or a steal: the batter stays put in the box
   const waitUp=inPlay&&ph==='result'&&!play.foul&&!keepBat&&S.mode!=='bp';if(waitUp)S.walkUp.at=now;
@@ -337,14 +337,14 @@ function render(now){BALL_DRAWN=null;FGL.length=0;
    const st=toPx(kw.hand==='R'?-3.2:3.2,0),D=toPx(kw.sd*84,14),k=ease(clamp(u*1.15-.1,0,1)),x=lerp(st.x,D.x,k),y=lerp(st.y,D.y,k);
    add(y,()=>{drawCarry(wg,x,y,kw.T,{frame:now/190,skin:skinOf(kw.who.name),helmet:true,pants:kw.pants,flip:D.x<st.x},kw.who.bat||'#d9b07a')})}}
  // walk-off: the home dugout empties and mobs the plate, jumping as they arrive
- if(S.celebr&&(ph==='over'||ph==='play'||ph==='result')){const ce=S.celebr,T=TEAMS[ce.k];
+ if(S.celebr&&(ph==='over'||ph==='play'||ph==='result'||ph==='reset')){const ce=S.celebr,T=TEAMS[ce.k];
   for(const m of ce.mob){const u=clamp((now-ce.at-m.d)/m.dur,0,1);if(now-ce.at<m.d)continue;const k=ease(u);
    const x=lerp(m.sx,m.tx,k),y=lerp(m.sy,m.ty,k);const hop=u>=1?Math.abs(Math.sin((now-ce.at)/170+m.ph))*(5+m.hj):0;
    add(y,()=>drawPlayer(wg,x,y-hop,T,{legs:u<1?'run':hop>2?'stand':'ready',arms:u<1?'run':(Math.sin((now-ce.at)/260+m.ph)>0?'cheer':'punch'),frame:now/150+m.ph,skin:m.sk,helmet:m.helmet,pants:m.pants,flip:u<1?m.tx<m.sx:Math.sin(now/600+m.ph)>0}))}}
- const walking=S.mode!=='bp'&&S.walkUp&&S.walkUp.who===cb&&now-S.walkUp.at<900&&ph!=='pitch'&&!inPlay;
+ const walking=!mobbed&&S.mode!=='bp'&&S.walkUp&&S.walkUp.who===cb&&now-S.walkUp.at<900&&ph!=='pitch'&&!inPlay;
  if(walking){const k=ease(clamp((now-S.walkUp.at)/900,0,1)),wx=lerp(deckP.x,bx.x,k),wy=lerp(deckP.y,bx.y,k);
   add(wy,()=>{drawCarry(wg,wx,wy,bat,{frame:now/150,skin:runSkin(cb),helmet:true,pants:batPants,flip:deckP.x>bx.x},cb.bat||'#d9b07a')})}
- const batterVisible=!walking&&(!inPlay||play.foul||play.bp||(play.res&&play.res.steal)||t<(hrPlay?wt+.6:.6));
+ const batterVisible=!walking&&!mobbed&&(!inPlay||play.foul||play.bp||(play.res&&play.res.steal)||t<(hrPlay?wt+.6:.6));
  if(batterVisible){
   add(bx.y,()=>{
    const sw=S.swing,st=S.stance||{vert:false,ph:0},hs=hitStyle(cb),col=cb.bat||'#d9b07a',ho={skin:runSkin(cb),helmet:true,pants:batPants,flip:hand==='L'},sd=hand==='R'?1:-1;

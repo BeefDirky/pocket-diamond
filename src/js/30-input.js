@@ -69,8 +69,7 @@ let pregame=false,pregameMode='arcade';
 function openPregame(m){pregameMode=m||'arcade';pregame=true;$('scrLineup').classList.remove('lnRanked');$('lnPlay').textContent='PLAY BALL';$('lnQ').hidden=true;$('scrLineup').querySelector('.mbtn.back').dataset.go='scrSingle';$('lnPre').classList.toggle('noSeries',pregameMode!=='arcade');lnView='mine';lnSel=null;lfFlip=null;const o=TEAMS[S.opp];$('lnPreVs').textContent=pregameMode==='playoffs'?'PLAYOFFS · 8-TEAM BRACKET':`vs ${o.city} ${o.name}`;if(pregameMode==='playoffs')$('lnPlay').textContent='TO THE BRACKET';
  const n=(S.series&&S.series.len)||1;for(const b of $('lnSeries').children)b.setAttribute('aria-pressed',String(+b.dataset.n===n));lfTab='field';showScreen('scrLineup')}
 // ---- the play page, after EDIT LINEUP → NEXT: your club and its OVR, what this mode is, and PLAY ----
-function teamOvr(k){const T=TEAMS[k];if(!T)return 0;const bat=T.lineup.reduce((a,p)=>a+ovr(p),0)/Math.max(1,T.lineup.length),sp=T.staff[0]?ovr(T.staff[0]):bat,
- pen=T.staff.length>1?T.staff.slice(1).reduce((a,p)=>a+ovr(p),0)/(T.staff.length-1):sp;return Math.round(bat*.6+sp*.25+pen*.15)}
+const teamOvr=k=>TEAMS[k]?teamRating(k).ovr:0;
 function plVs(k){const T=TEAMS[k],o=teamOvr(k);return `<div class="plVs"><span class="plVsL">VS</span><img alt="" src="${LOGO_URL[k]||''}"><b>${T.city} ${T.name}</b><span class="plVsO" style="color:${rcol(o)}">${o}<small>OVR</small></span></div>`}
 function plOpen(){const k=S.you,T=TEAMS[k],o=teamOvr(k),m=pregameMode;
  $('plMode').innerHTML={arcade:'AR<span>CADE</span>',full:'FULL <span>GAME</span>',playoffs:'PLAY<span>OFFS</span>',ranked:'RAN<span>KED</span>'}[m]||'PLAY';
@@ -118,12 +117,12 @@ fontsReady.then(()=>{
  document.querySelectorAll('.chip').forEach(c=>{const im=c.querySelector('img');if(im)im.src=LOGO_URL[c.dataset.t]});
  updateHUD();rebuildPark()});
 /* while the release meter is up, the whole screen is the release button: any tap anywhere releases the pitch and
-   nothing under it (pause, bullpen, AUTO, zoom, menus) reacts, including the click that follows the tap */
-let relEat=0;
+   nothing under it but pause (bullpen, AUTO, zoom, menus) reacts, including the click that follows the tap */
+let relEat=0;const onPause=e=>canPause()&&!!(e.target.closest&&e.target.closest('#pauseBtn'));
 function relActive(){return S.phase==='windup'&&pitching()&&S.pitch&&S.pitch.q==null&&!overlayOpen()&&!S.auto}
-for(const ev of ['pointerdown','mousedown','touchstart'])document.addEventListener(ev,e=>{if(!relActive()&&performance.now()>relEat)return;
+for(const ev of ['pointerdown','mousedown','touchstart'])document.addEventListener(ev,e=>{if(performance.now()>relEat&&(!relActive()||onPause(e)))return;
  e.preventDefault();e.stopImmediatePropagation();if(ev==='pointerdown'&&relActive()){ensureAudio();releaseTap();relEat=performance.now()+700}},{capture:true,passive:false});
-for(const ev of ['pointerup','mouseup','touchend','click','dblclick','contextmenu'])document.addEventListener(ev,e=>{if(performance.now()>relEat&&!relActive())return;
+for(const ev of ['pointerup','mouseup','touchend','click','dblclick','contextmenu'])document.addEventListener(ev,e=>{if(performance.now()>relEat&&(!relActive()||onPause(e)))return;
  e.preventDefault();e.stopImmediatePropagation()},{capture:true,passive:false});
 /* the page never zooms: no pinch (iOS ignores user-scalable=no, so its gesture events are cancelled too), no double-tap
    zoom (touch-action in the CSS), no ctrl+wheel or ctrl +/-. The game's own +/- field zoom still works */

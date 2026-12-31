@@ -2,9 +2,11 @@
 """Patch Pixelify Sans glyphs that read badly at small sizes.
 
 src/style.css carries a small @font-face per weight (family 'Pixelify Sans', unicode-range limited to the patched
-characters) holding square pixel versions of 5, C and H. This script adds the lowercase a and the 2 (whose bottom right pixel sits one up, so its base isn't flat): Pixelify's a has a notch
+characters) holding square pixel versions of 5, C and H. This script adds B, 2, 7 and the lowercase a. Pixelify's a has a notch
 between its right stem and its foot, so the stem looks like it stops short of the baseline; here the right side
 is one straight stem from the top of the bowl to the baseline, and the foot is dropped.
+B, 2 and 7 are redrawn on the font's own pixel grid: Pixelify's B is round on the left with a gap in its middle bar (it
+reads as a G or an 8), its 2 curls back at both ends (an 8), and its 7 has a hook and a straight stem (a 1).
 
   python3 tools/glyph_fix.py <dir with fontsource pixelify-sans-latin-{400,500,600,700}-normal.woff2>
 """
@@ -37,16 +39,28 @@ def straight_a(src):
     adv, lsb = src['hmtx']['a']
     return pen.glyph(), adv - (tail_r - stem_r), lsb
 
-def square_two(src):
-    """the source 2 with its bottom right corner squared: the base runs flat out to the right edge"""
-    gs = src.getGlyphSet(); rec = RecordingPen(); gs['two'].draw(rec)
-    pts = [a[0] for op, a in rec.value if a]
-    bottom = pts[0][1]; right = max(x for x, _ in pts)
-    # the outline ends ... (right, y1) (inner, y1) (inner, bottom): replace that notch with the corner (right, bottom)
-    assert pts[-1][1] == bottom and pts[-3][0] == right, pts
-    pts = pts[:-3] + [(right, bottom)]
-    pen = TTGlyphPen(None); pen.moveTo(pts[0]); [pen.lineTo(p) for p in pts[1:]]; pen.closePath()
-    return (pen.glyph(),) + tuple(src['hmtx']['two'])
+GRID = {'B': ['####.', '#...#', '#...#', '####.', '#...#', '#...#', '####.'],
+        'two': ['.###.', '#...#', '....#', '...#.', '..#..', '.#...', '#####'],
+        'seven': ['#####', '....#', '....#', '...#.', '..#..', '..#..', '..#..']}
+
+def pixel(src, name):
+    """a glyph drawn from GRID with this weight's own pen: the pixel size and pitch are read off the source 7"""
+    from shapely.geometry import box
+    from shapely.ops import unary_union
+    gs = src.getGlyphSet(); rec = RecordingPen(); gs['seven'].draw(rec)
+    P = [a[0] for _, a in rec.value if a]; xs = sorted({x for x, _ in P}); ys = sorted({y for _, y in P}, reverse=True)
+    pw, ph = xs[2] - xs[0], ys[0] - ys[2]; dx = (xs[-1] - xs[0] - pw) / 4; dy = (ys[0] - ys[-1] - ph) / 6
+    cells = [box(xs[0] + c * dx, ys[0] - r * dy - ph, xs[0] + c * dx + pw, ys[0] - r * dy)
+             for r, row in enumerate(GRID[name]) for c, v in enumerate(row) if v == '#']
+    shape = unary_union(cells); pen = TTGlyphPen(None)
+    for g in getattr(shape, 'geoms', [shape]):
+        for ring, cw in [(g.exterior, True)] + [(h, False) for h in g.interiors]:
+            pts = list(ring.simplify(.6).coords)[:-1]
+            if ring.is_ccw == cw: pts.reverse()
+            pts = [(round(x), round(y)) for x, y in pts]
+            pen.moveTo(pts[0]); [pen.lineTo(q) for q in pts[1:]]; pen.closePath()
+    adv, lsb = src['hmtx'][name]
+    return pen.glyph(), adv, lsb
 
 def patch(tt, name, cp, glyph, adv, lsb):
     if name not in tt.getGlyphOrder():
@@ -61,9 +75,10 @@ def main(srcdir):
     def sub(m):
         w = m.group(2); src = TTFont(os.path.join(srcdir, f'pixelify-sans-latin-{w}-normal.woff2'))
         tt = TTFont(io.BytesIO(base64.b64decode(m.group(5))))
-        patch(tt, 'a', 0x61, *straight_a(src)); patch(tt, 'two', 0x32, *square_two(src))
+        patch(tt, 'a', 0x61, *straight_a(src)); patch(tt, 'two', 0x32, *pixel(src, 'two'))
+        patch(tt, 'B', 0x42, *pixel(src, 'B')); patch(tt, 'seven', 0x37, *pixel(src, 'seven'))
         buf = io.BytesIO(); tt.flavor = None; tt.save(buf)
-        rng = m.group(3) + ''.join(',' + u for u in ('U+0032', 'U+0061') if u not in m.group(3))
+        rng = m.group(3) + ''.join(',' + u for u in ('U+0032', 'U+0061', 'U+0037', 'U+0042') if u not in m.group(3))
         return m.group(1) + rng + m.group(4) + base64.b64encode(buf.getvalue()).decode() + m.group(6)
     css2, n = FACE.subn(sub, css)
     assert n == 4, n

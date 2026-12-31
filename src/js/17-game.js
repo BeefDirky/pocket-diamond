@@ -34,9 +34,15 @@ function startCelebration(early){const k=batKey(),T=TEAMS[k],sd=k===S.you?1:-1,n
  T.lineup.forEach((p,i)=>{if(on.has(p))return;const a=Math.PI*(.15+.7*((i*.37)%1)),r=rand(14,26),tg=toPx(Math.cos(a)*r*sd*.9,Math.sin(a)*r*.55+3);
   const st={x:dug.x+rand(-14,14),y:dug.y+rand(-8,8)};mob.push({sx:st.x,sy:st.y,tx:tg.x,ty:tg.y,d:rand(0,500),dur:rand(1300,1900),ph:rand(0,6),hj:rand(0,4),sk:skinOf(p.name),pants,helmet:false})});
  for(let j=0;j<5;j++){const a=Math.PI*rand(.1,.9),r=rand(18,32),tg=toPx(Math.cos(a)*r,Math.sin(a)*r*.5+4);mob.push({sx:dug.x+rand(-16,16),sy:dug.y+rand(-8,8),tx:tg.x,ty:tg.y,d:rand(300,900),dur:rand(1500,2200),ph:rand(0,6),hj:rand(0,4),sk:SKINS[j%5],pants,helmet:false})}
- S.celebr={k,at:now,mob,early:!!early}}
+ S.celebr={k,at:now,mob,on,early:!!early}}
+// the play is over: the hitter and everyone on the bases run in and join the pile
+function celebrJoin(){const ce=S.celebr;if(!ce||ce.all)return;const sd=ce.k===S.you?1:-1,now=performance.now(),L=new Map(),lap=Math.hypot(toPx(0,90).x-toPx(0,0).x,toPx(0,90).y-toPx(0,0).y),pants=ce.k===S.you?'#eeeae0':'#a9b0b5';
+ for(const r of(S.play&&S.play.runners)||[])if(!r.out&&r.dest===4)L.set(r.who,{x:0,y:0});S.bases.forEach((b,k)=>{if(b)L.set(b,BASES[k+1])});ce.on.forEach(p=>{if(!L.has(p))L.set(p,{x:sd*84,y:14})});
+ let n=0;for(const[p,b]of L){const a=toPx(b.x,b.y),tg=toPx([0,-9,9,-16][n%4],[9,13,14,8][n%4]);ce.mob.push({sx:a.x+(b.y?7:2),sy:a.y,tx:tg.x,ty:tg.y,d:now-ce.at+n*90,dur:500+1500*Math.hypot(tg.x-a.x,tg.y-a.y)/lap,ph:n*1.7,hj:2+n%3,sk:skinOf(p.name),pants,helmet:true});n++}
+ ce.all=true}
 function gameOver(win){if(S.olMenu){S.olMenu=false;$('title').hidden=true;showScreen('scrMain')}const onl=onlineGame();mlEnd();phGameEnd(win);rkShow('');rkGameOver();
  if(!(S.celebr&&S.celebr.early&&win)){S.celebr=null;if(win&&(S.mode==='arcade'||S.half==='bot'))startCelebration()}
+ celebrJoin();
  setPhase('over');setCam(S.celebr?'pitch':'full');hideBanner();$('tag').hidden=true;
  const you=TEAMS[S.you],opp=TEAMS[S.opp];
  if(win){S.cheerUntil=performance.now()+1e9;S.fwUntil=performance.now()+9000;if(!muted){playSample('fworks',.9,1);setTimeout(()=>{if(S.phase==='over')playSample('fworks',.8,.96)},3600)}}
